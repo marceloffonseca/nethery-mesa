@@ -1008,6 +1008,44 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .npcq{align-items:flex-end}.npclv{margin:0;width:96px}
 @media(max-width:560px){.hgo{justify-self:stretch;justify-content:center}.hlink .row .btn{flex:1}}
 @media(max-width:820px),(pointer:coarse){html .npclv select,html .msteps input{font-size:16px}}
+/* ---- visão no mapa (névoa) ---- */
+.fog{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle calc(var(--fr)*var(--cell)) at calc(var(--fx)*var(--cell)) calc(var(--fy)*var(--cell)),transparent calc(100% - 3px),rgba(var(--a1),.55) calc(100% - 2px),rgba(4,5,8,.965) 100%)}
+.fog.full{background:rgba(4,5,8,.965)}
+.tokm.ro{cursor:default}
+.mapview{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--mute)}.mapview select{min-height:34px;max-width:230px;padding:4px 8px}
+.visinfo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;margin:4px 0 10px;color:var(--ink2)}
+@media(max-width:560px){.mapview{width:100%}.mapview select{max-width:none;flex:1}}
+@media(max-width:820px),(pointer:coarse){html .mapview select{font-size:16px}}
+/* ---- visão geral das fichas / edição do mestre / token grande do jogador ---- */
+.ovwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+.ovt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px}
+.ovt th,.ovt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.ovt th{font:600 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--bg2);position:sticky;top:0}
+.ovt td.n,.ovt th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ovt td.r-vit{color:#f08597}.ovt td.r-mana{color:#86b9ff}.ovt td.r-sta{color:#7fd3ad}.ovt td.r-fdv{color:#bba6ff}
+.ovt small{color:var(--mute);font-size:11px}
+.ovt tbody tr:hover{background:rgba(var(--a1),.05)}
+.ovn{position:sticky;left:0;background:var(--panel);z-index:1}
+.ovlink{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;cursor:pointer;padding:0;text-align:left;font:inherit}
+.ovlink span{display:grid}.ovlink b{color:var(--ink)}
+.ovk{max-width:220px;white-space:normal!important;color:var(--ink2)}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.gmr{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2)}
+.gmr span{display:grid}.gmr small{font-size:11px;color:var(--mute)}
+.gmpw{display:flex;flex-wrap:wrap;gap:6px}
+.gmpw .tag{display:inline-flex;align-items:center;gap:4px;white-space:normal;line-height:1.3;padding:4px 4px 4px 8px}
+.gmx{background:none;border:0;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:4px;min-width:24px;min-height:24px}
+.gmx:hover{background:rgba(255,255,255,.08)}
+.gmadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:10px}.gmadd label{margin:0}
+.tok.xl{width:112px;height:112px;font-size:36px;border-radius:24px;box-shadow:0 0 0 3px var(--ring),0 0 0 9px rgba(255,255,255,.04),0 14px 34px rgba(0,0,0,.6)}
+.phero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.phinfo{min-width:0;display:grid;gap:6px}.phinfo h3{font-size:19px;margin:0}
+.phstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.phstats span{display:grid;justify-items:center;border:1px solid var(--line);border-radius:7px;padding:3px 0;background:var(--bg2)}
+.phstats small{font:600 9.5px/1.2 var(--mono);color:var(--mute)}.phstats b{font:600 14px/1.2 var(--mono)}
+@media(max-width:560px){.phero{grid-template-columns:1fr;justify-items:center;text-align:center}.tok.xl{width:120px;height:120px}.phstats{width:100%}.gmr{grid-template-columns:minmax(0,1fr) 128px}}
+@media(max-width:820px),(pointer:coarse){html .gmr input,html .gmadd select{font-size:16px}}
+.ovn{min-width:176px}.ovlink b,.ovlink small{white-space:nowrap}.ovt td.ovw{min-width:150px}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1458,6 +1496,55 @@ E.autoPlan = (d, settings) => {
     return null;
   };
   return E.simulatePlan(d, settings, chooser);
+};
+/* ================= visão no mapa (regra da mesa definida pelo mestre) =================
+   O livro não define grade nem alcance de visão. Por pedido do mestre: o personagem enxerga um raio em metros
+   igual à sua PER × multiplicador (padrão 1), com "metros por quadrado" configurável (padrão 1). O mestre vê tudo. */
+E.visionInfo = (S, c) => {
+  const M = S.map || {}; const mpc = Math.max(0.1, +M.mPerCell || 1), mult = Math.max(0, +M.visMult || 1);
+  const per = E.isCreature(c) ? 0 : E.attr(c, 'PER'); const meters = per * mult; return { per, meters, cells: meters / mpc, mpc, mult };
+};
+E.cellDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+E.canSee = (S, viewer, target) => {
+  if (!viewer || !target) return false; if (viewer.id === target.id) return true;
+  const P = (S.map || {}).pos || {}; const a = P[viewer.id], b = P[target.id]; if (!a || !b) return false;
+  return E.cellDist(a, b) <= E.visionInfo(S, viewer).cells + 1e-9;
+};
+/* edição do mestre: atributos, conhecimentos e poderes (raça, classe, categoria) de uma ficha já criada.
+   O mestre tem a palavra final; cada mudança é registrada e a ficha fica marcada como editada. */
+E.gmSetAttr = (S, c, a, v) => {
+  if (E.isCreature(c)) return 'Criaturas não têm atributos (p.346 [1]).';
+  if (!ND.ATTRS.includes(a)) return 'Atributo inválido.'; v = Math.round(+v);
+  if (!Number.isInteger(v) || v < 1 || v > 99) return `${a}: use um número de 1 a 99 (mínimo 1, p.13 [3]).`;
+  const from = c.attrs[a]; if (v === from) return null; c.attrs[a] = v; c.gmEdited = true;
+  for (const k of Object.keys(c.know || {})) if (k && c.know[k] > c.attrs.INT && a === 'INT') E.log(S, `Atenção: ${k} ${c.know[k]} ficou acima da INT ${c.attrs.INT} (p.16 [6]).`, 'warn');
+  if (S) E.log(S, `Mestre editou ${c.name}: ${a} ${from} → ${v}.`); E.autoAchievements(S, c); return null;
+};
+E.gmSetKnow = (S, c, k, v) => {
+  if (E.isCreature(c)) return 'Criaturas não têm conhecimentos (p.346 [1]).';
+  if (!ND.KNOWS.includes(k)) return 'Conhecimento inválido.'; v = Math.round(+v);
+  if (!Number.isInteger(v) || v < 0 || v > 10) return `${k}: use um número de 0 a 10 (p.16 [2]).`;
+  if (v > c.attrs.INT) return `${k} ${v} acima da INT ${c.attrs.INT}: não permitido (p.16 [6]).`;
+  const from = c.know[k] || 0; if (v === from) return null; if (v) c.know[k] = v; else delete c.know[k]; c.gmEdited = true;
+  if (S) E.log(S, `Mestre editou ${c.name}: ${k} ${from} → ${v}.`); E.autoAchievements(S, c); return null;
+};
+E.gmPowerKinds = c => {
+  const R = ND.RACES[c.race] || { powers: [] }, K = ND.CLASSES[c.cls] || { powers: [] }, G = ND.CATS[c.category] || { powers: [] };
+  return { race: R.powers.slice(), class: K.powers.slice(), category: G.powers.slice() };
+};
+E.gmAddPower = (S, c, id) => {
+  if (E.isCreature(c)) return 'Use a ficha de criatura para poderes de criaturas.';
+  const P = ND.ABIL[id]; if (!P) return 'Poder desconhecido.'; const K = E.gmPowerKinds(c);
+  if (K.category.includes(id)) { if (c.catPower === id) return 'Já possui este poder de categoria.'; const old = c.catPower; c.catPower = id; c.gmEdited = true; if (S) E.log(S, `Mestre ${old ? 'trocou o poder de categoria de ' + c.name + ' para' : 'deu a ' + c.name + ' o poder de categoria'} ${P.name} (um por personagem, p.48 [1]).`); E.autoAchievements(S, c); return null; }
+  if (!K.race.includes(id) && !K.class.includes(id)) return `${P.name} não é da raça, da classe nem da categoria de ${c.name}.`;
+  if (c.powers.includes(id)) return 'Já possui este poder.';
+  c.powers.push(id); c.gmEdited = true;
+  if (S) E.log(S, `Mestre deu a ${c.name} o poder ${P.name} (${K.race.includes(id) ? 'raça' : 'classe'}).`); E.autoAchievements(S, c); return null;
+};
+E.gmRemovePower = (S, c, id) => {
+  if (c.catPower === id) { c.catPower = null; c.gmEdited = true; if (S) E.log(S, `Mestre removeu de ${c.name} o poder de categoria ${ND.ABIL[id].name}.`); return null; }
+  if (!c.powers.includes(id)) return 'A ficha não tem este poder.';
+  c.powers = c.powers.filter(x => x !== id); c.gmEdited = true; if (S) E.log(S, `Mestre removeu de ${c.name} o poder ${ND.ABIL[id].name}.`); return null;
 };
 /* NPC: ficha completa de personagem (raça, classe, categoria, nível) controlada pelo mestre, aliada ou inimiga */
 E.makeNpc = (c, side) => { c.npc = true; c.side = side === 'inimigos' ? 'inimigos' : 'herois'; return c; };
@@ -3643,6 +3730,15 @@ E.selfTest = () => {
     T('No combate, NPC inimigo é inimigo dos heróis (alvos e vencedor por lado)', () => { const { S, a } = fight(); const n = E.randomNpc(S, { level: 3, side: 'inimigos' }); E.endCombat(S); E.startCombat(S, [a.id, n.id]); return eq([E.combatants(S).find(x => x.id === n.id).side !== a.side], [true]); });
     T('NPC não recebe vitórias de jogador no fim do combate', () => { const S = E.newState(); const n = E.randomNpc(S, { level: 2, side: 'herois' }); const cr = E.makeCreature(S, { ctype: 'FERALIS', clevel: 'LB', cclass: '', name: 'Lobo' }); E.startCombat(S, [n.id, cr.id]); cr.dead = true; E.endCombat(S, 'herois'); return eq(n.stats.wins || 0, 0); });
     T('Ficha de jogador importada nunca vira NPC (o campo não viaja no link)', () => yes(!E.DRAFT_KEYS.includes('npc') && !E.DRAFT_KEYS.includes('side'), 'npc/side não podem ser importados'));
+    /* ------------------------------------------------------------------ */
+    G('Edição do mestre e visão no mapa');
+    T('Mestre edita atributo dentro dos limites (1 a 99) e a ficha fica marcada', () => { const { S, a } = fight(); eq(E.gmSetAttr(S, a, 'FOR', 9), null); return eq([a.attrs.FOR, a.gmEdited, !!E.gmSetAttr(S, a, 'FOR', 0), !!E.gmSetAttr(S, a, 'XYZ', 3)], [9, true, true, true]); });
+    T('Conhecimento editado respeita 0–10 e a INT (p.16)', () => { const { S, a } = fight(); a.attrs.INT = 4; return eq([!!E.gmSetKnow(S, a, 'BRI', 5), E.gmSetKnow(S, a, 'BRI', 4), a.know.BRI, !!E.gmSetKnow(S, a, 'BRI', 11)], [true, null, 4, true]); });
+    T('Mestre adiciona poderes de raça e classe da própria ficha; poder de outra classe é recusado', () => { const { S, a } = fight(); const K = E.gmPowerKinds(a); const rid = K.race.find(x => !a.powers.includes(x)), cid = K.class[0]; eq([E.gmAddPower(S, a, rid), E.gmAddPower(S, a, cid)], [null, null]); const other = Object.values(ND.CLASSES).find(k => k !== ND.CLASSES[a.cls]).powers.find(x => !K.class.includes(x) && !K.race.includes(x)); return yes(E.gmAddPower(S, a, other) && a.powers.includes(rid) && a.powers.includes(cid), 'deveria recusar poder de fora'); });
+    T('Poder de categoria: só um por personagem (adicionar outro troca)', () => { const { S, a } = fight(); const G = E.gmPowerKinds(a).category; E.gmAddPower(S, a, G[0]); E.gmAddPower(S, a, G[1]); return eq(a.catPower, G[1]); });
+    T('Remover poder tira da ficha', () => { const { S, a } = fight(); const id = a.powers[0]; eq(E.gmRemovePower(S, a, id), null); return eq(a.powers.includes(id), false); });
+    T('Visão no mapa: raio em quadrados = PER × multiplicador ÷ metros por quadrado', () => { const { S, a } = fight(); S.map = { pos: {} }; S.map.mPerCell = 2; S.map.visMult = 1; const v = E.visionInfo(S, a); return eq([v.meters, v.cells], [E.attr(a, 'PER'), E.attr(a, 'PER') / 2]); });
+    T('Visão no mapa: vê quem está no raio e não vê quem está fora; sem posição não vê ninguém', () => { const { S, a, b } = fight(); S.map = { pos: {} }; S.map.mPerCell = 1; S.map.visMult = 1; const r = E.visionInfo(S, a).cells; S.map.pos = {}; S.map.pos[a.id] = { x: 0, y: 0 }; S.map.pos[b.id] = { x: Math.floor(r), y: 0 }; const near = E.canSee(S, a, b); S.map.pos[b.id] = { x: Math.floor(r) + 1, y: 0 }; const far = E.canSee(S, a, b); delete S.map.pos[a.id]; return eq([near, far, E.canSee(S, a, b), E.canSee(S, a, a)], [true, false, false, true]); });
   } finally { E.rng = rng0; }
   return out;
 };
@@ -4004,7 +4100,7 @@ function prepView() {
       <hr><div class="small mute" style="margin-bottom:8px">NPC em 1 clique: ficha completa pelas regras de criação (raça, linhagem, categoria, classe e evolução até o nível escolhido).</div>
       <div class="row npcq"><label class="npclv">Nível<select data-c="npcLv" aria-label="Nível do NPC">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}" ${(UI.npcLv || 1) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="btn s" data-a="quickNpc" data-s="inimigos">+ NPC inimigo</button><button class="btn s" data-a="quickNpc" data-s="herois">+ NPC aliado</button><a class="btn s" href="#criar">Criar NPC detalhado</a></div></div>
   </div>
-  <div style="margin-top:12px">${mapCard((() => { const ids = Object.keys(sel).filter(id => sel[id] && S.chars[id]); return (ids.length ? ids.map(id => S.chars[id]) : chars().filter(c => !c.summonOf)); })(), { note: 'Posicione antes de iniciar; as posições continuam no combate.' })}</div>
+  <div style="margin-top:12px">${mapCard((() => { const ids = Object.keys(sel).filter(id => sel[id] && S.chars[id]); return (ids.length ? ids.map(id => S.chars[id]) : chars().filter(c => !c.summonOf)); })(), { note: 'Posicione antes de iniciar; as posições continuam no combate.', allowView: true })}</div>
   <div class="row" style="margin-top:14px"><button class="btn p" data-a="startCombat">Iniciar combate</button><button class="btn" data-a="partyRest">Descanso do grupo (fora de combate)</button><span class="small mute">${Object.values(sel).filter(Boolean).length} selecionado(s)</span></div>
   ${(() => { const hs = Object.values(S.chars).filter(c => !E.isCreature(c) && !c.summonOf); return hs.length ? `<div class="card rescard" id="mestre" style="margin-top:16px"><h3>Controle do mestre <span class="tag">fora de combate</span></h3><p class="small mute">Recursos dos jogadores entre combates (descanso, efeitos narrativos, correções).</p>${masterGrid(hs)}</div>` : ''; })()}
   <div style="margin-top:16px">${mesaFlow(null)}</div>`;
@@ -4181,20 +4277,29 @@ function clampPositions() { const M = S.map; for (const id in M.pos) { const p =
 function mapCard(list, opts) {
   opts = opts || {};
   const M = S.map; const C = S.combat; const cur = C ? E.current(S) : null;
-  const on = list.filter(c => M.pos[c.id]); const off = list.filter(c => !M.pos[c.id] && !c.dead);
+  const vid = opts.viewer || (opts.allowView && UI.mapView && S.chars[UI.mapView] ? UI.mapView : null); const V = vid ? S.chars[vid] : null; const vpos = V ? M.pos[V.id] : null; const VI = V ? E.visionInfo(S, V) : null;
+  const ro = !!opts.readonly;
+  let on = list.filter(c => M.pos[c.id]); const off = ro ? [] : list.filter(c => !M.pos[c.id] && !c.dead);
+  if (V) on = vpos ? on.filter(c => E.canSee(S, V, c)) : [];
   const bg = safeImg(M.bg);
   const tok = c => { const p = M.pos[c.id]; const mx = E.maxRes(c, 'vit'); const pct = mx > 0 ? Math.max(0, Math.min(100, c.cur.vit / mx * 100)) : 0;
-    return `<div class="tokm ${c.side === 'herois' ? 'ally' : 'foe'} ${cur === c ? 'cur' : ''} ${UI.sel === c.id ? 'sel' : ''} ${UI.mapPick === c.id ? 'pick' : ''} ${c.dead ? 'dead' : ''}" data-tok="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.name)}: coluna ${p.x + 1}, linha ${p.y + 1}. Arraste ou use as setas." title="${esc(c.name)} — VIT ${c.cur.vit}/${mx}" style="--x:${p.x};--y:${p.y}">${token(c)}<span class="hp"><b style="width:${pct}%"></b></span><span class="nm">${esc(c.name)}</span></div>`; };
-  return `<div class="card mapcard"><div class="maphd"><h3>Mapa tático</h3>
+    return `<div class="tokm ${c.side === 'herois' ? 'ally' : 'foe'} ${cur === c ? 'cur' : ''} ${UI.sel === c.id ? 'sel' : ''} ${UI.mapPick === c.id ? 'pick' : ''} ${c.dead ? 'dead' : ''} ${ro ? 'ro' : ''}" ${ro ? '' : `data-tok="${esc(c.id)}"`} tabindex="0" role="button" aria-label="${esc(c.name)}: coluna ${p.x + 1}, linha ${p.y + 1}. Arraste ou use as setas." title="${esc(c.name)} — VIT ${c.cur.vit}/${mx}" style="--x:${p.x};--y:${p.y}">${token(c)}<span class="hp"><b style="width:${pct}%"></b></span><span class="nm">${esc(c.name)}</span></div>`; };
+  const viewSel = opts.allowView ? `<label class="mapview"><span>Visão</span><select data-c="mapView" aria-label="Visão do mapa"><option value="">Mestre — mapa todo</option>${list.filter(c => !E.isCreature(c)).map(c => `<option value="${c.id}" ${vid === c.id ? 'selected' : ''}>${esc(c.name)} (PER ${E.attr(c, 'PER')})</option>`).join('')}</select></label>` : '';
+  const vinfo = V ? `<div class="visinfo"><span class="tag">${esc(V.name)}</span><span>PER ${VI.per}${VI.mult !== 1 ? ' × ' + VI.mult : ''} = <b>${+VI.meters.toFixed(2)} m</b> de visão</span><span class="mute">1 quadrado = ${VI.mpc} m · raio de ${+VI.cells.toFixed(2)} quadrado(s)</span>${vpos ? '' : `<span class="err">${esc(V.name)} não está no mapa: o mestre precisa posicioná-lo.</span>`}<span class="tiny mute">Regra da mesa (o livro não define alcance de visão); ajuste em Ajustes do mapa.</span></div>` : '';
+  if (ro) return `<div class="card mapcard"><div class="maphd"><h3>Mapa — visão de ${esc(V ? V.name : '')}</h3><div class="row"><button class="btn s" data-a="mapZoom" data-d="-4" aria-label="Diminuir zoom">−</button><button class="btn s" data-a="mapZoom" data-d="4" aria-label="Aumentar zoom">+</button></div></div>${vinfo}
+    <div class="mapwrap"><div class="map ${M.grid ? '' : 'nogrid'} ${M.names ? 'names' : ''} fit-${M.fit}" id="tmap" style="--cols:${M.cols};--rows:${M.rows};--cell:${M.cell}px;--gl:rgba(255,255,255,${(M.gridAlpha || 7) / 100});${bg ? `background-image:url('${bg}')` : ''}">${on.map(tok).join('')}${V ? (vpos ? `<div class="fog" aria-hidden="true" style="--fx:${vpos.x + 0.5};--fy:${vpos.y + 0.5};--fr:${(VI.cells + 0.5).toFixed(3)}"></div>` : '<div class="fog full" aria-hidden="true"></div>') : ''}</div></div>
+    <p class="tiny mute" style="margin-top:6px">${vpos ? `Mostra só o que ${esc(V.name)} enxerga: ${on.length - 1} outro(s) token(s) no alcance.` : ''}</p></div>`;
+  return `<div class="card mapcard"><div class="maphd"><h3>Mapa tático</h3>${viewSel}
     <div class="row"><button class="btn s" data-a="mapZoom" data-d="-4" aria-label="Diminuir zoom">−</button><span class="zoomv" id="zoomv">${M.fitW ? 'auto' : M.cell + 'px'}</span><button class="btn s" data-a="mapZoom" data-d="4" aria-label="Aumentar zoom">+</button><button class="btn s ${M.fitW ? 'on' : ''}" data-a="mapFitW" aria-pressed="${!!M.fitW}" title="Ajusta o tamanho da casa à largura disponível">Ajustar</button>
     <button class="btn s ${M.grid ? 'on' : ''}" data-a="mapToggle" data-k="grid" aria-pressed="${M.grid}">Grade</button><button class="btn s ${M.names ? 'on' : ''}" data-a="mapToggle" data-k="names" aria-pressed="${M.names}">Nomes</button>
     <button class="btn s" data-a="mapBig">${UI.mapBig ? 'Compactar' : 'Ampliar'}</button>
     <label class="btn s filebtn">${bg ? 'Trocar fundo' : 'Imagem de fundo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="mapBg" aria-label="Imagem de fundo do mapa"></label>
     <button class="btn s" data-a="mapCfg">Ajustes</button></div></div>
-    <div class="mapwrap ${UI.mapBig ? 'big' : ''}"><div class="map ${M.grid ? '' : 'nogrid'} ${M.names ? 'names' : ''} fit-${M.fit}" id="tmap" style="--cols:${M.cols};--rows:${M.rows};--cell:${M.cell}px;--gl:rgba(255,255,255,${(M.gridAlpha || 7) / 100});${bg ? `background-image:url('${bg}')` : ''}">${on.map(tok).join('')}<span class="cellhl" id="cellhl"></span></div></div>
+    ${vinfo}<div class="mapwrap ${UI.mapBig ? 'big' : ''}"><div class="map ${M.grid ? '' : 'nogrid'} ${M.names ? 'names' : ''} fit-${M.fit}" id="tmap" style="--cols:${M.cols};--rows:${M.rows};--cell:${M.cell}px;--gl:rgba(255,255,255,${(M.gridAlpha || 7) / 100});${bg ? `background-image:url('${bg}')` : ''}">${on.map(tok).join('')}${V ? (vpos ? `<div class="fog" aria-hidden="true" style="--fx:${vpos.x + 0.5};--fy:${vpos.y + 0.5};--fr:${(VI.cells + 0.5).toFixed(3)}"></div>` : '<div class="fog full" aria-hidden="true"></div>') : ''}<span class="cellhl" id="cellhl"></span></div></div>
     ${UI.mapPick && S.chars[UI.mapPick] ? `<div class="maphint"><span>Movendo <b>${esc(S.chars[UI.mapPick].name)}</b>: toque numa casa do mapa.</span><button class="btn s q" data-a="mapPickX">Cancelar</button></div>` : ''}
     <div class="maptray">${off.length ? `<span>Fora do mapa — arraste, ou toque no token e depois na casa:</span>${off.map(c => `<span class="tokpick ${UI.mapPick === c.id ? 'pick' : ''}" data-tok="${esc(c.id)}" title="Arraste para o mapa ou toque e depois toque numa casa">${token(c)}${esc(c.name)}</span>`).join('')}<button class="btn s" data-a="mapAuto" data-ids="${esc(off.map(c => c.id).join(','))}">Posicionar automaticamente</button>` : `<span>${on.length ? `${on.length} token(s) no mapa · ${M.cols}×${M.rows} casas. Arraste para mover, ou toque no token e depois na casa; com o token focado, use as setas.` : 'Nenhum participante para posicionar.'}</span>`}${opts.note ? `<span>${opts.note}</span>` : ''}</div></div>`;
 }
+H.mapView = (d, el) => { UI.mapView = el.value || null; render(); };
 H.mapZoom = d => { const cur = curCell(); S.map.fitW = false; S.map.cell = Math.max(16, Math.min(96, cur + (+d.d))); act(); };
 H.mapFitW = () => { S.map.fitW = !S.map.fitW; act(); };
 function curCell() { const m = $('tmap'); if (!m) return S.map.cell; const v = parseFloat(getComputedStyle(m).getPropertyValue('--cell')); return v || S.map.cell; }
@@ -4214,10 +4319,12 @@ H.mapCfg = () => {
   modal(`<h2>Ajustes do mapa tático</h2><p class="small mute">O mapa é uma ferramenta de posicionamento da mesa; o livro não define deslocamento em grade, então nenhuma regra de movimento é aplicada.</p>
   <div class="grid g3"><label>Colunas<input id="mapCols" type="number" value="${M.cols}"></label><label>Linhas<input id="mapRows" type="number" value="${M.rows}"></label>
   <label>Ajuste da imagem<select id="mapFit"><option value="cover" ${M.fit === 'cover' ? 'selected' : ''}>Preencher (corta bordas)</option><option value="stretch" ${M.fit === 'stretch' ? 'selected' : ''}>Esticar na grade</option><option value="contain" ${M.fit === 'contain' ? 'selected' : ''}>Conter (sem cortes)</option></select></label></div>
+  <h3 style="margin-top:14px">Visão dos personagens (regra da mesa)</h3><p class="small mute">O livro não define alcance de visão. Nas fichas, cada personagem vê no mapa um raio em metros igual à sua PER × multiplicador; o mestre vê o mapa todo.</p>
+  <div class="grid g3"><label>Metros por quadrado<input id="mapMpc" type="number" step="0.5" min="0.5" value="${M.mPerCell || 1}"></label><label>Multiplicador da PER<input id="mapVm" type="number" step="0.5" min="0.5" value="${M.visMult || 1}"></label></div>
   <label style="margin-top:10px">Intensidade da grade: <span id="gaV">${M.gridAlpha || 7}%</span><input id="mapGA" type="range" min="2" max="30" value="${M.gridAlpha || 7}" oninput="document.getElementById('gaV').textContent=this.value+'%'"></label>
   <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row">${safeImg(M.bg) ? '<button class="btn d" data-a="mapBgDel">Remover imagem de fundo</button>' : ''}<button class="btn" data-a="mapClear">Tirar todos do mapa</button></div><button class="btn p" data-a="mapCfgDo">Salvar</button></div>`);
 };
-H.mapCfgDo = () => { const M = S.map; M.cols = num('mapCols'); M.rows = num('mapRows'); M.fit = ['cover', 'stretch', 'contain'].includes(val('mapFit')) ? val('mapFit') : 'cover'; M.gridAlpha = Math.max(2, Math.min(30, +val('mapGA') || 7)); clampPositions(); closeModal(); act(); };
+H.mapCfgDo = () => { const M = S.map; M.cols = num('mapCols'); M.rows = num('mapRows'); M.fit = ['cover', 'stretch', 'contain'].includes(val('mapFit')) ? val('mapFit') : 'cover'; M.gridAlpha = Math.max(2, Math.min(30, +val('mapGA') || 7)); M.mPerCell = Math.max(0.5, Math.min(100, +val('mapMpc') || 1)); M.visMult = Math.max(0.5, Math.min(100, +val('mapVm') || 1)); clampPositions(); closeModal(); act(); };
 H.mapBgDel = () => { S.map.bg = ''; closeModal(); act(); };
 H.mapClear = () => { S.map.pos = {}; closeModal(); act(); };
 H.mapRemove = d => { delete S.map.pos[d.id]; act(); };
@@ -4392,7 +4499,7 @@ function combatView() {
   ${mesaFlow(C)}
   <div class="nextbar"><span class="mute small">Próxima etapa</span><button class="btn p" data-a="flowNext">${esc(nextLabel(C))} ›</button></div>
   <div class="mesa"><div class="ladder"><div class="lh"><span>Ordem de iniciativa</span><span class="mute tiny">ICT</span></div>${order.map(card).join('')}${others.filter(c => !c.dead).map(card).join('')}</div>
-  <div class="grid">${C.phase === 'turnos' || C.phase === 'abdicar' || C.phase === 'iniciativa' ? center + mapCard(E.combatants(S)) : mapCard(E.combatants(S)) + center}${sel ? selPanel(sel) : ''}</div>
+  <div class="grid">${C.phase === 'turnos' || C.phase === 'abdicar' || C.phase === 'iniciativa' ? center + mapCard(E.combatants(S), { allowView: true }) : mapCard(E.combatants(S), { allowView: true }) + center}${sel ? selPanel(sel) : ''}</div>
   <div class="card logcol"><h3>Registro da mesa</h3><div class="log chat">${chatLines(S.log.slice(-160))}</div>${diceBar()}</div></div>`;
 }
 function initPanel(C) {
@@ -4920,6 +5027,47 @@ H.testOpen = d => { UI.test.char = d.id; UI.view = 'testes'; location.hash = 'te
 /* =====================================================================
    VIEW: PERSONAGENS + FICHA
    ===================================================================== */
+/* visão geral do mestre: todas as fichas (jogadores e NPCs) com todos os atributos e recursos */
+function sheetsOverview() {
+  const L = chars().filter(c => c.kind === 'pc'); if (!L.length) return '';
+  const rc = (c, k) => E.hasRes(c, k) ? `${c.cur[k]}/${E.maxRes(c, k)}` : '—';
+  const kn = c => Object.entries(c.know || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
+  const row = c => `<tr><td class="ovn"><button class="ovlink" data-a="openFicha" data-id="${c.id}">${token(c, 'xs')}<span><b>${esc(c.name)}</b><small>${c.npc ? (c.side === 'inimigos' ? 'NPC inimigo' : 'NPC aliado') : esc(c.player || 'jogador')}</small></span></button></td>
+    <td class="ovw">${esc((ND.RACES[c.race] || {}).name || '')} · ${esc(c.cls)}<br><small>${esc(c.category)} · Nv ${c.level}${c.gmEdited ? ' · editada' : ''}</small></td>
+    ${ND.ATTRS.map(a => `<td class="n">${c.attrs[a]}</td>`).join('')}
+    <td class="n r-vit">${rc(c, 'vit')}</td><td class="n r-mana">${rc(c, 'mana')}</td><td class="n r-sta">${rc(c, 'sta')}</td><td class="n r-fdv">${rc(c, 'fdv')}</td>
+    <td class="ovk">${esc(kn(c))}</td><td class="n">${c.powers.length + (c.catPower ? 1 : 0)}</td><td class="n">${c.xp}/${c.xpGoal}</td></tr>`;
+  return `<div class="card ovcard"><h3>Visão geral das fichas <span class="tag">${L.length}</span></h3><p class="small mute">Todos os personagens dos jogadores e NPCs com atributos, recursos atuais/originais, conhecimentos principais, poderes e XP. Toque no nome para abrir a ficha completa.</p>
+    <div class="ovwrap" tabindex="0" role="region" aria-label="Tabela de fichas"><table class="ovt"><thead><tr><th>Personagem</th><th>Raça · Classe</th>${ND.ATTRS.map(a => `<th class="n">${a}</th>`).join('')}<th class="n">VIT</th><th class="n">Mana</th><th class="n">Sta</th><th class="n">FDV</th><th>Conhecimentos</th><th class="n">Poderes</th><th class="n">XP</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>`;
+}
+/* edição do mestre na ficha */
+H.gmEdit = d => { UI.gmEd = d.id; gmEditRender(); };
+function gmEditRender() {
+  const c = S.chars[UI.gmEd]; if (!c) return closeModal();
+  const K = E.gmPowerKinds(c); const nm = id => (ND.ABIL[id] || {}).name || id;
+  const owned = c.powers.map(id => [id, K.race.includes(id) ? 'raça' : K.class.includes(id) ? 'classe' : 'outro']).concat(c.catPower ? [[c.catPower, 'categoria']] : []);
+  const nextRace = K.race.find(id => !c.powers.includes(id));
+  const opt = (list, lbl) => list.filter(id => !c.powers.includes(id) && c.catPower !== id).map(id => `<option value="${id}">${esc(nm(id))}${ND.ABIL[id].ultimate ? ' · ULTIMATE' : ''}${id === nextRace && lbl === 'raça' ? ' · próximo da sequência' : ''}</option>`).join('');
+  const attrRow = a => `<div class="gmr"><span><b>${a}</b><small>${esc(ND.ATTR_NAMES[a] || '')}</small></span><div class="mctl"><button class="btn s" data-a="gmA" data-k="${a}" data-s="-1" aria-label="Diminuir ${a}">−</button><input type="number" min="1" max="99" value="${c.attrs[a]}" data-c="gmASet" data-k="${a}" aria-label="${a}"><button class="btn s" data-a="gmA" data-k="${a}" data-s="1" aria-label="Aumentar ${a}">+</button></div></div>`;
+  const knowRow = k => `<div class="gmr"><span><b>${k}</b><small>${esc(ND.KNOW_NAMES[k] || '')}</small></span><div class="mctl"><button class="btn s" data-a="gmK" data-k="${k}" data-s="-1" aria-label="Diminuir ${k}">−</button><input type="number" min="0" max="10" value="${c.know[k] || 0}" data-c="gmKSet" data-k="${k}" aria-label="${k}"><button class="btn s" data-a="gmK" data-k="${k}" data-s="1" aria-label="Aumentar ${k}">+</button></div></div>`;
+  const ovp = $('ov'), sc1 = ovp ? ovp.scrollTop : 0, sc2 = ovp && ovp.firstElementChild ? ovp.firstElementChild.scrollTop : 0;
+  modal(`<h2>Editar ficha — ${esc(c.name)}</h2><p class="small mute">Edição do mestre: atributos, conhecimentos e poderes de raça, classe e categoria. Cada mudança fica no registro e a ficha é marcada como editada. Os recursos originais (VIT, Mana, Stamina, FDV) não são recalculados, porque o livro os soma no momento em que são ganhos; corrija-os no Controle do mestre se precisar.</p>
+    <h3>Atributos</h3><div class="gmgrid">${ND.ATTRS.map(attrRow).join('')}</div>
+    <h3 style="margin-top:14px">Conhecimentos</h3><p class="tiny mute">De 0 a 10 e nunca acima da INT (${c.attrs.INT}) — p.16.</p><div class="gmgrid">${ND.KNOWS.map(knowRow).join('')}</div>
+    <h3 style="margin-top:14px">Poderes (${owned.length})</h3><div class="gmpw">${owned.map(([id, t]) => `<span class="tag ${t === 'raça' ? 'm' : t === 'categoria' ? 'w' : ''}">${esc(nm(id))} · ${t}<button class="gmx" data-a="gmPRem" data-v="${id}" aria-label="Remover ${esc(nm(id))}">×</button></span>`).join('') || '<span class="mute small">Nenhum.</span>'}</div>
+    <div class="gmadd"><label>Raça (sequência do livro)<select data-c="gmPAdd" aria-label="Adicionar poder de raça"><option value="">+ adicionar poder de raça</option>${opt(K.race, 'raça')}</select></label>
+      <label>Classe (qualquer ordem)<select data-c="gmPAdd" aria-label="Adicionar poder de classe"><option value="">+ adicionar poder de classe</option>${opt(K.class, 'classe')}</select></label>
+      <label>Categoria (um por personagem)<select data-c="gmPAdd" aria-label="Definir poder de categoria"><option value="">${c.catPower ? 'trocar poder de categoria' : '+ definir poder de categoria'}</option>${opt(K.category, 'categoria')}</select></label></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn p" data-a="closeModal">Concluir</button></div>`, true);
+  const ov2 = $('ov'); if (ov2) { ov2.scrollTop = sc1; if (ov2.firstElementChild) ov2.firstElementChild.scrollTop = sc2; }
+}
+const gmDo = e => { if (e) { toast(e, true); } else save(); gmEditRender(); render(); };
+H.gmA = d => { const c = S.chars[UI.gmEd]; gmDo(E.gmSetAttr(S, c, d.k, c.attrs[d.k] + (+d.s))); };
+H.gmASet = (d, el) => gmDo(E.gmSetAttr(S, S.chars[UI.gmEd], d.k, el.value));
+H.gmK = d => { const c = S.chars[UI.gmEd]; gmDo(E.gmSetKnow(S, c, d.k, (c.know[d.k] || 0) + (+d.s))); };
+H.gmKSet = (d, el) => gmDo(E.gmSetKnow(S, S.chars[UI.gmEd], d.k, el.value));
+H.gmPAdd = (d, el) => { if (!el.value) return; gmDo(E.gmAddPower(S, S.chars[UI.gmEd], el.value)); };
+H.gmPRem = d => gmDo(E.gmRemovePower(S, S.chars[UI.gmEd], d.v));
 VIEWS.personagens = () => {
   const card = c => `<div class="card"><div class="row" style="justify-content:space-between"><div class="row" style="flex-wrap:nowrap">${token(c)}<div><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}${c.player ? ' · ' + esc(c.player) : ''}</div></div></div><div class="row">${c.dead ? '<span class="tag v">morto</span>' : ''}${c.pending && c.pending.length ? '<span class="tag f">escolhas pendentes</span>' : ''}${c.attrReserve || (c.knowReserve && !E.isCreature(c)) ? '<span class="tag m">pontos a distribuir</span>' : ''}${!E.isCreature(c) && E.levelsReady(c) ? `<span class="tag s">pode subir de nível</span>` : ''}</div></div>
     ${!E.isCreature(c) && E.levelsReady(c) ? `<button class="btn s p" data-a="lvOpen" data-id="${c.id}" style="margin-top:6px">Subir de nível</button>` : ''}
@@ -4927,6 +5075,7 @@ VIEWS.personagens = () => {
     <div class="row"><button class="btn s p" data-a="openFicha" data-id="${c.id}">Abrir ficha</button><button class="btn s" data-a="dupChar" data-id="${c.id}">Duplicar</button><button class="btn s d" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div>`;
   return `<div class="top"><div><h1>Personagens</h1><p>Fichas calculadas pelo motor: recursos, iniciativa, tenacidade, penalidades, poderes e evolução seguem o livro.</p></div><div class="row"><a class="btn p" href="#criar">+ Novo personagem</a><a class="btn" href="#criaturas">+ Criatura</a></div></div>
   ${playersCard()}
+  ${sheetsOverview()}
   <h2 style="margin:6px 0 10px">Heróis</h2><div class="grid g3">${pcs().map(card).join('') || '<div class="empty">Nenhum herói ainda.</div>'}</div>
   <h2 style="margin:20px 0 10px">Oposição: NPCs inimigos, criaturas e invocações</h2><div class="grid g3">${foes().map(card).join('') || '<div class="empty">Nenhuma criatura.</div>'}</div>`;
 };
@@ -4936,9 +5085,9 @@ H.delChar = d => { if (S.combat && S.combat.ids.includes(d.id)) { closeModal(); 
 
 VIEWS.ficha = () => {
   const c = S.chars[UI.charId];
-  const tabs = E.isCreature(c) ? [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['notas', 'Notas']] : [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['equip', 'Equipamento e inventário'], ['evo', 'Evolução e conquistas'], ['notas', 'Notas']];
-  const body = { ficha: fichaMain, poderes: fichaPowers, equip: fichaEquip, evo: fichaEvo, notas: fichaNotes }[UI.tab] || fichaMain;
-  return `<div class="top"><div class="row" style="flex-wrap:nowrap;gap:14px">${token(c, 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row"><a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
+  const tabs = E.isCreature(c) ? [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['notas', 'Notas']] : [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['equip', 'Equipamento e inventário'], ['evo', 'Evolução e conquistas']].concat(PLAYER ? [] : [['mapa', 'Mapa e visão']]).concat([['notas', 'Notas']]);
+  const body = { ficha: fichaMain, poderes: fichaPowers, equip: fichaEquip, evo: fichaEvo, notas: fichaNotes, mapa: fichaMap }[UI.tab] || fichaMain;
+  return `<div class="top"><div class="row" style="flex-wrap:nowrap;gap:14px">${token(c, 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row">${!PLAYER && !E.isCreature(c) ? `<button class="btn" data-a="gmEdit" data-id="${c.id}">Editar ficha (mestre)</button>` : ''}<a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
   <div class="row" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="btn ${UI.tab === k ? 'p' : ''}" data-a="tab" data-t="${k}">${l}${k === 'evo' && ((c.pending || []).length || c.attrReserve || Object.keys(c.achSug || {}).length) ? ' •' : ''}</button>`).join('')}</div>${body(c)}`;
 };
 H.tab = d => { UI.tab = d.t; render(); };
@@ -4946,6 +5095,12 @@ H.restAsk = d => { modal(`<h2>Descanso fora de combate</h2><p class="small mute"
 H.restDo = d => { if (S.combat && S.combat.ids.includes(d.id)) return toast('Não é possível descansar em combate.', true); E.restHour(S, S.chars[d.id], Math.max(1, num('rH'))); closeModal(); act(); };
 H.fullRest = d => { const c = S.chars[d.id]; for (const k of ['vit', 'mana', 'sta', 'fdv']) c.cur[k] = E.maxRes(c, k); c.incap = false; E.log(S, `${c.name} restaurado pelo narrador.`); closeModal(); act(); };
 
+/* ficha: mapa com a visão do personagem (raio = PER em metros, regra da mesa); o mestre vê tudo na Mesa */
+function fichaMap(c) {
+  const list = (S.combat && S.combat.active ? E.combatants(S) : chars()).filter(x => S.map.pos[x.id]);
+  if (!list.includes(c)) list.push(c);
+  return mapCard(list, { viewer: c.id, readonly: true });
+}
 function fichaMain(c) {
   if (E.isCreature(c)) {
     const t = ND.CRE_TYPES[c.ctype]; const sp = ND.SPECIAL_CRE[c.ctype];
@@ -5767,7 +5922,7 @@ H.importDo = () => {
 /* ---------- tela do jogador ---------- */
 VIEWS.jogador = () => {
   const mine = pcs(); const direct = !!(DB && UID);
-  const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard"><div class="row" style="flex-wrap:nowrap">${token(c, 'mid')}<div><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}</div></div></div><div style="margin:10px 0">${bars(c)}</div>
+  const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard"><div class="phero">${token(c, 'xl')}<div class="phinfo"><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}</div><div class="phstats">${ND.ATTRS.map(a => `<span><small>${a}</small><b>${c.attrs[a]}</b></span>`).join('')}</div></div></div><div style="margin:10px 0">${bars(c)}</div>
     ${sub ? `<div class="note" style="margin-bottom:8px">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
     ${c.creation ? `<div class="row">${direct ? `<button class="btn s p" data-a="sendSub" data-id="${c.id}">${sub ? 'Reenviar ao mestre' : 'Enviar ao mestre'}</button>` : ''}<button class="btn s ${direct ? '' : 'p'}" data-a="copyCode" data-id="${c.id}">Copiar código</button>${HOSTED ? `<button class="btn s" data-a="copyLink" data-id="${c.id}">Copiar link</button>` : ''}<button class="btn s" data-a="dlFicha" data-id="${c.id}">Baixar arquivo</button></div>` : '<p class="small mute">Ficha sem as escolhas de criação: crie de novo para poder enviar.</p>'}
     <div class="row" style="margin-top:8px"><button class="btn s q" data-a="openFicha" data-id="${c.id}">Abrir ficha</button><button class="btn s q" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div>`; };
@@ -5820,6 +5975,8 @@ const AUTO_DOCS = [
     how: ['Criação por tipo, level e classe dentro das tabelas do livro; limites de poderes e P.P. por level.', 'Classes Bruiser, Combo, Control, Tank e Nuker com seus efeitos; evolução sobe o level.', '500 criaturas aleatórias testadas.'] },
   { t: 'Revisão dos poderes do livro', pg: 'p.59–395', g: ['Revisão do livro'], where: 'Livro e regras · compêndio',
     how: ['Cada poder tem tipo, custo, TDR, alvo e efeitos conferidos com o texto do livro.'] },
+  { t: 'Edição do mestre e visão no mapa', pg: 'p.13–16, p.47–48', g: ['Edição do mestre'], where: 'Ficha · Editar ficha (mestre) · aba Mapa e visão · Mesa: seletor Visão',
+    how: ['O mestre edita atributos (1 a 99) e conhecimentos (0 a 10, nunca acima da INT) e adiciona ou remove poderes da raça, da classe e da categoria (um de categoria por personagem); tudo fica no registro.', 'Personagens: tabela com todas as fichas, atributos, recursos, conhecimentos, poderes e XP.', 'Visão no mapa (regra da mesa, o livro não define alcance): na ficha, o personagem vê um raio de PER × multiplicador metros; o resto fica coberto pela névoa. Na Mesa o mestre vê tudo e pode conferir a visão de qualquer personagem.'] },
   { t: 'NPCs do mestre', pg: 'p.13–16, p.296–297', g: ['NPCs do mestre'], where: 'Mesa · Oposição (NPC em 1 clique) · Criar personagem (Tipo de ficha)',
     how: ['NPC é uma ficha completa feita pelas mesmas regras de criação e evolução, controlada pelo mestre, aliada ou inimiga.', 'Na mesa: escolha o nível e toque em + NPC inimigo ou + NPC aliado; ele já entra marcado no encontro. Para um NPC detalhado, use Criar personagem e escolha o Tipo de ficha na revisão.', 'NPC inimigo aparece na oposição e é alvo dos heróis; NPCs não recebem a experiência dos jogadores.'] },
   { t: 'Links do mestre e do jogador', pg: '—', g: ['Modo jogador'], where: 'Links de acesso: #mestre e #jogador · código NTH1 · arquivo',
