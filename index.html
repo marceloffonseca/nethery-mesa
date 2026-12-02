@@ -1086,6 +1086,23 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .fsteps li.done{opacity:.78}
 .fsteps li .fok{margin-left:8px;color:var(--ok,#3fbf7f);font-weight:700}
 .lvfree{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(var(--a1),.32);border-radius:10px;background:rgba(var(--a1),.06)}
+
+/* tela do jogador: o token do próprio personagem em destaque */
+.tok.hero{width:184px;height:184px;font-size:60px;border-radius:34px;box-shadow:0 0 0 3px var(--ring),0 0 0 10px rgba(255,255,255,.045),0 18px 44px rgba(0,0,0,.62)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.pcards.one{grid-template-columns:minmax(0,1fr)}
+.pcard .phero{grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.pcard .phinfo{gap:10px}
+.pcard .phinfo h3{font-size:24px}
+.pcard.big .tok.hero{width:236px;height:236px;font-size:76px;border-radius:42px}
+.pcard.big .phinfo h3{font-size:30px}
+.pcard.big .phstats{grid-template-columns:repeat(8,minmax(0,1fr))}
+.pcard .phstats b{font-size:16px}
+.pcard .phbars{margin:2px 0}
+.fhead.pl h1{font-size:30px}
+.fhead.pl .tok.hero{width:150px;height:150px;font-size:48px;border-radius:30px;flex:0 0 auto}
+@media(max-width:760px){.pcard .phero{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard .phinfo{width:100%;justify-items:stretch}.pcard .phinfo h3,.pcard .phinfo>.small{text-align:center}.pcard.big .tok.hero,.tok.hero{width:min(62vw,236px);height:min(62vw,236px);font-size:64px}.pcard.big .phstats,.pcard .phstats{grid-template-columns:repeat(4,minmax(0,1fr))}.pcard .row{justify-content:center}.fhead.pl{flex-direction:column;align-items:flex-start}.fhead.pl .tok.hero{width:min(46vw,170px);height:min(46vw,170px)}}
+.tok.hero,.tok.xl{display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.04em}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -5292,7 +5309,7 @@ VIEWS.ficha = () => {
   const c = S.chars[UI.charId];
   const tabs = E.isCreature(c) ? [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['notas', 'Notas']] : [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['equip', 'Equipamento e inventário'], ['evo', 'Evolução e conquistas']].concat(PLAYER ? [] : [['mapa', 'Mapa e visão']]).concat([['notas', 'Notas']]);
   const body = { ficha: fichaMain, poderes: fichaPowers, equip: fichaEquip, evo: fichaEvo, notas: fichaNotes, mapa: fichaMap }[UI.tab] || fichaMain;
-  return `<div class="top"><div class="row" style="flex-wrap:nowrap;gap:14px">${token(c, 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row">${!PLAYER && !E.isCreature(c) ? `<button class="btn" data-a="gmEdit" data-id="${c.id}">Editar ficha (mestre)</button>` : ''}${!E.isCreature(c) ? `<button class="btn" data-a="frEdit" data-id="${c.id}">Editar tudo (criação livre)</button>` : ''}<a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
+  return `<div class="top"><div class="row fhead ${PLAYER ? 'pl' : ''}" style="flex-wrap:nowrap;gap:14px">${token(c, PLAYER ? 'hero' : 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row">${!PLAYER && !E.isCreature(c) ? `<button class="btn" data-a="gmEdit" data-id="${c.id}">Editar ficha (mestre)</button>` : ''}${!E.isCreature(c) ? `<button class="btn" data-a="frEdit" data-id="${c.id}">Editar tudo (criação livre)</button>` : ''}<a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
   <div class="row" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="btn ${UI.tab === k ? 'p' : ''}" data-a="tab" data-t="${k}">${l}${k === 'evo' && ((c.pending || []).length || c.attrReserve || Object.keys(c.achSug || {}).length) ? ' •' : ''}</button>`).join('')}</div>${body(c)}`;
 };
 H.tab = d => { UI.tab = d.t; render(); };
@@ -6245,13 +6262,14 @@ H.importDo = () => {
 /* ---------- tela do jogador ---------- */
 VIEWS.jogador = () => {
   const mine = pcs(); const direct = !!(DB && UID);
-  const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard"><div class="phero">${token(c, 'xl')}<div class="phinfo"><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}</div><div class="phstats">${ND.ATTRS.map(a => `<span><small>${a}</small><b>${c.attrs[a]}</b></span>`).join('')}</div></div></div><div style="margin:10px 0">${bars(c)}</div>
-    ${sub ? `<div class="note" style="margin-bottom:8px">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
+  const big = mine.length === 1;
+  const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard ${big ? 'big' : ''}"><div class="phero">${token(c, 'hero')}<div class="phinfo"><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</div><div class="phstats">${ND.ATTRS.map(a => `<span><small>${a}</small><b>${c.attrs[a]}</b></span>`).join('')}</div><div class="phbars">${bars(c)}</div>
+    ${sub ? `<div class="note">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
     ${c.creation ? `<div class="row">${direct ? `<button class="btn s p" data-a="sendSub" data-id="${c.id}">${sub ? 'Reenviar ao mestre' : 'Enviar ao mestre'}</button>` : ''}<button class="btn s ${direct ? '' : 'p'}" data-a="copyCode" data-id="${c.id}">Copiar código</button>${HOSTED ? `<button class="btn s" data-a="copyLink" data-id="${c.id}">Copiar link</button>` : ''}<button class="btn s" data-a="dlFicha" data-id="${c.id}">Baixar arquivo</button></div>` : '<p class="small mute">Ficha sem as escolhas de criação: crie de novo para poder enviar.</p>'}
-    <div class="row" style="margin-top:8px"><button class="btn s q" data-a="openFicha" data-id="${c.id}">Abrir ficha</button><button class="btn s q" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div>`; };
-  return `<div class="top"><div><h1>Minhas fichas</h1><p>Modo jogador: crie seu personagem passo a passo pelo livro — raça, linhagem, distribuição, categoria, classe e todos os bônus aplicados e conferidos — e envie ao mestre.</p></div><div class="row"><a class="btn p" href="#criar">+ Criar personagem</a></div></div>
-    <div class="card" style="margin-bottom:14px"><h3>Como enviar ao mestre</h3><ol class="howto">${direct ? '<li><b>Enviar ao mestre</b>: a ficha vai direto para a mesa dele.</li>' : ''}<li><b>Copiar código</b> e mandar por mensagem (WhatsApp, Discord…); o mestre cola em "Importar ficha".</li>${HOSTED ? '<li><b>Copiar link</b>: o mestre só precisa abrir.</li>' : ''}<li><b>Baixar arquivo</b> (.json, leva também o avatar) e mandar ao mestre.</li></ol><p class="small mute">A mesa do mestre reconstrói a ficha a partir das suas escolhas e confere tudo pelas regras do livro.</p></div>
-    <div class="grid g3">${mine.map(card).join('') || '<div class="empty">Você ainda não criou nenhum personagem. <a href="#criar">Criar agora</a></div>'}</div>`;
+    <div class="row"><button class="btn s" data-a="openFicha" data-id="${c.id}">Abrir ficha</button>${lvButton(c).replace('class="btn ', 'class="btn s ')}<button class="btn s q" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div></div></div>`; };
+  return `<div class="top"><div><h1>Minhas fichas</h1><p>Modo jogador: você vê e edita só o seu personagem. Crie pelo livro (todos os bônus aplicados e conferidos) ou na criação livre, e envie ao mestre.</p></div><div class="row"><a class="btn p" href="#criar">+ Criar personagem</a></div></div>
+    <div class="pcards ${big ? 'one' : ''}">${mine.map(card).join('') || '<div class="empty">Você ainda não criou nenhum personagem. <a href="#criar">Criar agora</a></div>'}</div>
+    <div class="card" style="margin-top:14px"><h3>Como enviar ao mestre</h3><ol class="howto">${direct ? '<li><b>Enviar ao mestre</b>: a ficha vai direto para a mesa dele.</li>' : ''}<li><b>Copiar código</b> e mandar por mensagem (WhatsApp, Discord…); o mestre cola em "Importar ficha".</li>${HOSTED ? '<li><b>Copiar link</b>: o mestre só precisa abrir.</li>' : ''}<li><b>Baixar arquivo</b> (.json, leva também o avatar) e mandar ao mestre.</li></ol><p class="small mute">A mesa do mestre reconstrói a ficha a partir das suas escolhas e confere tudo pelas regras do livro.</p></div>`;
 };
 function playerConfig() {
   return `<div class="top"><div><h1>Ajustes</h1><p>Modo jogador.</p></div></div>
