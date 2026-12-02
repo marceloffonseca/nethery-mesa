@@ -1197,6 +1197,21 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .note.ok{border-color:rgba(47,209,138,.45);background:rgba(47,209,138,.08)}
 .synccard{margin-bottom:14px}.synccard .linkrow{margin-top:8px}.synclist{display:grid;gap:8px;margin-top:10px}
 .tag.e{border-color:rgba(255,77,109,.5);color:#ffb0bf;background:rgba(255,77,109,.1)}
+
+/* mesa online: banners do jogador (combate, aviso) e status vindos do mestre */
+#mesaBan:empty{display:none}
+#mesaBan{display:grid;gap:10px;margin:0 0 14px}
+.mban{display:grid;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);min-width:0}
+.mban b{font-size:14px}.mban span{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}.mban small{font-size:11px;color:var(--ink3,var(--ink2))}
+.mban.mcomb{border-color:rgba(230,90,70,.55);background:rgba(230,90,70,.08)}
+.mban.maviso{border-color:rgba(214,170,80,.55);background:rgba(214,170,80,.08)}
+.mban .you{color:var(--good,#2fd18a)}
+.mord{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.mord span{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mord span.i{border-color:rgba(230,90,70,.45)}.mord span.me{font-weight:700;color:var(--ink)}
+.mord span.now{background:rgba(214,170,80,.22);border-color:rgba(214,170,80,.8);color:var(--ink)}.mord span.inc{opacity:.5;text-decoration:line-through}
+.mst{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.syncav{display:grid;gap:8px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1562,10 +1577,10 @@ E.buildCharacter = (S, d) => {
     const keep = { id: c.id, creation: c.creation, avatar: c.avatar, notes: c.notes, player: c.player };
     for (const k of Object.keys(c)) delete c[k]; Object.assign(c, sim.c, keep);
     if (S) E.log(S, `${c.name} criado já no nível ${lvl}: poderes, atributos e conhecimentos escolhidos nível a nível (p.296–297).`, 'level');
-    return c;
+    c.prog = []; return c;
   }
   for (let i = 1; i < lvl; i++) { c.xp = c.xpGoal; E.checkLevel(S, c, true); }
-  return c;
+  c.prog = []; return c;
 };
 
 
@@ -1822,9 +1837,10 @@ E.randomNpc = (S, o) => {
 E.creationDraft = d => { const o = {}; for (const k of E.DRAFT_KEYS) if (d[k] != null && d[k] !== '') o[k] = E.clone(d[k]); return o; };
 E.packFicha = c => {
   const shop = c && ((c.items || []).length || (c.inventory || []).length) ? E.packShop(c) : undefined;
-  if (c && c.free) return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, free: E.freeOf(c), name: c.name, player: c.player || '' }, shop ? { shop } : {});
+  const extra = c ? Object.assign({ xp: c.xp | 0, gold: c.gold | 0 }, Object.keys(c.grantsApplied || {}).length ? { ga: Object.keys(c.grantsApplied).slice(-300) } : {}) : {};
+  if (c && c.free) return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, free: E.freeOf(c), name: c.name, player: c.player || '' }, extra, shop ? { shop } : {});
   if (!c || !c.creation) throw new Error('Esta ficha não guarda as escolhas de criação (foi criada antes desta versão da mesa).');
-  return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, draft: E.clone(c.creation), name: c.name, player: c.player || c.creation.player || '' }, shop ? { shop } : {});
+  return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, draft: E.clone(c.creation), name: c.name, player: c.player || c.creation.player || '' }, (c.prog || []).length ? { prog: E.clone(c.prog) } : {}, extra, shop ? { shop } : {});
 };
 E.sanitizeDraft = d => {
   if (!d || typeof d !== 'object') throw new Error('Ficha vazia.');
@@ -1833,14 +1849,56 @@ E.sanitizeDraft = d => {
   const lvl = d.level == null ? 1 : Number(d.level);
   return { name: s(d.name, 60), player: s(d.player, 60), race: s(d.race, 20), lineage: s(d.lineage, 20), category: s(d.category, 20), cls: s(d.cls, 20), discipline: s(d.discipline, 20), priority: d.priority === 'MENT' ? 'MENT' : 'PHYS', attrs: nums(d.attrs, ND.PHYS.concat(ND.MENT)), know: nums(d.know, ND.KNOWS), premiumGem: s(d.premiumGem, 40), level: lvl, racePower: s(d.racePower, 80), plan: E.sanitizePlan(d.plan, lvl) };
 };
-E.unpackFicha = (S, obj) => {
-  if (obj && obj.app === 'nethery' && obj.kind === 'ficha' && obj.v === 1 && obj.free) { const c = E.buildFree(S, obj.free); if (obj.shop) E.applyShop(S, c, obj.shop, true); return c; }
+E.unpackFicha = (S, obj, opt) => {
+  opt = opt || {};
+  if (obj && obj.app === 'nethery' && obj.kind === 'ficha' && obj.v === 1 && obj.free) { const c = E.buildFree(S, obj.free); if (obj.shop) E.applyShop(S, c, obj.shop, true); E.unpackExtra(c, obj); return c; }
   if (!obj || obj.app !== 'nethery' || obj.kind !== 'ficha' || !obj.draft) throw new Error('Isto não é uma ficha do Nethery.');
   if (obj.v !== 1) throw new Error('Versão de ficha não suportada.');
   const d = E.sanitizeDraft(obj.draft);
   const v = E.validateCreation(d, S && S.settings);
   if (!v.ok) throw new Error('Ficha recusada pelas regras do livro: ' + v.err.join(' '));
-  const c = E.buildCharacter(S, d); c.player = d.player || c.player || ''; if (obj.shop) E.applyShop(S, c, obj.shop, false); return c;
+  const c = E.buildCharacter(S, d); c.player = d.player || c.player || '';
+  try { E.replayProg(c, obj.prog); } catch (e) { if (S) { delete S.chars[c.id]; S.order = S.order.filter(x => x !== c.id); } throw e; }
+  if (obj.prog && obj.prog.length && S) E.log(S, `${c.name}: evolução do jogador conferida passo a passo pelo fluxograma do livro (nível ${c.level}).`, 'level');
+  if (obj.shop) E.applyShop(S, c, obj.shop, false, opt.goldExtra | 0); else if (obj.gold != null) c.gold = Math.max(0, Math.min(obj.gold | 0, (c.gold | 0) + (opt.goldExtra | 0)));
+  E.unpackExtra(c, obj); return c;
+};
+/* ---- evolução da ficha do livro depois de criada: cada passo fica registrado e é refeito e conferido na mesa do mestre ---- */
+E.PROG_MAX = 6000;
+E.progRec = (c, op) => { if (!c || c.free || !c.creation) return; c.prog = c.prog || []; if (c.prog.length < E.PROG_MAX) c.prog.push(op); };
+/* desfazer no assistente de nível: tira o último gasto igual desde a última subida (o registro fica como se não tivesse sido gasto) */
+E.progUndo = (c, t, k) => { if (!c || c.free || !c.creation || !c.prog) return false; for (let i = c.prog.length - 1; i >= 0; i--) { const op = c.prog[i]; if (op[0] === 'L') break; if (op[0] === t && op[1] === k) { c.prog.splice(i, 1); return true; } } return false; };
+E.replayProg = (c, prog) => {
+  if (prog == null) return c; if (!Array.isArray(prog)) throw new Error('Evolução inválida.'); if (prog.length > E.PROG_MAX) throw new Error('Evolução longa demais.');
+  prog.forEach((op, i) => {
+    if (!Array.isArray(op)) throw new Error('Evolução inválida.'); const t = op[0], k = String(op[1] == null ? '' : op[1]); let e = null;
+    if (t === 'L') { if (c.level >= 100) e = 'nível máximo 100.'; else { const r = E.levelUp(null, c, { force: true, silent: true }); e = r && r.error; } }
+    else if (t === 'A') e = E.spendAttr(null, c, k);
+    else if (t === 'K') e = ND.KNOWS.includes(k) ? E.spendKnow(null, c, k) : 'conhecimento inválido.';
+    else if (t === 'a') e = ND.ATTRS.includes(k) && c.attrs[k] > 1 ? E.unspendAttr(null, c, k) : 'desfazer atributo inválido.';
+    else if (t === 'k') { const cur = c.know[k] || 0; e = ND.KNOWS.includes(k) && cur > 0 ? E.unspendKnow(null, c, k, E.knowStepCost(c, cur)) : 'desfazer conhecimento inválido.'; }
+    else if (t === 'P') { const ix = op[1] | 0; e = c.pending[ix] ? E.resolvePending(null, c, ix, String(op[2] || '')) : 'escolha de poder sem pendência.'; }
+    else if (t === 'C') e = E.claimAch(null, c, k);
+    else e = 'passo desconhecido.';
+    if (e) throw new Error(`Evolução recusada pelas regras do livro (passo ${i + 1} de ${prog.length}): ${e}`);
+  });
+  return c;
+};
+/* XP atual e recompensas do mestre já aplicadas pelo jogador */
+E.unpackExtra = (c, obj) => {
+  if (obj.xp != null && Number.isFinite(+obj.xp)) c.xp = Math.max(0, Math.min(1e6, Math.round(+obj.xp)));
+  c.grantsApplied = {}; for (const g of (Array.isArray(obj.ga) ? obj.ga : []).slice(-300)) if (/^[\w-]{1,40}$/.test(String(g))) c.grantsApplied[g] = 1;
+  return c;
+};
+/* recompensa do mestre (XP e/ou Gold$) aplicada uma única vez na ficha do jogador */
+E.applyGrant = (S, c, id, g) => {
+  if (!c || !id || !g || (c.grantsApplied || {})[id]) return false;
+  c.grantsApplied = c.grantsApplied || {}; c.grantsApplied[id] = 1;
+  const xp = Math.round(+g.xp || 0), gold = Math.round(+g.gold || 0), why = String(g.why || '').slice(0, 80);
+  if (xp > 0 && !E.isCreature(c)) E.addXP(S, c, Math.min(xp, 1e5), why ? 'do mestre: ' + why : 'do mestre');
+  if (gold) { c.gold = Math.max(0, (c.gold | 0) + Math.max(-1e7, Math.min(1e7, gold))); if (S) E.log(S, `${c.name} ${gold > 0 ? 'recebe' : 'perde'} ${Math.abs(gold)} Gold$ do mestre${why ? ' (' + why + ')' : ''}.`, 'xp'); }
+  const ks = Object.keys(c.grantsApplied); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete c.grantsApplied[k];
+  return true;
 };
 /* ---------------- automação da criação ---------------- */
 /* Distribui os pontos de atributo que faltam: primeiro completa as cotas física/mental, depois o bônus livre.
@@ -2011,6 +2069,7 @@ E.LEVEL_POWERS = {
 E.levelUp = (S, c, o) => {
   o = o || {};
   if (!o.force && !c.free && c.xp < c.xpGoal) return { error: `Meta de experiência não atingida: ${c.xp}/${c.xpGoal} XP (p.285 [2]).` }; // ficha LIVRE sobe sem precisar de XP
+  E.progRec(c, ['L']);
   if (c.xp >= c.xpGoal) c.xp -= c.xpGoal; // [3] excedente acumula
   const L = c.level + 1; const before = { level: c.level, base: { ...c.base }, attrs: { ...c.attrs } };
   const held = [...(c.powers || [])]; // poderes que o personagem já possuía ao iniciar a subida
@@ -2082,18 +2141,18 @@ E.levelUp = (S, c, o) => {
 };
 
 /* Desfazer distribuição feita no assistente (antes de concluir) */
-E.unspendAttr = (S, c, a) => { c.attrs[a]--; c.attrReserve++; if (S) E.log(S, `${c.name}: ${a} → ${c.attrs[a]} (desfeito).`); return null; };
-E.unspendKnow = (S, c, k, cost) => { c.know[k]--; if (!c.know[k]) delete c.know[k]; c.knowReserve += cost; if (S) E.log(S, `${c.name}: ${k} → ${c.know[k] || 0} (desfeito).`); return null; };
+E.unspendAttr = (S, c, a) => { if (!E.progUndo(c, 'A', a)) E.progRec(c, ['a', a]); c.attrs[a]--; c.attrReserve++; if (S) E.log(S, `${c.name}: ${a} → ${c.attrs[a]} (desfeito).`); return null; };
+E.unspendKnow = (S, c, k, cost) => { if (!E.progUndo(c, 'K', k)) E.progRec(c, ['k', k]); c.know[k]--; if (!c.know[k]) delete c.know[k]; c.knowReserve += cost; if (S) E.log(S, `${c.name}: ${k} → ${c.know[k] || 0} (desfeito).`); return null; };
 E.knowStepCost = (c, next) => next <= 5 ? 1 : (E.hasPower(c, 'book-102-genialidade') ? 1 : 2); // p.16 [3][4] / Genialidade p.102 [1]
 
-E.spendAttr = (S, c, a) => { if (!ND.ATTRS.includes(a)) return 'Atributo inválido.'; if (c.attrReserve <= 0) return 'Sem pontos de atributo.'; c.attrs[a]++; c.attrReserve--; E.autoAchievements(S, c); if (S) E.log(S, `${c.name}: ${a} → ${c.attrs[a]}.`); return null; };
+E.spendAttr = (S, c, a) => { if (!ND.ATTRS.includes(a)) return 'Atributo inválido.'; if (c.attrReserve <= 0) return 'Sem pontos de atributo.'; c.attrs[a]++; c.attrReserve--; E.progRec(c, ['A', a]); E.autoAchievements(S, c); if (S) E.log(S, `${c.name}: ${a} → ${c.attrs[a]}.`); return null; };
 E.spendKnow = (S, c, k) => {
   const cur = c.know[k] || 0, cost = E.knowStepCost(c, cur + 1);
   if (cur + 1 > 10) return 'Máximo 10 (p.16 [2]).';
   if (cur + 1 > c.attrs.INT) return 'Não pode superar INT (p.16 [6]).';
   if (c.knowReserve < cost) return `Precisa de ${cost} ponto(s) (p.16 [4]).`;
   if (S && S.combat && S.combat.active && S.combat.testing) return 'Não durante um teste (p.16 [5]).';
-  c.know[k] = cur + 1; c.knowReserve -= cost; E.autoAchievements(S, c); if (S) E.log(S, `${c.name}: ${k} → ${c.know[k]}.`); return null;
+  c.know[k] = cur + 1; c.knowReserve -= cost; E.progRec(c, ['K', k]); E.autoAchievements(S, c); if (S) E.log(S, `${c.name}: ${k} → ${c.know[k]}.`); return null;
 };
 
 E.classPowerOptions = c => {
@@ -2113,7 +2172,7 @@ E.resolvePending = (S, c, idx, choice) => {
   if (p.type === 'class') { if (!E.classPowerOptions(c).includes(choice)) return 'Poder inválido.'; c.powers.push(choice); }
   if (p.type === 'race') { const race = ND.RACES[c.race]; if (!race || !race.powers.includes(choice) || c.powers.includes(choice)) return 'Poder de raça inválido ou já obtido.'; c.powers.push(choice); }
   if (p.type === 'category') { const cat = ND.CATS[c.category]; if (!cat.powers.includes(choice)) return 'Poder inválido.'; c.catPower = choice; } // p.48 [1]
-  c.pending.splice(idx, 1); E.autoAchievements(S, c); if (S) E.log(S, `${c.name} adquiriu ${ND.ABIL[choice].name}.`, 'level'); return null;
+  c.pending.splice(idx, 1); E.progRec(c, ['P', idx, choice]); E.autoAchievements(S, c); if (S) E.log(S, `${c.name} adquiriu ${ND.ABIL[choice].name}.`, 'level'); return null;
 };
 
 /* Conquistas automáticas (evolução) — sugeridas para reivindicar (p.289) */
@@ -2137,7 +2196,7 @@ E.autoAchievements = (S, c) => {
 E.claimAch = (S, c, id) => {
   const a = ND.ACHIEVEMENTS.find(x => x.id === id); if (!a) return 'Conquista inválida.';
   if (c.achievements[id]) return 'Já reivindicada (p.289 [1]).';
-  c.achievements[id] = Date.now(); if (c.achSug) delete c.achSug[id];
+  c.achievements[id] = Date.now(); if (c.achSug) delete c.achSug[id]; E.progRec(c, ['C', id]);
   E.addXP(S, c, a.xp, 'conquista ' + a.name); E.autoAchievements(S, c); return null;
 };
 
@@ -3619,7 +3678,7 @@ E.packShop = c => {
     eq: { w: (e.weapons || []).map(idx).filter(i => i >= 0), a: idx(e.armor), d: (e.defenses || []).map(idx).filter(i => i >= 0), s: idx(e.standard), acc: (c.accessories || []).map(idx).filter(i => i >= 0) }, prem, gold: c.gold | 0 };
 };
 /* refaz as compras na mesa do mestre com os preços e regras do livro; Gold$ nunca fica maior que o calculado (ficha do livro) */
-E.applyShop = (S, c, sh, free) => {
+E.applyShop = (S, c, sh, free, goldExtra) => {
   if (!sh || typeof sh !== 'object') return [];
   const errs = []; const uids = []; const g0 = c.gold; if (free) c.gold = 1e12;
   for (const x of (Array.isArray(sh.items) ? sh.items : []).slice(0, 60)) { const before = c.items.length; const er = E.buy(null, c, String(x.catId || ''), E.buyOpts(x.o)); if (er) { errs.push(`${(ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); uids.push(null); } else uids.push(c.items.length > before ? c.items[c.items.length - 1].uid : null); }
@@ -3628,7 +3687,7 @@ E.applyShop = (S, c, sh, free) => {
   const q = sh.eq || {}; const put = i => { const u = uids[i]; if (u) { const er = E.equip(null, c, u); if (er) errs.push(er); } };
   if (q.a >= 0) put(q.a); (q.w || []).forEach(put); (q.d || []).forEach(put); if (q.s >= 0) put(q.s); (q.acc || []).forEach(put);
   const spent = free ? 1e12 - c.gold : g0 - c.gold;
-  c.gold = free ? Math.max(0, sh.gold | 0) : Math.max(0, Math.min(sh.gold | 0, c.gold));
+  c.gold = free ? Math.max(0, sh.gold | 0) : Math.max(0, Math.min(sh.gold | 0, c.gold + (goldExtra | 0)));
   if (S) E.log(S, `${c.name}: ${uids.filter(Boolean).length} equipamento(s) e ${(sh.inv || []).length} item(ns) de inventário refeitos pela loja do livro${free ? '' : ` (${spent} Gold$)`}${errs.length ? ' — recusados: ' + errs.join('; ') : ''}.`);
   return errs;
 };
@@ -4087,6 +4146,14 @@ E.selfTest = () => {
     T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
     T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
     T('Ficha livre entra no combate normalmente (iniciativa e turnos)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', attrs: { AGI: 5, RAC: 4 }, base: { vit: 100, mana: 10, sta: 10, fdv: 5 } }); const cr = E.makeCreature(S, { ctype: 'FERALIS', clevel: 'LB', cclass: '', name: 'Lobo' }); E.startCombat(S, [c.id, cr.id]); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); return yes(E.combatants(S).length === 2 && !!E.current(S), 'combate não iniciou'); });
+    G('Mesa online: evolução e recompensas entre mestre e jogador');
+    const evo = () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); for (let i = 0; i < 4; i++) { E.addXP(S, c, c.xpGoal - c.xp); E.levelUp(S, c); while (c.attrReserve > 0) E.spendAttr(S, c, 'INT'); for (const k of ND.KNOWS) { if (c.knowReserve <= 0) break; E.spendKnow(S, c, k); } while (c.pending.length) { const o = E.pendingOptions(c, c.pending[0].type); if (!o.length) { c.pending.shift(); continue; } E.resolvePending(S, c, 0, o[0]); } } E.addXP(S, c, 3); return { S, c }; };
+    T('Ficha do livro evoluída depois de criada chega igual ao mestre (nível, atributos, conhecimentos, poderes, XP)', () => { const { c } = evo(); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); yes(pk.prog && pk.prog.length > 4, 'sem registro de evolução'); const c2 = E.unpackFicha(E.newState(), pk); eq([c2.level, c2.attrs, c2.know, c2.powers.slice().sort(), c2.catPower, c2.base, c2.xp, c2.attrReserve, c2.knowReserve], [c.level, c.attrs, c.know, c.powers.slice().sort(), c.catPower, c.base, c.xp, c.attrReserve, c.knowReserve]); return true; });
+    T('Evolução adulterada (ponto de atributo a mais) é recusada pelo livro', () => { const { c } = evo(); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); pk.prog.push(['A', 'FOR'], ['A', 'FOR'], ['A', 'FOR']); try { E.unpackFicha(E.newState(), pk); return 'aceitou'; } catch (e) { return yes(/Evolução recusada/.test(e.message), e.message); } });
+    T('Poder escolhido fora das opções do livro na evolução é recusado', () => { const { c } = evo(); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); const i = pk.prog.findIndex(x => x[0] === 'P'); if (i < 0) return true; pk.prog[i][2] = 'poder-inexistente'; try { E.unpackFicha(E.newState(), pk); return 'aceitou'; } catch (e) { return true; } });
+    T('Desfazer no assistente de nível não deixa rastro no registro de evolução', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); E.addXP(S, c, c.xpGoal); E.levelUp(S, c); const n = c.prog.length; E.spendAttr(S, c, 'VIG'); E.unspendAttr(S, c, 'VIG'); return eq(c.prog.length, n); });
+    T('Recompensa do mestre (XP e Gold$) é aplicada uma única vez e o mestre aceita o Gold$ dado', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); const x0 = c.xp, g0 = c.gold; E.applyGrant(S, c, 'g1', { xp: 4, gold: 300, why: 'missão' }); E.applyGrant(S, c, 'g1', { xp: 4, gold: 300 }); eq([c.xp - x0, c.gold - g0], [4, 300]); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); const sem = E.unpackFicha(E.newState(), pk); const com = E.unpackFicha(E.newState(), pk, { goldExtra: 300 }); return eq([sem.gold, com.gold, com.xp, !!com.grantsApplied.g1], [g0, g0 + 300, c.xp, true]); });
+    T('Ficha livre leva o XP atual para o mestre', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'X', base: { vit: 20, mana: 5, sta: 5, fdv: 3 } }); E.addXP(S, c, 7); const c2 = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq(c2.xp, 7); });
   } finally { E.rng = rng0; }
   return out;
 };
@@ -4251,6 +4318,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { storeMsg = 'Armazenamento local indisponível — exporte o backup.'; }
   clearTimeout(saveTimer); saveTimer = setTimeout(saveDb, 1500);
   if (PLAYER && typeof syncSchedulePush === 'function') syncSchedulePush();
+  if (!PLAYER && typeof syncMesaSchedule === 'function') syncMesaSchedule();
 }
 async function saveDb() {
   if (!DB || !UID) return;
@@ -4544,7 +4612,7 @@ H.startCombat = () => {
   if (ids.length < 2) return toast('Selecione ao menos dois participantes.', true);
   E.startCombat(S, ids); autoPlace(ids); UI.sel = null; act();
 };
-H.giveXP = () => { const vals = []; for (const x of S.lastCombat.summary) { const c = S.chars[x.id]; if (c && x.side === 'herois') vals.push([c, num('xp_' + x.id)]); } for (const [c, n] of vals) if (n > 0) E.addXP(S, c, n, 'combate e estratégia'); S.lastCombat.xpDone = true; act(); const up = vals.filter(([c]) => E.levelsReady(c)).map(([c]) => c.name); if (up.length) toast(`Podem subir de nível: ${up.join(', ')}. Use o botão na ficha.`); };
+H.giveXP = () => { const vals = []; for (const x of S.lastCombat.summary) { const c = S.chars[x.id]; if (c && x.side === 'herois') vals.push([c, num('xp_' + x.id)]); } for (const [c, n] of vals) if (n > 0 && !E.addXP(S, c, n, 'combate e estratégia')) syncGrant(c, { xp: n, why: 'combate e estratégia' }); S.lastCombat.xpDone = true; act(); const up = vals.filter(([c]) => E.levelsReady(c)).map(([c]) => c.name); if (up.length) toast(`Podem subir de nível: ${up.join(', ')}. Use o botão na ficha.`); };
 H.skipXP = () => { S.lastCombat.xpDone = true; act(); };
 
 const FLOW = [['início-combate', 'Início do combate'], ['abdicar', 'Iniciativa'], ['início-rodada', 'Início da rodada'], ['turnos', 'Turnos'], ['final-rodada', 'Final da rodada']];
@@ -5774,24 +5842,25 @@ H.premGem = d => { const c = S.chars[UI.charId]; const it = E.itemByUid(c, d.u);
 H.dropItem = d => { const c = S.chars[UI.charId]; E.unequip(S, c, d.u); c.items = c.items.filter(i => i.uid !== d.u); act(); };
 H.useOut = d => act(E.useConsumable(S, S.chars[UI.charId], d.i, S.chars[UI.charId]));
 H.dropInv = d => { const c = S.chars[UI.charId]; const i = c.inventory.find(x => x.uid === d.i); i.qty--; if (i.qty <= 0) c.inventory = c.inventory.filter(x => x !== i); act(); };
-H.goldAdd = () => { const c = S.chars[UI.charId]; let v = num('goldD'); if (v === 0) throw fieldErr($('goldD'), 'Ajuste de Gold$: informe um valor diferente de 0.'); if (c.gold + v < 0) throw fieldErr($('goldD'), `Gold$ insuficiente: ${c.name} tem ${c.gold}.`); c.gold = c.gold + v; E.log(S, `${c.name}: Gold$ ${v >= 0 ? '+' : ''}${v}.`); act(); };
+H.goldAdd = () => { const c = S.chars[UI.charId]; let v = num('goldD'); if (v === 0) throw fieldErr($('goldD'), 'Ajuste de Gold$: informe um valor diferente de 0.'); if (c.gold + v < 0) throw fieldErr($('goldD'), `Gold$ insuficiente: ${c.name} tem ${c.gold}.`); c.gold = c.gold + v; E.log(S, `${c.name}: Gold$ ${v >= 0 ? '+' : ''}${v}.`); if (!PLAYER) syncGrant(c, { gold: v, why: 'ajuste do mestre' }); act(); };
 H.shopFor = d => { UI.shop.char = d.id; location.hash = 'loja'; };
 
 function fichaEvo(c) {
   const sug = c.achSug || {}; const ready = E.levelsReady(c);
   const cats = { evo: 'Evolução', des: 'Desafios', bat: 'Batalhas', cri: 'Criaturas' };
   const hist = (c.levelHistory || []).slice().reverse();
-  return `<div class="grid g2"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3>Nível ${c.level}</h3>${lvButton(c)}</div>${bar('fdv', 'XP', c.xp, c.xpGoal)}<p class="tiny mute">Meta inicial 10, +5 a cada nível; o excedente acumula para a próxima meta (p.285 [3]–[5]).</p>
+  const onl = !PLAYER && syncOn() && syncRec(c) ? '<div class="note" style="margin:6px 0">Ficha do jogador (mesa online): o XP e o Gold$ que você der aqui vão sozinhos para a ficha dele. A subida de nível e os pontos o jogador faz no aparelho dele; quando ele enviar, esta ficha é atualizada.</div>' : '';
+  return `<div class="grid g2"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3>Nível ${c.level}</h3>${lvButton(c)}</div>${onl}${bar('fdv', 'XP', c.xp, c.xpGoal)}<p class="tiny mute">Meta inicial 10, +5 a cada nível; o excedente acumula para a próxima meta (p.285 [3]–[5]).</p>
     ${ready ? `<div class="note" style="margin:8px 0">Meta de experiência atingida: ${ready} nível(is) disponível(is). Pelo livro a subida é imediata (p.285 [2]) — use <b>Subir de nível</b>.</div>` : `<p class="small mute">Faltam <b>${c.xpGoal - c.xp}</b> XP para o nível ${c.level + 1}.</p>`}
-    <div class="row"><label style="flex:1">Adicionar XP<input id="xpN" type="number" value="5" min="0"></label><label style="flex:2">Fonte (p.286–288)<select id="xpW"><option>interpretação e interação (0–20)</option><option>dedução / enigma (0–10)</option><option>presença em sessão (2–5)</option><option>combate e estratégia (0–15)</option><option>outro</option></select></label></div>
-    <button class="btn" data-a="xpAdd" style="margin-top:8px">Adicionar XP</button>
+    ${PLAYER && syncOn() ? '<div class="note" style="margin-top:8px">Mesa online: o XP e o Gold$ vêm do mestre e entram sozinhos nesta ficha.</div>' : `<div class="row"><label style="flex:1">Adicionar XP<input id="xpN" type="number" value="5" min="0"></label><label style="flex:2">Fonte (p.286–288)<select id="xpW"><option>interpretação e interação (0–20)</option><option>dedução / enigma (0–10)</option><option>presença em sessão (2–5)</option><option>combate e estratégia (0–15)</option><option>outro</option></select></label></div>
+    <button class="btn" data-a="xpAdd" style="margin-top:8px">Adicionar XP</button>`}
     ${(c.pending || []).length || c.attrReserve || c.knowReserve ? `<div class="note" style="margin-top:12px">${[c.attrReserve ? `${c.attrReserve} ponto(s) de atributo` : '', c.knowReserve ? `${c.knowReserve} de conhecimento (pode reservar)` : '', (c.pending || []).length ? `${c.pending.length} poder(es) a escolher` : ''].filter(Boolean).join(' · ')}<div style="margin-top:6px"><button class="btn s p" data-a="lvChoices" data-id="${c.id}">Distribuir pontos e escolher poderes</button></div></div>` : ''}
     <h3 style="margin-top:14px">Histórico de níveis</h3>${hist.length ? hist.map(h => `<details><summary>Nível ${h.level}</summary><ul class="small mute">${h.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`).join('') : '<p class="small mute">Nenhuma subida registrada nesta mesa.</p>'}</div>
   <div class="card"><h3>Conquistas</h3><p class="tiny mute">Cada conquista rende XP uma única vez; reivindique quando concluir (p.289). O motor marca as que detecta.</p>
   ${Object.keys(sug).length ? `<div class="note" style="margin-bottom:8px">Prontas para reivindicar: ${Object.keys(sug).map(id => { const a = ND.ACHIEVEMENTS.find(x => x.id === id); return `<button class="btn s g" data-a="claim" data-i="${id}">${esc(a.name)} +${a.xp}</button>`; }).join(' ')}</div>` : ''}
   ${Object.entries(cats).map(([k, l]) => `<details ${k === 'evo' ? 'open' : ''}><summary>${l}</summary><div class="scroll"><table>${ND.ACHIEVEMENTS.filter(a => a.cat === k).map(a => `<tr><td>${c.achievements[a.id] ? '✓ ' : ''}<b>${esc(a.name)}</b><div class="tiny mute">${esc(a.desc)}</div></td><td class="n">${a.xp} XP</td><td class="n">${c.achievements[a.id] ? '<span class="tag s">obtida</span>' : `<button class="btn s ${sug[a.id] ? 'g' : ''}" data-a="claim" data-i="${a.id}">Reivindicar</button>`}</td></tr>`).join('')}</table></div></details>`).join('')}</div></div>`;
 }
-H.xpAdd = () => { const c = S.chars[UI.charId]; const n = num('xpN'); if (n === 0) throw fieldErr($('xpN'), 'XP: informe um valor maior que 0.'); if (!act(E.addXP(S, c, n, val('xpW')))) return; const r = E.levelsReady(c); if (r) toast(`${c.name} atingiu a meta de XP: ${r} nível(is) para subir.`); };
+H.xpAdd = () => { const c = S.chars[UI.charId]; const n = num('xpN'); if (n === 0) throw fieldErr($('xpN'), 'XP: informe um valor maior que 0.'); const why = val('xpW'); const er = E.addXP(S, c, n, why); if (!er && !PLAYER) syncGrant(c, { xp: n, why }); if (!act(er)) return; const r = E.levelsReady(c); if (r) toast(`${c.name} atingiu a meta de XP: ${r} nível(is) para subir.`); };
 
 /* ---------- Assistente "Subir de nível" (fluxograma p.296–297) ---------- */
 function lvButton(c) {
@@ -6411,6 +6480,7 @@ VIEWS.testes = () => {
   const t = UI.test; const list = chars(); if (!t.char || !S.chars[t.char]) t.char = (list[0] || {}).id;
   const c = S.chars[t.char];
   return `<div class="top"><div><h1>Testes e dados</h1><p>d12 contra dificuldade (base 6, mínimo 3, máximo 12 com limiar). Cada "1" anula um sucesso; resultado negativo é falha crítica (p.24–28).</p></div></div>
+  ${PLAYER && syncOn() ? `<div class="syncban on"><b>Mesa online</b><span>Cada teste que você rolar aqui aparece no registro da mesa do mestre.</span></div>${mesaBanHTML()}` : ''}
   ${c ? `<div class="hero"><div class="card"><div class="grid g3"><label>Personagem<select data-c="tChar">${charOptions(c.id)}</select></label>
   ${E.isCreature(c) ? '<label>Parada<input disabled value="PCS"></label><span></span>' : `<label>Atributo<select id="tA"><option value="">—</option>${ND.ATTRS.map(a => `<option ${t.a === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label><label>Conhecimento<select id="tK"><option value="">só atributo</option>${ND.KNOWS.map(k => `<option ${t.k === k ? 'selected' : ''} value="${k}">${k} ${c.know[k] || 0}</option>`).join('')}</select></label>`}</div>
   <div class="grid g3" style="margin-top:8px"><label>Dificuldade<input id="tD" type="number" value="${t.d || 6}"></label><label>Dados extras<input id="tX" type="number" value="0"></label><label>Sucessos mínimos (limiar)<input id="tN" type="number" value="1" min="1"></label></div>
@@ -6445,7 +6515,7 @@ H.tRes = () => {
   do { ra = E.test(S, a, { attr: val('tA'), know: val('tK'), diff: num('tD'), allowTrivial: true, label: 'resistido' }); rb = E.test(S, b, { attr: ba || null, know: bk || null, diff: num('tD'), allowTrivial: true, label: 'resistido' }); n++; } while (ra.final === rb.final && n < 200);
   t.res = `<div class="sub" style="margin-top:8px"><b>${esc(a.name)}</b> ${ra.final} × ${rb.final} <b>${esc(b.name)}</b> — vence <b>${esc(ra.final > rb.final ? a.name : b.name)}</b>${n > 1 ? ` (após ${n} rolagens por empate)` : ''}</div>`; act();
 };
-H.freeRoll = () => { const el = $('free'); const r = parseRollExpr(el.value, el); UI.test.free = `${diceChips(esc(r.parts.join(' + ')))} = <b>${r.tot}</b>`; render(); };
+H.freeRoll = () => { const el = $('free'); const r = parseRollExpr(el.value, el); UI.test.free = `${diceChips(esc(r.parts.join(' + ')))} = <b>${r.tot}</b>`; UI.test.freeTxt = `${String(el.value).slice(0, 60)} → ${r.parts.join(' + ')} = ${r.tot}`; render(); };
 
 /* =====================================================================
    VIEW: LIVRO E REGRAS
@@ -6520,14 +6590,14 @@ const sumTxt = c => `${(ND.RACES[c.race] || {}).name || c.race} ${(ND.LINEAGES[c
 function loadState(key) { let s = E.newState(); s.map = newMap(); try { const raw = localStorage.getItem(key); if (raw) s = migrate(JSON.parse(raw)); } catch (e) { } if (!s.map) s.map = newMap(); return s; }
 function enterPlayer(fromLink) {
   PLAYER = true; try { localStorage.setItem(MODE_KEY, 'jogador'); localStorage.setItem('nethery-home-seen', '1'); } catch (e) { }
-  KEY = 'nethery-jogador-v1'; CP = 'j_'; lastSaved = {}; S = loadState(KEY); syncStop(); if (syncOn()) syncSchedulePush();
+  KEY = 'nethery-jogador-v1'; CP = 'j_'; lastSaved = {}; S = loadState(KEY); syncStop(); if (syncOn()) { syncSchedulePush(); syncListenPlayer(); }
   if (location.hash !== '#jogador') { try { history.replaceState(null, '', location.pathname + location.search + '#jogador'); } catch (e) { } }
   UI.view = 'jogador'; render(); if (fromLink) toast('Modo jogador: crie sua ficha e envie ao mestre.');
 }
 H.leavePlayer = () => {
   if (DB && !ROLE.edit) return toast('Nesta mesa compartilhada você participa como jogador.', true);
   PLAYER = false; try { localStorage.removeItem(MODE_KEY); } catch (e) { }
-  KEY = 'nethery-mesa-v1'; CP = ''; lastSaved = {}; S = loadState(KEY); location.hash = 'mesa'; if (syncOn()) syncListen();
+  KEY = 'nethery-mesa-v1'; CP = ''; lastSaved = {}; S = loadState(KEY); location.hash = 'mesa'; syncStop(); if (syncOn()) syncListen();
 };
 H.enterPlayerAsk = () => confirmBox('Abrir o modo jogador neste aparelho? A mesa do mestre fica guardada e volta quando você sair do modo jogador.', 'enterPlayerDo');
 H.enterPlayerDo = () => { closeModal(); enterPlayer(true); };
@@ -6625,8 +6695,9 @@ function syncListen() {
     es.onerror = () => { if (SYNC.status !== 'erro') { SYNC.status = 'reconectando'; paintSync(); } };
   } catch (e) { SYNC.es = null; }
   pullAll(); SYNC.poll = setInterval(() => { if (!SYNC.es || SYNC.es.readyState !== 1) pullAll(); }, 20000);
+  syncListenRolls(); syncMesaSchedule();
 }
-function syncStop() { try { SYNC.es && SYNC.es.close(); } catch (e) { } SYNC.es = null; clearInterval(SYNC.poll); SYNC.poll = null; }
+function syncStop() { try { SYNC.es && SYNC.es.close(); } catch (e) { } try { SYNC.es2 && SYNC.es2.close(); } catch (e) { } SYNC.es = null; SYNC.es2 = null; clearInterval(SYNC.poll); clearInterval(SYNC.poll2); SYNC.poll = null; SYNC.poll2 = null; }
 function syncEvent(m) { const parts = String(m.path || '/').split('/').filter(Boolean); if (!parts.length) { for (const k in m.data || {}) syncReceive(k, m.data[k]); } else if (parts.length === 1) syncReceive(parts[0], m.data); else fbReq('GET', 'fichas/' + parts[0]).then(v => syncReceive(parts[0], v)).catch(() => { }); paintSync(); }
 function syncReceive(key, e) {
   if (!e || typeof e !== 'object' || !e.payload || !/^[a-z0-9]+_[\w-]+$/i.test(key)) return;
@@ -6637,14 +6708,20 @@ function syncReceive(key, e) {
   let obj; try { obj = JSON.parse(e.payload); } catch (er) { return; }
   try {
     const ex = rec.id && S.chars[rec.id];
-    if (ex) { syncUpdate(ex, obj); toast(`${ex.name}: ficha atualizada pelo jogador.`); }
-    else { const c = E.unpackFicha(S, obj); const av = safeImg(obj.avatar); if (av) c.avatar = av; c.fromPlayer = key; rec.id = c.id; E.log(S, `Mesa online: ${c.name}${rec.player ? ' (jogador ' + rec.player + ')' : ''} entrou em Heróis com a ficha conferida pelo livro.`); toast(`${c.name} chegou do jogador e entrou em Heróis.`); }
-    rec.t = t; rec.err = ''; S.sync[key] = rec;
+    if (ex) { syncUpdate(ex, obj, rec); toast(`${ex.name}: ficha atualizada pelo jogador.`); }
+    else { const c = E.unpackFicha(S, obj, { goldExtra: rec.gGold | 0 }); syncGrantsFix(c, obj, rec); const av = safeImg(obj.avatar); if (av) c.avatar = av; c.fromPlayer = key; rec.id = c.id; E.log(S, `Mesa online: ${c.name}${rec.player ? ' (jogador ' + rec.player + ')' : ''} entrou em Heróis com a ficha conferida pelo livro.`); toast(`${c.name} chegou do jogador e entrou em Heróis.`); }
+    rec.t = t; rec.err = ''; S.sync[key] = rec; syncMesaSchedule();
   } catch (er) { rec.t = t; rec.err = er.message; S.sync[key] = rec; E.log(S, `Mesa online: a ficha ${rec.name} foi recusada — ${er.message}`); }
   save(); render();
 }
-function syncUpdate(c, obj) {
-  const T = E.newState(); const n = E.unpackFicha(T, obj); const keep = { id: c.id, side: c.side, cs: c.cs, cur: Object.assign({}, c.cur), base: Object.assign({}, c.base), fromPlayer: c.fromPlayer, avatar: c.avatar, npc: c.npc };
+/* recompensas já aplicadas pelo jogador saem da fila; as que ele ainda não recebeu continuam valendo na ficha do mestre */
+function syncGrantsFix(c, obj, rec) {
+  if (!rec || !rec.grants) return; const ga = new Set(Array.isArray(obj.ga) ? obj.ga : []); let pr = 0;
+  for (const [id, g] of Object.entries(rec.grants)) { if (ga.has(id)) { delete rec.grants[id]; pr++; } else E.applyGrant(null, c, id, g); }
+  if (pr) syncMesaSchedule();
+}
+function syncUpdate(c, obj, rec) {
+  const T = E.newState(); const n = E.unpackFicha(T, obj, { goldExtra: (rec && rec.gGold) | 0 }); syncGrantsFix(n, obj, rec); const keep = { id: c.id, side: c.side, cs: c.cs, cur: Object.assign({}, c.cur), base: Object.assign({}, c.base), fromPlayer: c.fromPlayer, avatar: c.avatar, npc: c.npc };
   for (const k of Object.keys(c)) delete c[k];
   Object.assign(c, n, { id: keep.id, side: keep.side, cs: keep.cs, fromPlayer: keep.fromPlayer, npc: keep.npc });
   c.avatar = safeImg(obj.avatar) || keep.avatar || '';
@@ -6664,7 +6741,9 @@ function syncCard() {
       : `<div class="linkrow"><span class="small mute">Link dos jogadores (criam a ficha e ela chega aqui):</span><code>${esc(syncLinkFor('jogador'))}</code><button class="btn s p" data-a="syncCopy" data-r="jogador">Copiar</button></div>
          <div class="linkrow"><span class="small mute">Link do mestre (abrir esta sala em outro aparelho):</span><code>${esc(syncLinkFor('mestre'))}</code><button class="btn s" data-a="syncCopy" data-r="mestre">Copiar</button></div>
          ${SYNC.err ? `<p class="small" style="color:var(--bad)">${esc(SYNC.err)}</p>` : ''}
-         ${list.length ? `<div class="synclist">${list.map(([k, r]) => `<div class="subrow"><div><b>${esc(r.name)}</b><small>${esc([r.player && 'jogador ' + r.player, r.sum, r.t && 'atualizada ' + fmtDate(r.t)].filter(Boolean).join(' · '))}</small>${r.err ? `<small style="color:var(--bad)">Recusada: ${esc(r.err)}</small>` : ''}</div>${r.removed ? `<button class="btn s" data-a="syncReinsert" data-k="${esc(k)}">Reinserir</button>` : r.err ? '<span class="tag e">recusada</span>' : r.id && S.chars[r.id] ? `<button class="btn s" data-a="openFicha" data-id="${r.id}">Em Heróis</button>` : ''}</div>`).join('')}</div>` : '<p class="small mute">Nenhuma ficha recebida ainda. Mande o link dos jogadores.</p>'}
+         <div class="syncav"><label>Aviso para os jogadores (aparece na tela deles)<input id="syncMsg" maxlength="300" placeholder="ex.: Sessão começa às 20h · todos rolem PER+INV"></label><div class="row"><button class="btn s p" data-a="syncAviso">Enviar aviso</button>${S.syncAviso ? `<button class="btn s q" data-a="syncAvisoDel">Apagar aviso</button>` : ''}</div>${S.syncAviso ? `<p class="small mute">Aviso atual: ${esc(S.syncAviso.m)}</p>` : ''}</div>
+         <p class="small mute">Vai sozinho para cada jogador: VIT/Mana/Stamina/FDV atuais e status do personagem dele, XP e Gold$ que você der na ficha ou no fim do combate, rodada e vez no combate. Volta sozinho para cá: fichas novas, subidas de nível (conferidas passo a passo pelo livro), compras e as rolagens que o jogador fizer.</p>
+         ${list.length ? `<div class="synclist">${list.map(([k, r]) => `<div class="subrow"><div><b>${esc(r.name)}</b><small>${esc([r.player && 'jogador ' + r.player, r.sum, r.t && 'atualizada ' + fmtDate(r.t)].filter(Boolean).join(' · '))}</small>${r.grants && Object.keys(r.grants).length ? `<small class="mute">${Object.keys(r.grants).length} recompensa(s) aguardando o jogador abrir a ficha</small>` : ''}${r.err ? `<small style="color:var(--bad)">Recusada: ${esc(r.err)}</small>` : ''}</div>${r.removed ? `<button class="btn s" data-a="syncReinsert" data-k="${esc(k)}">Reinserir</button>` : r.err ? '<span class="tag e">recusada</span>' : r.id && S.chars[r.id] ? `<button class="btn s" data-a="openFicha" data-id="${r.id}">Em Heróis</button>` : ''}</div>`).join('')}</div>` : '<p class="small mute">Nenhuma ficha recebida ainda. Mande o link dos jogadores.</p>'}
          <div class="row" style="margin-top:8px"><button class="btn s q" data-a="syncLeave">Sair da sala</button></div>`}</div>`;
 }
 H.syncSetDb = () => { const v = syncHost(val('syncDb')); if (!v) return toast('Endereço inválido: use o do Realtime Database (…firebaseio.com ou …firebasedatabase.app).', true); SYNC.db = v; syncSave(); render(); };
@@ -6674,6 +6753,111 @@ H.syncCopy = d => copyText(syncLinkFor(d.r), d.r === 'jogador' ? 'Link dos jogad
 H.syncLeave = () => confirmBox('Sair da sala online? As fichas já recebidas continuam na mesa.', 'syncLeaveDo');
 H.syncLeaveDo = () => { closeModal(); syncStop(); SYNC.room = ''; SYNC.status = 'off'; syncSave(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } render(); };
 H.syncReinsert = async d => { const rec = (S.sync || {})[d.k]; if (!rec) return; delete rec.removed; rec.t = 0; delete rec.id; try { const v = await fbReq('GET', 'fichas/' + d.k); syncReceive(d.k, v); } catch (e) { toast(e.message, true); } };
+/* ---- interações mestre ↔ jogador pela sala online ----
+   mesa/{chave}: o mestre manda a VIT/Mana/Stamina/FDV atuais, status e recompensas (XP/Gold$) para a ficha do jogador
+   mesa/_combate: rodada, ordem de iniciativa e de quem é a vez · mesa/_aviso: recado do mestre para todos
+   rolagens/{id}: testes que o jogador rola no aparelho dele aparecem no registro da mesa do mestre */
+SYNC.mesa = {}; SYNC.mesaSent = null; SYNC.mforce = {}; SYNC.mt = null; SYNC.es2 = null; SYNC.rollSeen = {};
+/* o que este aparelho do mestre já mandou (por sala): um 2º aparelho do mestre não sobrescreve a mesa ao abrir, só manda o que ele mudar */
+const mesaSentLoad = () => { if (SYNC.mesaSent && SYNC.mesaSent._room === SYNC.room) return SYNC.mesaSent; let o = null; try { o = JSON.parse(localStorage.getItem('nethery-mesa-sent') || 'null'); } catch (e) { } SYNC.mesaSent = o && o._room === SYNC.room ? o : { _room: SYNC.room }; return SYNC.mesaSent; };
+const mesaSentSave = () => { try { localStorage.setItem('nethery-mesa-sent', JSON.stringify(SYNC.mesaSent)); } catch (e) { } };
+const treeSet = (root, path, data) => { const ps = String(path || '/').split('/').filter(Boolean); if (!ps.length) return data && typeof data === 'object' ? data : {}; let o = root; for (let i = 0; i < ps.length - 1; i++) { if (!o[ps[i]] || typeof o[ps[i]] !== 'object') o[ps[i]] = {}; o = o[ps[i]]; } if (data == null) delete o[ps[ps.length - 1]]; else o[ps[ps.length - 1]] = data; return root; };
+const gid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const syncRec = c => c && c.fromPlayer && (S.sync || {})[c.fromPlayer];
+/* mestre: XP ou Gold$ dado a uma ficha que veio do jogador vira recompensa enviada a ele (aplicada uma única vez) */
+function syncGrant(c, g) {
+  if (PLAYER || !syncOn()) return; const rec = syncRec(c); if (!rec || rec.removed) return;
+  const id = gid(); rec.grants = rec.grants || {}; rec.grants[id] = { xp: g.xp | 0, gold: g.gold | 0, why: String(g.why || '').slice(0, 80), t: Date.now() };
+  rec.gGold = (rec.gGold | 0) + (g.gold | 0); c.grantsApplied = c.grantsApplied || {}; c.grantsApplied[id] = 1; SYNC.mforce[c.fromPlayer] = 1; syncMesaSchedule();
+}
+function syncMesaSchedule() { if (PLAYER || !syncOn()) return; clearTimeout(SYNC.mt); SYNC.mt = setTimeout(syncMesaPush, 700); }
+const stName = x => String((x && (x.type || x.name)) || x || '').slice(0, 30);
+function syncCombatSummary() {
+  const cb = S.combat; if (!cb || !cb.active) return { on: false };
+  const cur = E.current(S); const nm = c => (c ? String(c.name || '').slice(0, 40) : '');
+  return { on: true, r: cb.round | 0, ph: String(cb.phase || '').slice(0, 40), vez: nm(cur), vezK: (cur && cur.fromPlayer) || '', ord: (cb.order || []).slice(0, 40).map(id => { const c = S.chars[id]; return c ? { n: nm(c), k: c.fromPlayer || '', l: c.side === 'inimigos' ? 'i' : 'h', inc: !!c.incap } : null; }).filter(Boolean) };
+}
+async function syncMesaPush() {
+  if (PLAYER || !syncOn()) return; const jobs = [];
+  for (const [k, rec] of Object.entries(S.sync || {})) {
+    const c = rec.id && S.chars[rec.id]; if (!c || rec.removed) continue;
+    const m = { nome: String(c.name).slice(0, 60), cur: {}, max: {}, st: ((c.cs && c.cs.status) || []).map(stName).filter(Boolean).slice(0, 20), inc: !!c.incap, g: rec.grants && Object.keys(rec.grants).length ? rec.grants : null };
+    for (const r of ['vit', 'mana', 'sta', 'fdv']) { m.cur[r] = Math.round(c.cur[r] || 0); m.max[r] = Math.round(E.maxRes(c, r)); }
+    jobs.push([k, m]);
+  }
+  jobs.push(['_combate', syncCombatSummary()]);
+  const sent = mesaSentLoad(); let dirty = false;
+  for (const [k, m] of jobs) {
+    const h = hashStr(JSON.stringify(m)); if (sent[k] === h) continue;
+    if (!(k in sent) && !SYNC.mforce[k]) { sent[k] = h; dirty = true; continue; } // 1ª vez neste aparelho: só registra
+    try { await fbReq('PUT', 'mesa/' + k, Object.assign({ t: Date.now() }, m)); sent[k] = h; delete SYNC.mforce[k]; dirty = true; } catch (e) { SYNC.status = 'erro'; SYNC.err = e.message; paintSync(); }
+  }
+  if (dirty) mesaSentSave();
+}
+H.syncAviso = async () => { const m = val('syncMsg').trim().slice(0, 300); if (!m) throw fieldErr($('syncMsg'), 'Aviso: escreva a mensagem para os jogadores.'); try { await fbReq('PUT', 'mesa/_aviso', { t: Date.now(), m }); S.syncAviso = { t: Date.now(), m }; E.log(S, `Aviso enviado aos jogadores: ${m}`); save(); render(); toast('Aviso enviado aos jogadores.'); } catch (e) { toast('Não foi possível enviar: ' + e.message, true); } };
+H.syncAvisoDel = async () => { try { await fbReq('DELETE', 'mesa/_aviso'); S.syncAviso = null; save(); render(); } catch (e) { toast(e.message, true); } };
+/* mestre: rolagens dos jogadores */
+function syncListenRolls() {
+  if (PLAYER || !syncOn()) return; try { SYNC.es2 && SYNC.es2.close(); } catch (e) { }
+  const take = (id, r) => {
+    if (!r || typeof r !== 'object' || SYNC.rollSeen[id]) return; SYNC.rollSeen[id] = 1;
+    const txt = String(r.txt || '').slice(0, 600), who = String(r.nome || 'Jogador').slice(0, 60), t = +r.t || Date.now();
+    if (txt) { S.log.push({ t, r: S.combat && S.combat.active ? S.combat.round : null, k: 'player', m: `🎲 ${who} (aparelho do jogador): ${txt}` }); if (Date.now() - t < 10 * 60000) toast(`${who} rolou: ${txt.slice(0, 140)}`); }
+    fbReq('DELETE', 'rolagens/' + id).catch(() => { });
+    save(); if (['mesa', 'personagens', 'registro'].includes(UI.view)) render();
+  };
+  const ev = m => { const ps = String(m.path || '/').split('/').filter(Boolean); if (!ps.length) { for (const k in m.data || {}) take(k, m.data[k]); } else if (ps.length === 1) take(ps[0], m.data); };
+  try { const es = new EventSource(fbUrl('rolagens')); SYNC.es2 = es; es.addEventListener('put', e => ev(JSON.parse(e.data))); es.addEventListener('patch', e => { const m = JSON.parse(e.data); for (const k in m.data || {}) ev({ path: '/' + k, data: m.data[k] }); }); } catch (e) { SYNC.es2 = null; }
+}
+/* jogador: escuta o que o mestre manda */
+function syncListenPlayer() {
+  if (!PLAYER || !syncOn()) return; try { SYNC.es2 && SYNC.es2.close(); } catch (e) { }
+  const pull = () => fbReq('GET', 'mesa').then(d => { SYNC.mesa = d || {}; syncMesaApply(); }).catch(() => { });
+  try {
+    const es = new EventSource(fbUrl('mesa')); SYNC.es2 = es;
+    es.addEventListener('put', e => { const m = JSON.parse(e.data); SYNC.mesa = treeSet(SYNC.mesa || {}, m.path, m.data); syncMesaApply(); });
+    es.addEventListener('patch', e => { const m = JSON.parse(e.data); for (const k in m.data || {}) SYNC.mesa = treeSet(SYNC.mesa || {}, (m.path === '/' ? '' : m.path) + '/' + k, m.data[k]); syncMesaApply(); });
+  } catch (e) { SYNC.es2 = null; }
+  pull(); clearInterval(SYNC.poll2); SYNC.poll2 = setInterval(() => { if (!SYNC.es2 || SYNC.es2.readyState !== 1) pull(); }, 20000);
+}
+function syncMesaApply() {
+  if (!PLAYER) return; const pid = syncPid(); let changed = false, msgs = [];
+  for (const c of pcs()) {
+    const m = (SYNC.mesa || {})[`${pid}_${c.id}`]; if (!m || typeof m !== 'object') continue;
+    for (const [id, g] of Object.entries(m.g || {})) if (E.applyGrant(S, c, id, g)) { changed = true; msgs.push(`${c.name}: o mestre deu${g.xp ? ' ' + g.xp + ' XP' : ''}${g.xp && g.gold ? ' e' : ''}${g.gold ? ' ' + g.gold + ' Gold$' : ''}${g.why ? ' (' + g.why + ')' : ''}.`); const r = E.levelsReady(c); if (r) msgs.push(`${c.name} pode subir ${r} nível(is): use "Subir de nível".`); }
+    if ((+m.t || 0) > (c.mesaT || 0)) {
+      c.mesaT = +m.t || 0; const vit0 = c.cur.vit;
+      for (const r of ['vit', 'mana', 'sta', 'fdv']) if (m.cur && Number.isFinite(+m.cur[r])) c.cur[r] = Math.max(r === 'vit' ? -1e6 : 0, Math.min(E.maxRes(c, r), Math.round(+m.cur[r])));
+      c.incap = !!m.inc; c.mesaSt = Array.isArray(m.st) ? m.st.map(x => String(x).slice(0, 30)).slice(0, 20) : [];
+      if (c.cur.vit < vit0) msgs.push(`${c.name} perdeu ${vit0 - c.cur.vit} de VIT na mesa do mestre.`);
+      changed = true;
+    }
+  }
+  const cb = (SYNC.mesa || {})._combate; const mine = new Set(pcs().map(c => `${pid}_${c.id}`));
+  const vezKey = cb && cb.on ? `${cb.r}|${cb.vez}|${cb.vezK}` : '';
+  if (vezKey && vezKey !== SYNC.lastVez && mine.has(cb.vezK)) { msgs.push(`É a sua vez: ${cb.vez} (rodada ${cb.r}).`); try { navigator.vibrate && navigator.vibrate(180); } catch (e) { } }
+  SYNC.lastVez = vezKey;
+  const av = (SYNC.mesa || {})._aviso; let seen = 0; try { seen = +localStorage.getItem('nethery-aviso') || 0; } catch (e) { }
+  if (av && av.m && (+av.t || 0) > seen) { msgs.push('Aviso do mestre: ' + String(av.m).slice(0, 200)); try { localStorage.setItem('nethery-aviso', String(+av.t || 0)); } catch (e) { } }
+  msgs.slice(0, 4).forEach(x => toast(x));
+  if (changed) { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { } syncSchedulePush(); }
+  if (['jogador', 'ficha', 'testes'].includes(UI.view) && !document.querySelector('.ov')) render(); else paintMesaBan();
+}
+function mesaBanHTML() {
+  if (!PLAYER || !syncOn()) return ''; const cb = (SYNC.mesa || {})._combate, av = (SYNC.mesa || {})._aviso; const pid = syncPid(); const mine = new Set(pcs().map(c => `${pid}_${c.id}`));
+  const comb = cb && cb.on ? `<div class="mban mcomb"><b>Combate na mesa · rodada ${cb.r | 0}${cb.ph ? ' · ' + esc(cb.ph) : ''}</b><span>${cb.vez ? `Vez de <b>${esc(cb.vez)}</b>${mine.has(cb.vezK) ? ' — <b class="you">é a sua vez!</b>' : ''}` : 'Rolando a iniciativa…'}</span>${(cb.ord || []).length ? `<div class="mord">${cb.ord.map(o => `<span class="${o.l === 'i' ? 'i' : 'h'} ${mine.has(o.k) ? 'me' : ''} ${o.n === cb.vez ? 'now' : ''} ${o.inc ? 'inc' : ''}">${esc(o.n)}</span>`).join('')}</div>` : ''}</div>` : '';
+  const aviso = av && av.m ? `<div class="mban maviso"><b>Aviso do mestre</b><span>${esc(String(av.m))}</span><small>${esc(fmtDate(+av.t))}</small></div>` : '';
+  return `<div id="mesaBan">${comb}${aviso}</div>`;
+}
+function paintMesaBan() { const el = $('mesaBan'); if (el) el.outerHTML = mesaBanHTML(); }
+/* jogador: rolagens feitas no aparelho vão para o registro da mesa do mestre */
+async function syncPushRoll(txt, nome) { if (!PLAYER || !syncOn() || !txt) return; try { await fbReq('PUT', 'rolagens/' + gid(), { t: Date.now(), nome: String(nome || '').slice(0, 60), txt: String(txt).slice(0, 600) }); } catch (e) { } }
+const stripTags = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+for (const name of ['tRoll', 'tRes', 'tFdv2', 'tFdv3']) {
+  const f = H[name]; if (typeof f !== 'function') continue;
+  H[name] = (...a) => { const last = S.log[S.log.length - 1]; const r = f(...a); if (PLAYER && syncOn()) { const i0 = last ? S.log.lastIndexOf(last) + 1 : 0; const nw = S.log.slice(i0).filter(x => ['test', 'fdv'].includes(x.k) || /teste|FDV/i.test(x.m)); const c = S.chars[UI.test.char]; if (nw.length) syncPushRoll(nw.map(x => x.m).join(' · '), (c && c.name) || ''); } return r; };
+}
+{ const f = H.freeRoll; H.freeRoll = (...a) => { const r = f(...a); if (PLAYER && syncOn() && UI.test.free) { const c = S.chars[UI.test.char]; syncPushRoll('rolagem livre ' + (UI.test.freeTxt || stripTags(UI.test.free)), (c && c.name) || ''); } return r; }; }
 /* ---------- mestre: fichas recebidas ---------- */
 let SUBS = null;
 function watchSubs() {
@@ -6721,11 +6905,12 @@ VIEWS.jogador = () => {
   const mine = pcs(); const direct = !!(DB && UID);
   const big = mine.length === 1;
   const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard ${big ? 'big' : ''}"><div class="phero">${token(c, 'hero')}<div class="phinfo"><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</div><div class="phstats">${ND.ATTRS.map(a => `<span><small>${a}</small><b>${c.attrs[a]}</b></span>`).join('')}</div><div class="phbars">${bars(c)}</div>
+    ${syncOn() && (c.incap || (c.mesaSt || []).length) ? `<div class="mst">${c.incap ? '<span class="tag e">incapacitado</span>' : ''}${(c.mesaSt || []).map(x => `<span class="tag m">${esc(x)}</span>`).join('')}</div>` : ''}
     ${syncOn() ? (SYNC.sent[c.id] ? `<div class="note ok">Na mesa do mestre ✓ · atualizada ${esc(fmtDate(SYNC.sent[c.id].t))}</div>` : `<div class="note">${SYNC.status === 'erro' ? 'Não foi possível enviar agora (' + esc(SYNC.err) + '); a mesa tenta de novo na próxima alteração.' : 'Enviando para a mesa do mestre…'}</div>`) : sub ? `<div class="note">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
     ${c.creation ? `<div class="row">${direct ? `<button class="btn s p" data-a="sendSub" data-id="${c.id}">${sub ? 'Reenviar ao mestre' : 'Enviar ao mestre'}</button>` : ''}<button class="btn s ${direct ? '' : 'p'}" data-a="copyCode" data-id="${c.id}">Copiar código</button>${HOSTED ? `<button class="btn s" data-a="copyLink" data-id="${c.id}">Copiar link</button>` : ''}<button class="btn s" data-a="dlFicha" data-id="${c.id}">Baixar arquivo</button></div>` : '<p class="small mute">Ficha sem as escolhas de criação: crie de novo para poder enviar.</p>'}
     <div class="row"><button class="btn s" data-a="openFicha" data-id="${c.id}">Abrir ficha</button>${lvButton(c).replace('class="btn ', 'class="btn s ')}<button class="btn s q" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div></div></div>`; };
   return `<div class="top"><div><h1>Minhas fichas</h1><p>Modo jogador: você vê e edita só o seu personagem. Crie pelo livro (todos os bônus aplicados e conferidos) ou na criação livre.</p></div><div class="row"><a class="btn p" href="#criar">+ Criar personagem</a></div></div>
-    ${syncOn() ? `<div class="syncban on"><b>Conectado à mesa do mestre</b><span>Cada ficha que você criar ou alterar vai sozinha para a mesa dele.</span></div>` : HOSTED_OR_LOCAL ? `<div class="syncban"><b>Mesa do mestre não conectada</b><span>Abra o link da sala que o mestre mandar para sua ficha ir sozinha para a mesa dele. Enquanto isso, use Copiar código ou Baixar arquivo.</span></div>` : ''}
+    ${syncOn() ? `<div class="syncban on"><b>Conectado à mesa do mestre</b><span>Cada ficha que você criar ou alterar vai sozinha para a mesa dele. Daqui você recebe a VIT/Mana/Stamina/FDV atuais, os status, o XP e o Gold$ que o mestre der, a vez no combate e os avisos; suas rolagens em Testes e dados aparecem no registro dele.</span></div>${mesaBanHTML()}` : HOSTED_OR_LOCAL ? `<div class="syncban"><b>Mesa do mestre não conectada</b><span>Abra o link da sala que o mestre mandar para sua ficha ir sozinha para a mesa dele. Enquanto isso, use Copiar código ou Baixar arquivo.</span></div>` : ''}
     <div class="pcards ${big ? 'one' : ''}">${mine.map(card).join('') || '<div class="empty">Você ainda não criou nenhum personagem. <a href="#criar">Criar agora</a></div>'}</div>
     <div class="card" style="margin-top:14px"><h3>Como enviar ao mestre</h3><ol class="howto">${direct ? '<li><b>Enviar ao mestre</b>: a ficha vai direto para a mesa dele.</li>' : ''}<li><b>Copiar código</b> e mandar por mensagem (WhatsApp, Discord…); o mestre cola em "Importar ficha".</li>${HOSTED ? '<li><b>Copiar link</b>: o mestre só precisa abrir.</li>' : ''}<li><b>Baixar arquivo</b> (.json, leva também o avatar) e mandar ao mestre.</li></ol><p class="small mute">A mesa do mestre reconstrói a ficha a partir das suas escolhas e confere tudo pelas regras do livro.</p></div>`;
 };
@@ -6742,6 +6927,8 @@ function playerConfig() {
 const AUTO_DOCS = [
   { t: 'Mesa online: ficha do jogador entra sozinha na mesa do mestre', pg: 'p.10–17, p.296', g: ['Envio de ficha', 'Criação'], where: 'Personagens › Mesa online (mestre) · Minhas fichas (jogador)',
     how: ['O mestre cria a sala uma vez (Personagens › Mesa online › Criar a sala da mesa) e manda o link dos jogadores; o banco é o Firebase Realtime Database do projeto nethery-mesa.', 'O jogador abre o link: a tela mostra "Conectado à mesa do mestre" e cada ficha criada ou alterada (criação pelo livro, criação livre, edição, subida de nível, compras e equipamento) é enviada sozinha em cerca de 1 segundo.', 'A mesa do mestre recebe na hora, reconstrói a ficha pelas regras do livro e a insere em Heróis como se tivesse sido criada ali; ficha adulterada é recusada e aparece na lista da sala com o motivo.', 'Atualizações do jogador substituem a ficha mantendo a VIT, Mana, Stamina e FDV atuais (acompanhando a mudança do máximo), o lado e o estado de combate. Ficha excluída pelo mestre não volta sozinha: aparece com o botão Reinserir.', 'Segurança: só quem tem o código da sala (20 caracteres) lê ou escreve nela; a lista de salas não pode ser lida.'] },
+  { t: 'Mesa online: interações entre mestre e jogador', pg: 'p.21–28, p.285–297', g: ['Envio de ficha', 'Recursos, penalidades', 'Testes de dados'], where: 'Personagens › Mesa online (mestre) · Minhas fichas e Testes e dados (jogador)',
+    how: ['Mestre → jogador: a VIT/Mana/Stamina/FDV atuais, os status e a incapacitação do personagem vão sozinhos para a ficha do jogador assim que o mestre muda na mesa (o mestre controla os recursos em jogo).', 'XP e Gold$ que o mestre der (na ficha ou em "Distribuir XP" no fim do combate) viram recompensas: o jogador recebe uma única vez, com aviso, e se bater a meta de XP aparece "Subir de nível".', 'Combate: rodada, fase, ordem de iniciativa e de quem é a vez aparecem na tela do jogador; quando chega a vez dele, aviso e vibração no celular.', 'Avisos: o mestre escreve um recado em Mesa online › Aviso para os jogadores e ele aparece na tela de todos.', 'Jogador → mestre: subida de nível, pontos de atributo/conhecimento, poderes escolhidos e conquistas ficam registrados passo a passo; a mesa do mestre refaz cada passo pelo fluxograma de evolução (p.296–297) e recusa a ficha se algum passo não for permitido pelo livro.', 'Rolagens: os testes, ajustes de FDV e rolagens livres que o jogador fizer em Testes e dados aparecem no registro da mesa do mestre (🎲) e em aviso na tela.', 'Um segundo aparelho do mestre aberto pelo link do mestre recebe tudo, mas só manda para os jogadores o que for alterado nele, sem sobrescrever a mesa.'] },
   { t: 'Dicas ao parar o cursor e quadro de vitalidade', pg: 'p.21–24, p.32–43', g: ['Recursos, penalidades', 'Testes de dados'], where: 'Em toda a mesa (dica) · Ficha › Recursos e Mesa › personagem selecionado (quadro)',
     how: ['Parar o mouse 2 segundos sobre uma informação mostra o básico dela: atributos, conhecimentos, VIT, Mana, Stamina, FDV, barreira, ICT, tipos de dano [DF] [DM] [DV] [DC], gatilhos (START-R, TURN-UP, RESOLVE, CLOSE-R, ONCE), status, raças, linhagens, categorias, classes, poderes, itens e os principais botões. No celular, segure o dedo sobre a informação.', 'Quadro de vitalidade do livro: 100%–76% sem penalidade, 75%–51% +1, 50%–26% +2, 25%–11% +3, 10%–6% +4, 5%–0% +5 nas dificuldades; 0 ou menos incapacitado; −2 × VIG morte. A faixa atual fica destacada e mostra quando a penalidade está sendo ignorada (2 FDV, Anesthesia Capsule, MORPHINE ou Nature Devil).'] },
   { t: 'Loja e boneco de equipamento', pg: 'p.302–338', g: ['Criação — categoria, classe, gemstone', 'Criação por totais'], where: 'Loja e equipamentos (mestre e jogador) · Ficha › Equipamento e inventário',
@@ -7036,7 +7223,7 @@ syncLoad();
 route();
 initCloud();
 initAssets();
-if (syncOn()) { if (PLAYER) syncSchedulePush(); else syncListen(); }
+if (syncOn()) { if (PLAYER) { syncSchedulePush(); syncListenPlayer(); } else syncListen(); }
 window.NETHERY_DOLL = c => dollFigure(c);
 
 /* =====================================================================

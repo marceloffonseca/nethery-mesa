@@ -40,6 +40,17 @@ O link de jogador também aparece em **Personagens › Fichas dos jogadores › 
 
 O banco é o Firebase Realtime Database do projeto `nethery-mesa` (conta Google do mestre). Só quem tem o código da sala lê ou escreve nela.
 
+### Interações durante a sessão
+
+| Do mestre para o jogador | Do jogador para o mestre |
+|---|---|
+| VIT, Mana, Stamina e FDV atuais, status e incapacitação | Ficha nova ou alterada (livro, livre, loja, equipamento) |
+| XP e Gold$ dados na ficha ou em "Distribuir XP" (entram uma vez só) | Subida de nível passo a passo, conferida pelo fluxograma do livro |
+| Rodada, fase, ordem de iniciativa e "é a sua vez" | Testes, FDV e rolagens livres (aparecem no registro com 🎲) |
+| Aviso escrito pelo mestre | |
+
+Um segundo aparelho do mestre recebe tudo, mas só manda aos jogadores o que for alterado nele.
+
 ### Sem internet ou sem sala (manual)
 
 1. O jogador abre o link `#jogador`, cria o personagem e toca em **Copiar link** (ou **Copiar código** / **Baixar arquivo**).
