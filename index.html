@@ -1085,6 +1085,7 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .linbox .tag{margin:2px 4px 2px 0}
 .fsteps li.done{opacity:.78}
 .fsteps li .fok{margin-left:8px;color:var(--ok,#3fbf7f);font-weight:700}
+.lvfree{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(var(--a1),.32);border-radius:10px;background:rgba(var(--a1),.06)}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1871,6 +1872,20 @@ E.addXP = (S, c, n, why) => {
   if (r && S) E.log(S, `${c.name} atingiu a meta de experiência: ${r} nível(is) para subir (p.285 [2]). Use "Subir de nível".`, 'level');
   return null;
 };
+/* ficha LIVRE: sobe vários níveis de uma vez pelo fluxograma de evolução do livro (p.296–297), sem XP; os pontos de
+   atributo/conhecimento e as escolhas de poder acumulam para distribuir depois */
+/* tira escolhas pendentes que já não têm opção (ex.: todos os poderes de classe já obtidos) */
+E.prunePending = c => { const out = []; let cls = E.classPicksLeft(c), race = (ND.RACES[c.race] ? ND.RACES[c.race].powers.filter(p => !c.powers.includes(p)).length : 0);
+  for (const p of c.pending || []) { if (p.type === 'class') { if (cls-- > 0) out.push(p); } else if (p.type === 'race') { if (race-- > 0) out.push(p); } else if (p.type === 'category') { if (ND.CATS[c.category] && !c.catPower) out.push(p); } else out.push(p); }
+  const n = (c.pending || []).length - out.length; c.pending = out; return n; };
+E.LEVEL_MAX_FREE = 100;
+E.levelUpMany = (S, c, n) => {
+  if (!c || !c.free) return { error: 'Só fichas livres sobem vários níveis sem XP.' };
+  n = Math.max(0, Math.min(Math.round(+n) || 0, E.LEVEL_MAX_FREE - c.level)); if (!n) return { error: `Nível máximo ${E.LEVEL_MAX_FREE}.` };
+  const reps = []; for (let i = 0; i < n; i++) reps.push(E.levelUp(S, c, { force: true, silent: n > 1 }));
+  if (S && n > 1) E.log(S, `${c.name} subiu ${n} níveis (ficha livre): nível ${reps[0].from} → ${c.level}. VIT ${reps[0].before.vit}→${c.base.vit}, Mana ${reps[0].before.mana}→${c.base.mana}, Stamina ${reps[0].before.sta}→${c.base.sta}, FDV ${reps[0].before.fdv}→${c.base.fdv}; ${c.attrReserve} ponto(s) de atributo e ${c.knowReserve} de conhecimento para distribuir${(c.pending || []).length ? `, ${c.pending.length} poder(es) para escolher` : ''}.`, 'level');
+  const last = reps[reps.length - 1]; return Object.assign({}, last, { before: reps[0].before, from: reps[0].from, count: n });
+};
 E.checkLevel = (S, c, silent) => { let ups = 0; while (c.xp >= c.xpGoal) { E.levelUp(S, c, { silent }); ups++; } return ups; };
 
 /* Ganhos por poderes que atuam "toda vez que você subir de nível" (EFP) */
@@ -1883,7 +1898,7 @@ E.LEVEL_POWERS = {
    Retorna um relatório com cada passo aplicado. */
 E.levelUp = (S, c, o) => {
   o = o || {};
-  if (!o.force && c.xp < c.xpGoal) return { error: `Meta de experiência não atingida: ${c.xp}/${c.xpGoal} XP (p.285 [2]).` };
+  if (!o.force && !c.free && c.xp < c.xpGoal) return { error: `Meta de experiência não atingida: ${c.xp}/${c.xpGoal} XP (p.285 [2]).` }; // ficha LIVRE sobe sem precisar de XP
   if (c.xp >= c.xpGoal) c.xp -= c.xpGoal; // [3] excedente acumula
   const L = c.level + 1; const before = { level: c.level, base: { ...c.base }, attrs: { ...c.attrs } };
   const held = [...(c.powers || [])]; // poderes que o personagem já possuía ao iniciar a subida
@@ -1909,13 +1924,15 @@ E.levelUp = (S, c, o) => {
   if (c.category === 'MYSTIC') add('nivel', 'Passo 9', orig('fdv', 1) + ' — Mystic Soul.', 'p.161 [3]');
   if (c.category === 'TRICKSTER') { add('nivel', 'Passo 10', orig('mana', 5) + ' — Trickster Soul.', 'p.164 [3]'); add('nivel', 'Passo 10', orig('sta', 5) + ' — Trickster Soul.', 'p.164 [3]'); }
   if (L % 2 === 0) {
-    const opts = E.classPowerOptions(c);
-    if (opts.length) { c.pending.push({ type: 'class', level: L }); add('nivel', 'Passo 11', `Nível par: escolha um poder de classe (${opts.length} disponível(is)${L >= 10 ? ', ULTIMATE liberado' : ''}).`, 'p.48 [1][2]'); }
+    const opts = E.classPowerOptions(c); const waiting = c.pending.filter(p => p.type === 'class').length;
+    if (E.classPicksLeft(c) > waiting) { c.pending.push({ type: 'class', level: L }); add('nivel', 'Passo 11', `Nível par: escolha um poder de classe (${opts.length} disponível(is)${L >= 10 ? ', ULTIMATE liberado' : ''}).`, 'p.48 [1][2]'); }
     else add('nivel', 'Passo 11', 'Nível par: nenhum poder de classe restante para escolher.', 'p.48 [2]');
   }
   if (L % 2 === 1) {
     const race = ND.RACES[c.race]; const next = race && race.powers.find(p => !c.powers.includes(p));
-    if (next && race.mech && race.mech.raceChoice) { c.pending.push({ type: 'race', level: L }); add('nivel', 'Passo 12', 'Nível ímpar: escolha qualquer poder de raça não obtido (Nature Devil [5]).', 'p.80 [5]'); }
+    const raceLeft = race ? race.powers.filter(p => !c.powers.includes(p)).length - c.pending.filter(p => p.type === 'race').length : 0;
+    if (next && race.mech && race.mech.raceChoice && raceLeft <= 0) add('nivel', 'Passo 12', 'Nível ímpar: todos os poderes de raça já foram escolhidos ou estão para escolher.', 'p.48 [2]');
+    else if (next && race.mech && race.mech.raceChoice) { c.pending.push({ type: 'race', level: L }); add('nivel', 'Passo 12', 'Nível ímpar: escolha qualquer poder de raça não obtido (Nature Devil [5]).', 'p.80 [5]'); }
     else if (next) { c.powers.push(next); add('nivel', 'Passo 12', `Nível ímpar: adquire o próximo poder de raça — ${ND.ABIL[next].name}.`, 'p.47–48 [1][2]'); }
     else add('nivel', 'Passo 12', 'Nível ímpar: todos os poderes de raça já foram adquiridos.', 'p.48 [2]');
   }
@@ -1948,7 +1965,7 @@ E.levelUp = (S, c, o) => {
   E.autoAchievements(S, c);
   const rep = { level: L, from: before.level, steps, base: { ...c.base }, before: before.base, attrPts: c.attrReserve, knowPts: c.knowReserve, at: Date.now() };
   c.levelHistory = (c.levelHistory || []).concat([{ level: L, steps: steps.map(x => `${x.step}: ${x.text}`) }]).slice(-30);
-  if (S && !o.silent) E.log(S, `${c.name} subiu para o nível ${L}! VIT ${before.base.vit}→${c.base.vit}, Mana ${before.base.mana}→${c.base.mana}, Stamina ${before.base.sta}→${c.base.sta}, FDV ${before.base.fdv}→${c.base.fdv}; +${ap} atributo, +${kp} conhecimento.`, 'level');
+  if (S && !o.silent) E.log(S, `${c.name} subiu para o nível ${L}${c.free ? ' (ficha livre, sem XP)' : ''}! VIT ${before.base.vit}→${c.base.vit}, Mana ${before.base.mana}→${c.base.mana}, Stamina ${before.base.sta}→${c.base.sta}, FDV ${before.base.fdv}→${c.base.fdv}; +${ap} atributo, +${kp} conhecimento.`, 'level');
   return rep;
 };
 
@@ -1977,6 +1994,8 @@ E.classPowerOptions = c => {
   }
   return ids;
 };
+/* quantos poderes de classe ainda podem ser escolhidos (só um ULTIMATE, p.48 [4]) */
+E.classPicksLeft = c => { const o = E.classPowerOptions(c); const ult = o.filter(p => ND.ABIL[p].ultimate).length; return o.length - ult + (ult ? 1 : 0); };
 E.resolvePending = (S, c, idx, choice) => {
   const p = c.pending[idx]; if (!p) return 'Nada pendente.';
   if (p.type === 'class') { if (!E.classPowerOptions(c).includes(choice)) return 'Poder inválido.'; c.powers.push(choice); }
@@ -3912,6 +3931,11 @@ E.selfTest = () => {
     T('Criação livre: desligar os bônus de linhagem devolve os valores digitados', () => { const f = { attrs: { DES: 4, INT: 4 }, know: {}, base: { vit: 50, mana: 50, sta: 50, fdv: 5 } }; E.freeSetLineage(f, 'NYPPON'); E.freeSetLineage(f, f.lineage, false); return yes(f.attrs.DES === 4 && f.attrs.INT === 4 && !Object.keys(f.know).length && f.base.mana === 50 && f.lineage === 'NYPPON' && !f.linApplied, JSON.stringify(f)); });
     T('Ficha do livro levada para a criação livre já conta com os bônus da linhagem (não soma duas vezes)', () => { const S = E.newState(); let d; do { d = E.randomDraft(S.settings); } while (d.race !== 'HUMANO'); const c = E.buildCharacter(S, d); const f = E.freeOf(c); const before = f.attrs.FOR + f.attrs.MAG + f.attrs.AGI + f.attrs.RAC + f.attrs.DES + f.attrs.INT + f.attrs.VIG + f.attrs.PER; E.freeSetLineage(f, c.lineage); const after = f.attrs.FOR + f.attrs.MAG + f.attrs.AGI + f.attrs.RAC + f.attrs.DES + f.attrs.INT + f.attrs.VIG + f.attrs.PER; return yes(f.linApplied === c.lineage && before === after, before + ' → ' + after); });
     T('Linhagem só com Nature (ex.: Basteti) não mexe nos números; a Nature vale no combate pela linhagem', () => { const f = { attrs: { FOR: 3 }, know: {}, base: { vit: 10 } }; E.freeSetLineage(f, 'BASTETI'); const S = E.newState(); const c = E.buildFree(S, Object.assign({ name: 'B', race: 'BESTIAL' }, f)); return yes(f.attrs.FOR === 3 && f.base.vit === 10 && E.lin(c).mech.unarmedDFx2 === 1); });
+    T('Ficha livre sobe de nível sem XP, pelo fluxograma de evolução do livro (VIT += VIG, Mana += MAG, Stamina += FOR, FDV +2, +1 atributo)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'L', race: 'ELFO', category: 'MYSTIC', cls: 'GUERREIRO', attrs: { VIG: 6, MAG: 4, FOR: 5 }, base: { vit: 100, mana: 50, sta: 50, fdv: 10 } }); const r = E.levelUp(S, c); return yes(!r.error && c.level === 2 && c.base.vit === 106 && c.base.mana === 54 && c.base.sta === 55 && c.base.fdv === 13 && c.attrReserve === 1 && c.xp === 0, JSON.stringify(c.base) + ' ' + (r.error || '')); });
+    T('Ficha do livro continua exigindo XP para subir', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); const r = E.levelUp(S, c); return yes(!!r.error && c.level === 1); });
+    T('Ficha livre sobe vários níveis de uma vez: pontos e escolhas acumulam', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'M', race: 'HUMANO', lineage: 'BAZUK', category: 'BERSERK', cls: 'GUERREIRO', attrs: { VIG: 5, MAG: 2, FOR: 5 }, base: { vit: 80, mana: 20, sta: 40, fdv: 10 } }); const r = E.levelUpMany(S, c, 9); return yes(!r.error && c.level === 10 && c.attrReserve === 10 && c.knowReserve === 11 && c.pending.filter(p => p.type === 'class').length === 5 && c.pending.some(p => p.type === 'category'), `nv ${c.level} atr ${c.attrReserve} con ${c.knowReserve} pend ${c.pending.map(p => p.type).join(',')}`); });
+    T('Ficha livre do zero (sem raça, classe, categoria) sobe do 1 ao 50 sem erro', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Z', attrs: { VIG: 2, MAG: 1, FOR: 1 }, base: { vit: 10 } }); const r = E.levelUpMany(S, c, 49); return yes(!r.error && c.level === 50 && c.base.vit > 10 && !(c.pending || []).length, `nv ${c.level} vit ${c.base.vit}`); });
+    T('Ficha livre 1 → 50 de uma vez: escolhas de classe não passam do número de poderes de classe disponíveis', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'K', race: 'ELFO', category: 'MYSTIC', cls: 'GUERREIRO', attrs: { VIG: 5, MAG: 5, FOR: 5 }, base: { vit: 50 } }); E.levelUpMany(S, c, 49); const opts = E.classPowerOptions(c).length; const pc = c.pending.filter(p => p.type === 'class').length; let ok = true; for (let i = 0; c.pending.length && i < 60; i++) { const p = c.pending[0]; const o = p.type === 'class' ? E.classPowerOptions(c) : p.type === 'race' ? ND.RACES[c.race].powers.filter(x => !c.powers.includes(x)) : ND.CATS[c.category].powers; if (!o.length) { ok = false; break; } if (E.resolvePending(S, c, 0, o[0])) { ok = false; break; } } return yes(pc <= opts && ok && !c.pending.length, `pend ${pc} opções ${opts}`); });
     T('Nível acima de 50 na criação é limitado a 50', () => { const { S, d, T: TT } = totFull(50); d.level = 80; E.planFromTotals(d, S.settings, TT); return eq(d.level, 50); });
     T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
     T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
@@ -5398,8 +5422,11 @@ H.xpAdd = () => { const c = S.chars[UI.charId]; const n = num('xpN'); if (n === 
 /* ---------- Assistente "Subir de nível" (fluxograma p.296–297) ---------- */
 function lvButton(c) {
   const r = E.levelsReady(c);
+  if (c.free) return `<button class="btn p" data-a="lvOpen" data-id="${c.id}" title="Ficha livre: sobe sem precisar de XP">Subir de nível</button>`;
   return `<button class="btn ${r ? 'p' : ''}" data-a="lvOpen" data-id="${c.id}" title="${r ? `${r} nível(is) disponível(is)` : `Faltam ${c.xpGoal - c.xp} XP (meta ${c.xpGoal})`}">Subir de nível${r > 1 ? ` (${r})` : ''}</button>`;
 }
+/* ficha livre: subir vários níveis de uma vez (sem XP); pontos e escolhas acumulam */
+const lvFreeRow = c => c.free && c.level < E.LEVEL_MAX_FREE ? `<div class="lvfree"><span class="small">Ficha livre: sobe sem XP. Subir de uma vez:</span><span class="row">${[1, 5, 10].filter(n => c.level + n <= E.LEVEL_MAX_FREE).map(n => `<button class="btn s" data-a="lvMany" data-id="${c.id}" data-n="${n}">+${n} ${n === 1 ? 'nível' : 'níveis'}</button>`).join('')}${c.level < 50 ? `<button class="btn s" data-a="lvMany" data-id="${c.id}" data-n="${50 - c.level}">até o nível 50</button>` : ''}</span></div>` : '';
 const LV_BLOCKS = { nivel: ['A cada nível', 'p.297'], cinco: ['A cada 5 níveis', 'p.297'], dezena: ['A cada nível de dezena exata', 'p.297'], poder: ['Poderes com efeito ao subir de nível', 'EFP'] };
 function lvStepsTable(rep) {
   return Object.entries(LV_BLOCKS).map(([k, [t, ref]]) => { const st = rep.steps.filter(s => s.block === k); if (!st.length) return ''; return `<div class="lvblk"><div class="lvh">${t} <span class="tiny mute">${ref}</span></div>${st.map(s => `<div class="lvrow"><span class="tag">${esc(s.step)}</span><span class="small">${esc(s.text)}</span><span class="tiny mute">${esc(s.ref)}</span></div>`).join('')}</div>`; }).join('');
@@ -5413,22 +5440,24 @@ function lvRender() {
   else { modal(html, true); const m = document.querySelector('#ov .md'); if (m) m.dataset.lv = c.id; }
 }
 function lvPreviewHTML(c) {
-  const ready = E.levelsReady(c);
+  const ready = E.levelsReady(c) || (c.free ? 1 : 0);
   const cl = JSON.parse(JSON.stringify(c)); if (!ready) cl.xp = cl.xpGoal;
   const rep = E.levelUp(null, cl, { silent: true });
   return `<h2>Subir de nível — ${esc(c.name)}</h2>
-  <p class="small mute">Nível ${c.level} → <b>${c.level + 1}</b> · XP ${c.xp}/${c.xpGoal}${ready ? ` · sobram ${c.xp - c.xpGoal} XP para a próxima meta (p.285 [3])` : ''}.</p>
+  <p class="small mute">Nível ${c.level} → <b>${c.level + 1}</b> · XP ${c.xp}/${c.xpGoal}${c.free ? ' · ficha livre: não precisa de XP (o XP atual fica guardado)' : ready ? ` · sobram ${c.xp - c.xpGoal} XP para a próxima meta (p.285 [3])` : ''}.</p>
+  ${lvFreeRow(c)}
   ${ready ? '' : `<div class="note w" style="margin:8px 0">Meta de experiência não atingida: faltam ${c.xpGoal - c.xp} XP (p.285 [2]). Abaixo está a prévia do que acontecerá.</div>`}
   ${lvDelta(rep.before, rep.base)}
   <h3 style="margin-top:14px">Fluxograma de evolução aplicado</h3>${lvStepsTable(rep)}
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-a="closeModal">Cancelar</button><button class="btn p" data-a="lvDo" data-id="${c.id}" ${ready ? '' : 'disabled'}>Confirmar nível ${c.level + 1}</button></div>`;
 }
 function lvChoicesHTML(c) {
+  E.prunePending(c);
   const L = UI.lv; const und = L.undo || [];
   const addA = a => und.filter(x => x.t === 'a' && x.k === a).length, addK = k => und.filter(x => x.t === 'k' && x.k === k).length;
   const rep = L.rep;
   const attrs = `<div class="card"><h3>Atributos <span class="tag ${c.attrReserve ? 'm' : 's'}">${c.attrReserve} ponto(s) restante(s)</span></h3><p class="tiny mute">Os pontos de atributo devem ser distribuídos em qualquer atributo (p.296 [3]).</p>
-    <div class="attrgrid">${ND.ATTRS.map(a => `<div class="sub"><small class="mute">${ND.ATTR_NAMES[a]}</small><b style="font-size:22px">${c.attrs[a]}${addA(a) ? `<span class="tiny okc"> +${addA(a)}</span>` : ''}</b><div class="row" style="gap:4px"><button class="btn s" data-a="lvA" data-k="${a}" ${c.attrReserve ? '' : 'disabled'}>+1</button>${addA(a) ? `<button class="btn s q" data-a="lvAu" data-k="${a}">−1</button>` : ''}</div></div>`).join('')}</div></div>`;
+    <div class="attrgrid">${ND.ATTRS.map(a => `<div class="sub"><small class="mute">${ND.ATTR_NAMES[a]}</small><b style="font-size:22px">${c.attrs[a]}${addA(a) ? `<span class="tiny okc"> +${addA(a)}</span>` : ''}</b><div class="row" style="gap:4px"><button class="btn s" data-a="lvA" data-k="${a}" ${c.attrReserve ? '' : 'disabled'}>+1</button>${c.attrReserve >= 5 ? `<button class="btn s" data-a="lvA" data-k="${a}" data-n="5">+5</button>` : ''}${addA(a) ? `<button class="btn s q" data-a="lvAu" data-k="${a}">−1</button>` : ''}</div></div>`).join('')}</div></div>`;
   const kRows = ND.KNOWS.map(k => {
     const lv = c.know[k] || 0, nx = lv + 1, cost = E.knowStepCost(c, nx);
     const why = nx > 10 ? 'máx. 10 (p.16 [2])' : nx > c.attrs.INT ? `INT ${c.attrs.INT} (p.16 [6])` : c.knowReserve < cost ? 'pontos insuficientes' : '';
@@ -5443,6 +5472,7 @@ function lvChoicesHTML(c) {
   const missing = [c.attrReserve ? `${c.attrReserve} ponto(s) de atributo` : '', (c.pending || []).length ? `${c.pending.length} poder(es)` : ''].filter(Boolean);
   return `<h2>Nível ${c.level} — distribuição e escolhas · ${esc(c.name)}</h2>
   ${rep ? `<p class="small mute">Subida aplicada: VIT ${rep.before.vit}→${rep.base.vit}, Mana ${rep.before.mana}→${rep.base.mana}, Stamina ${rep.before.sta}→${rep.base.sta}, FDV ${rep.before.fdv}→${rep.base.fdv}; recursos recuperados e status removidos.${raceNew ? ' ' + esc(raceNew.text) : ''}</p>` : ''}
+  ${c.free ? lvFreeRow(c).replace('Subir de uma vez:', 'Pode subir mais níveis antes de distribuir (pontos e escolhas acumulam):') : ''}
   <div class="grid">${pend}${attrs}${know}</div>
   <div class="row" style="margin-top:14px;justify-content:space-between;align-items:center"><span class="small ${missing.length ? 'warnc' : 'okc'}">${missing.length ? 'Pendente: ' + missing.join(' · ') : 'Tudo distribuído.'}</span><span class="row"><button class="btn" data-a="closeModal">Terminar depois</button><button class="btn p" data-a="lvFinish" data-id="${c.id}">Concluir nível ${c.level}</button></span></div>`;
 }
@@ -5450,11 +5480,12 @@ H.lvOpen = d => { const c = S.chars[d.id]; UI.lv = { id: c.id, stage: (c.pending
 H.lvChoices = d => { UI.lv = { id: d.id, stage: 'choices', undo: [], rep: null }; lvRender(); };
 H.lvDo = d => {
   const c = S.chars[d.id];
-  if ((c.pending || []).length || c.attrReserve) { UI.lv.stage = 'choices'; lvRender(); return toast('Conclua as escolhas do nível anterior antes de subir outro.', true); }
-  const rep = E.levelUp(S, c); if (rep.error) return toast(rep.error, true);
+  if (!c.free && ((c.pending || []).length || c.attrReserve)) { UI.lv.stage = 'choices'; lvRender(); return toast('Conclua as escolhas do nível anterior antes de subir outro.', true); }
+  const rep = E.levelUp(S, c, { force: !!c.free }); if (rep.error) return toast(rep.error, true);
   UI.lv = { id: c.id, stage: 'choices', undo: [], rep }; save(); render(); lvRender(); toast(`${c.name} subiu para o nível ${c.level}.`);
 };
-H.lvA = d => { const c = S.chars[UI.lv.id]; const e = E.spendAttr(S, c, d.k); if (e) return toast(e, true); UI.lv.undo.push({ t: 'a', k: d.k }); save(); render(); lvRender(); };
+H.lvMany = d => { const c = S.chars[d.id]; if (!c) return; const rep = E.levelUpMany(S, c, +d.n); if (rep.error) return toast(rep.error, true); UI.lv = { id: c.id, stage: 'choices', undo: [], rep }; save(); render(); lvRender(); toast(`${c.name} subiu para o nível ${c.level}${rep.count > 1 ? ` (+${rep.count})` : ''}. Distribua os pontos e escolha os poderes.`); };
+H.lvA = d => { const c = S.chars[UI.lv.id]; const n = Math.max(1, +d.n || 1); for (let i = 0; i < n; i++) { const e = E.spendAttr(S, c, d.k); if (e) { if (!i) return toast(e, true); break; } UI.lv.undo.push({ t: 'a', k: d.k }); } save(); render(); lvRender(); };
 H.lvAu = d => { const c = S.chars[UI.lv.id]; const i = UI.lv.undo.map(x => x.t + x.k).lastIndexOf('a' + d.k); if (i < 0) return; UI.lv.undo.splice(i, 1); E.unspendAttr(S, c, d.k); save(); render(); lvRender(); };
 H.lvK = d => { const c = S.chars[UI.lv.id]; const cost = E.knowStepCost(c, (c.know[d.k] || 0) + 1); const e = E.spendKnow(S, c, d.k); if (e) return toast(e, true); UI.lv.undo.push({ t: 'k', k: d.k, cost }); save(); render(); lvRender(); };
 H.lvKu = d => { const c = S.chars[UI.lv.id]; const i = UI.lv.undo.map(x => x.t + x.k).lastIndexOf('k' + d.k); if (i < 0) return; const u = UI.lv.undo.splice(i, 1)[0]; E.unspendKnow(S, c, d.k, u.cost); save(); render(); lvRender(); };
@@ -5740,7 +5771,7 @@ function freeCreate() {
       <label>Categoria<select data-c="frText" data-k="category">${opt(ND.CATS, f.category, 'categoria')}</select></label><label>Classe<select data-c="frText" data-k="cls">${opt(ND.CLASSES, f.cls, 'classe')}</select></label>
       ${f.cls === 'MAGO' ? `<label>Disciplina do Mago<select data-c="frText" data-k="discipline"><option value="">— disciplina —</option>${Object.keys(ND.CLASSES.MAGO.discInfo || {}).map(k => `<option value="${k}" ${k === f.discipline ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>` : ''}
       <label>Gemstone premium<select data-c="frText" data-k="premiumGem"><option value="">— nenhuma —</option>${ND.PREMIUM_GEMS.map(g => `<option ${g === f.premiumGem ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
-      <label>Nível (1 a 50)<input type="number" inputmode="numeric" min="1" max="50" value="${f.level}" data-c="frSet" data-k="level" data-sub=""></label><label>Gold$<input type="number" inputmode="numeric" min="0" value="${f.gold}" data-c="frSet" data-k="gold" data-sub=""></label></div>${frLinBox(f)}</div>
+      <label>Nível (1 a 50)<input type="number" inputmode="numeric" min="1" max="50" value="${f.level}" data-c="frSet" data-k="level" data-sub=""></label><label>Gold$<input type="number" inputmode="numeric" min="0" value="${f.gold}" data-c="frSet" data-k="gold" data-sub=""></label>${ed ? `<p class="tiny mute" style="grid-column:1/-1;margin:0">Mudar o nível aqui só troca o número. Para subir com os ganhos do livro, use <b>Subir de nível</b> na ficha (ficha livre não precisa de XP).</p>` : `<label class="chk frevo" style="grid-column:1/-1;margin:0"><input type="checkbox" data-c="frEvo" ${f.evoBook ? 'checked' : ''}><span><b>Gatilho de evolução do livro</b> — cria no nível 1 com os valores acima e sobe sozinho até o nível ${f.level} (VIT, Mana, Stamina e FDV de cada nível; pontos de atributo, conhecimento e poderes ficam para distribuir na hora). Desligado: o nível ${f.level} é só o número digitado.</span></label>`}</div>${frLinBox(f)}</div>
     <div class="card"><h3>Recursos (máximos)</h3><p class="tiny mute">${ed ? 'Os valores atuais acompanham a mudança do máximo.' : 'Digite os máximos; a ficha nasce com tudo cheio.'}</p><div class="gmgrid">${num('base', 'vit', f.base.vit, 0, 999999, 'VIT')}${num('base', 'mana', f.base.mana, 0, 999999, 'Mana')}${num('base', 'sta', f.base.sta, 0, 999999, 'Stamina')}${num('base', 'fdv', f.base.fdv, 0, 999999, 'FDV')}</div></div>
     <div class="card"><h3>Atributos (0 a 99)</h3><div class="gmgrid">${ND.ATTRS.map(a => num('attrs', a, f.attrs[a] | 0, 0, 99)).join('')}</div></div>
     <div class="card"><h3>Conhecimentos (0 a 10)</h3><div class="gmgrid">${ND.KNOWS.map(k => num('know', k, f.know[k] || 0, 0, 10)).join('')}</div></div>
@@ -5765,6 +5796,7 @@ H.frSet = (d, el) => { const f = UI.free; const v = frClamp(d.sub ? d.k : d.k, d
 H.frStep = d => { const f = UI.free; const cur = (f[d.k] || {})[d.sub] || 0; f[d.k][d.sub] = frClamp(d.k, d.sub, cur + (+d.s)); if (d.k === 'know' && !f.know[d.sub]) delete f.know[d.sub]; render(); };
 H.frText = (d, el) => { const f = UI.free; if (d.k === 'lineage') { E.freeSetLineage(f, el.value, f.linAuto !== false); return render(); } if (d.k === 'race' && f.lineage) E.freeSetLineage(f, '', false); f[d.k] = String(el.value).slice(0, d.k === 'notes' ? 4000 : 60); if (d.k === 'race') f.lineage = ''; if (d.k === 'cls' && f.cls !== 'MAGO') f.discipline = ''; if (d.k === 'category' && f.catPower && !(ND.CATS[f.category] || { powers: [] }).powers.includes(f.catPower)) { f.powers.push(f.catPower); f.catPower = ''; } render(); };
 H.frLinAuto = (d, el) => { const f = UI.free; f.linAuto = el.checked; if (el.checked && f.lineage && f.linApplied !== f.lineage) E.freeSetLineage(f, f.lineage, true); if (!el.checked && f.linApplied) E.freeSetLineage(f, f.lineage, false); render(); };
+H.frEvo = (d, el) => { UI.free.evoBook = el.checked; render(); };
 H.frChip = d => { const f = UI.free; const id = d.v;
   if (f.catPower === id) { f.catPower = ''; const j = f.powers.indexOf(id); if (j >= 0) f.powers.splice(j, 1); const nx = f.powers.find(x => (ND.CATS[f.category] || { powers: [] }).powers.includes(x)); if (nx) { f.catPower = nx; f.powers = f.powers.filter(x => x !== nx); } return render(); }
   const i = f.powers.indexOf(id); if (i >= 0) f.powers.splice(i, 1); else if (d.k === 'cat' && !f.catPower) f.catPower = id; else f.powers.push(id);
@@ -5782,7 +5814,12 @@ H.frEdit = d => { const c = S.chars[d.id]; if (!c || E.isCreature(c)) return; UI
 H.frCancel = () => { const id = UI.free && UI.free.editId; UI.free = null; if (id && S.chars[id]) H.openFicha({ id }); else render(); };
 H.frCreate = () => { const f = UI.free; if (!f.name.trim()) return toast('Dê um nome ao personagem.', true);
   if (f.editId && S.chars[f.editId]) { const c = S.chars[f.editId]; try { E.updateFree(S, c, f); } catch (e) { return toast(e.message, true); } c.avatar = f.avatar || ''; UI.free = null; save(); toast(`${c.name}: alterações salvas (ficha LIVRE).`); H.openFicha({ id: c.id }); window.scrollTo(0, 0); return; }
-  const c = E.buildFree(S, f); if (f.avatar) c.avatar = f.avatar; if (!PLAYER && f.npcSide) E.makeNpc(c, f.npcSide); UI.free = null; save(); toast(`${c.name} criado em modo livre.`); if (PLAYER) location.hash = 'jogador'; else { H.openFicha({ id: c.id }); window.scrollTo(0, 0); } };
+  const target = f.level | 0, evo = f.evoBook && target > 1;
+  const c = E.buildFree(S, evo ? Object.assign({}, f, { level: 1 }) : f); if (f.avatar) c.avatar = f.avatar; if (!PLAYER && f.npcSide) E.makeNpc(c, f.npcSide); UI.free = null;
+  let rep = null; if (evo) rep = E.levelUpMany(S, c, target - 1);
+  save(); toast(evo ? `${c.name} criado e evoluído pelo livro até o nível ${c.level}: distribua os pontos e escolha os poderes.` : `${c.name} criado em modo livre.`);
+  H.openFicha({ id: c.id }); window.scrollTo(0, 0);
+  if (rep && !rep.error) { UI.lv = { id: c.id, stage: 'choices', undo: [], rep }; lvRender(); } };
 function stReview(d, v) {
   const led = E.creationLedger(d, v);
   return `${stepHead('Conferência', 'Identidade e revisão', 'Defina nome, jogador e foto. Abaixo, todos os bônus aplicados na ordem do fluxograma do livro.', 'p.340–341')}
@@ -6232,7 +6269,7 @@ const AUTO_DOCS = [
   { t: 'Criação de personagem', pg: 'p.13–16, 59–341', g: ['Conhecimentos', 'Criação — raças', 'Criação — categoria'], where: 'Criar personagem (assistente em passos)',
     how: ['Segue o fluxograma da criação 1.1 → 4.3: raça, linhagem, prioridade, atributos, conhecimentos, categoria, classe, gemstone e itens.', 'Bônus de raça, linhagem, categoria e classe entram sozinhos; a linhagem soma antes da compra de conhecimentos e a classe dá +1 sem gastar pontos.', 'Cada campo é validado: distribuição exata por raça, custo e limite de conhecimentos, disciplina do Mago, Gemstone Premium obrigatória, 15000 Gold$ iniciais.', 'O botão aleatório gera fichas válidas (300 fichas testadas).'] },
   { t: 'Criação por totais e criação livre', pg: 'p.296–297 · regra da mesa', g: ['Criação por totais'], where: 'Criar personagem (passo Nível e evolução) · aba Criação livre · Ficha: Editar tudo (criação livre)',
-    how: ['Pelo livro: escolha o nível (1 a 50) e o gatilho de evolução roda sozinho do nível 1 ao escolhido; você distribui só os totais de atributo, os valores finais de conhecimento e marca os poderes (classe em qualquer ordem, ULTIMATE a partir do 10, categoria no 5, raça na sequência). A mesa converte em plano nível a nível e confere tudo.', 'Aba Criação livre (mestre e jogador, menu lateral ou Mais): todos os campos editáveis — raça, linhagem, categoria, classe, disciplina, gemstone, nível 1–50, atributos 0–99, VIT, Mana, Stamina, FDV, conhecimentos 0–10 e poderes de classe, raça e categoria em botões de liga/desliga, mais qualquer outro poder do livro. Começa do zero, de um personagem do livro ou copiando uma ficha. A ficha fica marcada como LIVRE e viaja pelo link do jogador igual.', 'Bônus de linhagem do livro: ao escolher a linhagem, os pontos dela (humanos: atributos, conhecimentos, VIT, Mana e Stamina) entram sozinhos nos campos; trocar de linhagem ou de raça tira os da anterior, sem acumular, e a caixa Aplicar nos campos liga ou desliga. Linhagens cujo bônus é a Nature (Basteti, Kitsune, Efreet…) têm o efeito aplicado pela mesa no combate.', 'Editar tudo (criação livre), na ficha: reabre a mesma ficha com todos os campos para trocar o que quiser; mantém o personagem na mesa, e VIT, Mana, Stamina e FDV atuais acompanham a mudança do máximo (o que já foi gasto continua gasto). Ficha do livro editada assim passa a ser LIVRE (a mesa avisa antes).', 'Ambas funcionam no combate normalmente.'] },
+    how: ['Pelo livro: escolha o nível (1 a 50) e o gatilho de evolução roda sozinho do nível 1 ao escolhido; você distribui só os totais de atributo, os valores finais de conhecimento e marca os poderes (classe em qualquer ordem, ULTIMATE a partir do 10, categoria no 5, raça na sequência). A mesa converte em plano nível a nível e confere tudo.', 'Aba Criação livre (mestre e jogador, menu lateral ou Mais): todos os campos editáveis — raça, linhagem, categoria, classe, disciplina, gemstone, nível 1–50, atributos 0–99, VIT, Mana, Stamina, FDV, conhecimentos 0–10 e poderes de classe, raça e categoria em botões de liga/desliga, mais qualquer outro poder do livro. Começa do zero, de um personagem do livro ou copiando uma ficha. A ficha fica marcada como LIVRE e viaja pelo link do jogador igual.', 'Bônus de linhagem do livro: ao escolher a linhagem, os pontos dela (humanos: atributos, conhecimentos, VIT, Mana e Stamina) entram sozinhos nos campos; trocar de linhagem ou de raça tira os da anterior, sem acumular, e a caixa Aplicar nos campos liga ou desliga. Linhagens cujo bônus é a Nature (Basteti, Kitsune, Efreet…) têm o efeito aplicado pela mesa no combate.', 'Editar tudo (criação livre), na ficha: reabre a mesma ficha com todos os campos para trocar o que quiser; mantém o personagem na mesa, e VIT, Mana, Stamina e FDV atuais acompanham a mudança do máximo (o que já foi gasto continua gasto). Ficha do livro editada assim passa a ser LIVRE (a mesa avisa antes).', 'Subir de nível em ficha livre: não precisa de XP. Segue o fluxograma de evolução do livro (VIT += VIG, Mana += MAG, Stamina += FOR, FDV +2, Souls de categoria, +1 atributo e +1 conhecimento por nível, extras a cada 5 e a cada dezena, poder de classe nos pares, de raça nos ímpares, categoria no 5). Dá para subir +1, +5, +10 ou até o nível 50 de uma vez: pontos e escolhas acumulam e são distribuídos na mesma tela (botão +5 para atributos).', 'Na criação livre, a caixa Gatilho de evolução do livro cria no nível 1 com os valores digitados e sobe sozinha até o nível escolhido, abrindo a distribuição em seguida.', 'Ficha do livro continua exigindo a meta de XP para subir (p.285).', 'Ambas funcionam no combate normalmente.'] },
   { t: 'Criação em qualquer nível', pg: 'p.296–297, p.47–48', g: ['Criação em qualquer nível'], where: 'Criar personagem · passo Nível e evolução',
     how: ['Escolha o nível inicial (1 a 50): a mesa aplica o fluxograma de evolução nível a nível, com os ganhos de VIT, Mana, Stamina e FDV de cada nível.', 'Em cada nível você escolhe o ponto de atributo (obrigatório), o ponto de conhecimento (ou guarda), o poder de classe nos pares (qualquer ordem; ULTIMATE só a partir do 10) e o de categoria no 5; o de raça entra sozinho na sequência do livro (Devil escolhe).', 'O botão "Completar escolhas automaticamente" preenche o que faltar com escolhas válidas; a ficha só é criada com tudo completo e nasce sem pendências.', 'O resultado é idêntico a criar no nível 1 e subir nível a nível com as mesmas escolhas.'] },
   { t: 'Experiência e subir de nível', pg: 'p.285–297', g: ['Experiência'], where: 'Ficha do personagem · botão Subir de nível',
