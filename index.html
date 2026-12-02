@@ -1103,6 +1103,59 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .fhead.pl .tok.hero{width:150px;height:150px;font-size:48px;border-radius:30px;flex:0 0 auto}
 @media(max-width:760px){.pcard .phero{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard .phinfo{width:100%;justify-items:stretch}.pcard .phinfo h3,.pcard .phinfo>.small{text-align:center}.pcard.big .tok.hero,.tok.hero{width:min(62vw,236px);height:min(62vw,236px);font-size:64px}.pcard.big .phstats,.pcard .phstats{grid-template-columns:repeat(4,minmax(0,1fr))}.pcard .row{justify-content:center}.fhead.pl{flex-direction:column;align-items:flex-start}.fhead.pl .tok.hero{width:min(46vw,170px);height:min(46vw,170px)}}
 .tok.hero,.tok.xl{display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.04em}
+
+/* boneco de equipamentos */
+.dollcard{overflow:hidden}
+.dollhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.dollhd h3{margin:0 auto 0 0}
+.doll{display:grid;grid-template-columns:minmax(68px,104px) minmax(0,1fr) minmax(68px,104px);gap:12px;align-items:stretch}
+.dcol{display:grid;gap:10px;align-content:start}
+.dstage{position:relative;display:grid;place-items:center;border-radius:16px;min-height:360px;background:radial-gradient(ellipse at 50% 38%,rgba(var(--a1),.16),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.35));border:1px solid var(--line);overflow:hidden}
+.dstage::before{content:"";position:absolute;inset:12px;border:1px solid rgba(var(--a1),.16);border-radius:12px;pointer-events:none}
+.dfig{width:100%;max-width:300px;height:auto;max-height:420px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.dfig .fbody{fill:var(--fill);stroke:hsl(var(--fh) 40% 62% / .55);stroke-width:1.5}
+.dfig .fshade{fill:none;stroke:rgba(0,0,0,.35);stroke-width:2}
+.dfig .fhorn{fill:hsl(var(--fh) 30% 20%);stroke:hsl(var(--fh) 60% 60%);stroke-width:1.5}
+.dfig .ffin{fill:hsl(var(--fh) 60% 40% / .8);stroke:hsl(var(--fh) 70% 70% / .7)}
+.dfig .fwing{fill:hsl(var(--fh) 80% 75% / .18);stroke:hsl(var(--fh) 80% 80% / .6);stroke-width:1.2}
+.dfig .fcape{fill:rgba(var(--a1),.22);stroke:rgba(var(--a1),.55)}
+.dfig .fgear,.dfig .fgear rect,.dfig .fgear path{fill:rgba(210,190,150,.22);stroke:var(--acc2,#e2b468);stroke-width:2}
+.dfig .farmor{fill:rgba(var(--a1),.26)}
+.dfig .fweap path{fill:#c9cfd8;stroke:#eef2f7}
+.dfig .fshield{fill:rgba(var(--a1),.35)}
+.dfig .fflag{fill:rgba(var(--a1),.55)}
+.dfig .fshadow{fill:rgba(0,0,0,.45)}
+.dname{position:absolute;left:0;right:0;bottom:10px;display:grid;justify-items:center;text-align:center;padding:0 10px}
+.dname b{font:600 15px/1.2 var(--serif,serif);letter-spacing:.04em}.dname small{color:var(--mute);font-size:11.5px}
+.dbot{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin-top:12px}
+.dslot{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:84px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.3));color:var(--mute);cursor:pointer;text-align:center;font:inherit;transition:border-color .15s,box-shadow .15s}
+.dslot:hover{border-color:rgba(var(--a1),.6)}
+.dslot .dico{width:28px;height:28px;opacity:.55}
+.dslot .dsn{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
+.dslot .dplus{position:absolute;top:4px;right:7px;font-size:13px;opacity:.5}
+.dslot.on{color:var(--ink);border-color:rgba(var(--a1),.55);background:radial-gradient(circle at 50% 30%,rgba(var(--a1),.18),rgba(0,0,0,.35))}
+.dslot.on .dico{opacity:1;color:var(--acc2,#e2b468)}
+.dslot.r1{border-color:#9b6cff;box-shadow:inset 0 0 18px rgba(155,108,255,.25)}.dslot.r1 .dico{color:#c3a6ff}
+.dslot.r2{border-color:#ff9b3d;box-shadow:inset 0 0 18px rgba(255,155,61,.25)}.dslot.r2 .dico{color:#ffc27e}
+.dslot.r3{border-color:#ff4d6d;box-shadow:inset 0 0 18px rgba(255,77,109,.28)}.dslot.r3 .dico{color:#ff9aae}
+.dgem{display:flex;gap:3px}.dgem i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #7fd4ff;display:block}.dgem i.f{background:#7fd4ff;box-shadow:0 0 6px #7fd4ff}
+.dpick{display:grid;gap:10px}.dpi{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px}.dpi .dico{width:28px;height:28px;color:var(--acc2,#e2b468)}
+.idet p{margin:6px 0}
+@media(max-width:560px){.doll{grid-template-columns:66px minmax(0,1fr) 66px;gap:8px}.dslot{min-height:70px;padding:6px 4px}.dslot .dico{width:22px;height:22px}.dslot .dsn{font-size:10px}.dstage{min-height:300px}.dbot{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.dname small{font-size:10.5px}}
+.dstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 10px}
+.dfigw{flex:1;display:grid;place-items:center;width:100%}
+.dname{position:static;padding:0 6px 4px}
+.dfig .flimb{fill:none;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.dfig .flimbo{fill:none;stroke:hsl(var(--fh) 45% 62% / .5);stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
+.dfig .ftail{fill:none;stroke:hsl(var(--fh) 40% 30%);stroke-width:6;stroke-linecap:round}
+.dfig .fbelt{fill:rgba(0,0,0,.35);stroke:hsl(var(--fh) 40% 60% / .45)}
+.dfig .feye{stroke:rgba(255,236,200,.85);stroke-width:2.5;stroke-linecap:round}
+.dfig .fedge{fill:none!important;stroke:rgba(255,230,180,.7)!important;stroke-width:1.4!important}
+.dfig .fgrip{fill:#5b3a22!important}
+.dfig .fpole{stroke:#b88a4a!important;stroke-width:5!important;fill:none!important}
+.top>.row.shoptop{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;align-items:flex-end}
+.shoptop .tag{flex:0 0 auto;white-space:nowrap}
+.shoptop label{flex:1 1 160px}
+.shoptop label select{width:100%}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1727,9 +1780,10 @@ E.randomNpc = (S, o) => {
 };
 E.creationDraft = d => { const o = {}; for (const k of E.DRAFT_KEYS) if (d[k] != null && d[k] !== '') o[k] = E.clone(d[k]); return o; };
 E.packFicha = c => {
-  if (c && c.free) return { app: 'nethery', kind: 'ficha', v: 1, free: E.freeOf(c), name: c.name, player: c.player || '' };
+  const shop = c && ((c.items || []).length || (c.inventory || []).length) ? E.packShop(c) : undefined;
+  if (c && c.free) return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, free: E.freeOf(c), name: c.name, player: c.player || '' }, shop ? { shop } : {});
   if (!c || !c.creation) throw new Error('Esta ficha não guarda as escolhas de criação (foi criada antes desta versão da mesa).');
-  return { app: 'nethery', kind: 'ficha', v: 1, draft: E.clone(c.creation), name: c.name, player: c.player || c.creation.player || '' };
+  return Object.assign({ app: 'nethery', kind: 'ficha', v: 1, draft: E.clone(c.creation), name: c.name, player: c.player || c.creation.player || '' }, shop ? { shop } : {});
 };
 E.sanitizeDraft = d => {
   if (!d || typeof d !== 'object') throw new Error('Ficha vazia.');
@@ -1739,13 +1793,13 @@ E.sanitizeDraft = d => {
   return { name: s(d.name, 60), player: s(d.player, 60), race: s(d.race, 20), lineage: s(d.lineage, 20), category: s(d.category, 20), cls: s(d.cls, 20), discipline: s(d.discipline, 20), priority: d.priority === 'MENT' ? 'MENT' : 'PHYS', attrs: nums(d.attrs, ND.PHYS.concat(ND.MENT)), know: nums(d.know, ND.KNOWS), premiumGem: s(d.premiumGem, 40), level: lvl, racePower: s(d.racePower, 80), plan: E.sanitizePlan(d.plan, lvl) };
 };
 E.unpackFicha = (S, obj) => {
-  if (obj && obj.app === 'nethery' && obj.kind === 'ficha' && obj.v === 1 && obj.free) return E.buildFree(S, obj.free);
+  if (obj && obj.app === 'nethery' && obj.kind === 'ficha' && obj.v === 1 && obj.free) { const c = E.buildFree(S, obj.free); if (obj.shop) E.applyShop(S, c, obj.shop, true); return c; }
   if (!obj || obj.app !== 'nethery' || obj.kind !== 'ficha' || !obj.draft) throw new Error('Isto não é uma ficha do Nethery.');
   if (obj.v !== 1) throw new Error('Versão de ficha não suportada.');
   const d = E.sanitizeDraft(obj.draft);
   const v = E.validateCreation(d, S && S.settings);
   if (!v.ok) throw new Error('Ficha recusada pelas regras do livro: ' + v.err.join(' '));
-  const c = E.buildCharacter(S, d); c.player = d.player || c.player || ''; return c;
+  const c = E.buildCharacter(S, d); c.player = d.player || c.player || ''; if (obj.shop) E.applyShop(S, c, obj.shop, false); return c;
 };
 /* ---------------- automação da criação ---------------- */
 /* Distribui os pontos de atributo que faltam: primeiro completa as cotas física/mental, depois o bônus livre.
@@ -3500,11 +3554,42 @@ E.buy = (S, c, catId, o) => {
   if ((o.gems || []).length > E.gemSlots(tmp) + (o.premiumSlot ? 1 : 0)) return `Este equipamento comporta ${E.gemSlots(tmp)} gemstone(s) (RDD ${tmp.rarity || '—'}; p.303-304).`;
   for (const g of o.gems || []) { const gm = ND.GEMS.find(x => x.id === g); const order = { S: 1, SS: 2, SSS: 3 }; if (order[gm.rarity] > (order[tmp.rarity] || 0)) return `${gm.name} exige RDD ${gm.rarity} ou superior (p.303 [4]).`; }
   if (c.gold < q.total) return `Gold insuficiente (${c.gold}/${q.total}).`;
-  c.gold -= q.total;
+  c.gold -= q.total; tmp.buyO = E.buyOpts(o); tmp.cost = q.total;
+  if (cat.kind === 'Consumível' || cat.kind === 'Munição') { c.invBought = c.invBought || {}; c.invBought[cat.id] = (c.invBought[cat.id] || 0) + (o.qty || 1); }
   if (cat.kind === 'Consumível' || cat.kind === 'Munição') E.addInv(c, { catId: cat.id, name: cat.name, kind: cat.kind, qty: o.qty || 1, ammoType: cat.ammoType, effect: cat.effect });
   else { c.items.push(tmp); if (tmp.kind === 'Livro' && c.items.filter(i => i.kind === 'Livro' && i.knowledge === tmp.knowledge).length > 1) { /* livros não empilham, ok */ } }
-  E.log(S, `${c.name} comprou ${q.qty > 1 ? q.qty + '× ' : ''}${cat.name} por ${q.total} Gold$.`);
+  if (S) E.log(S, `${c.name} comprou ${q.qty > 1 ? q.qty + '× ' : ''}${cat.name} por ${q.total} Gold$.`);
   return null;
+};
+/* opções de compra guardadas no item (para refazer a compra na mesa do mestre ao importar a ficha) */
+E.buyOpts = o => { o = o || {}; const n = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; }; const r = {};
+  if (o.dmgN) { r.dmgN = n(o.dmgN, 0, 10); r.dmgDie = String([6, 8, 10, 12, 20].includes(+o.dmgDie) ? +o.dmgDie : 6); }
+  if (o.absN) { r.absN = n(o.absN, 0, 10); r.absDie = String([6, 8, 10, 12, 20].includes(+o.absDie) ? +o.absDie : 6); }
+  if (Array.isArray(o.gems) && o.gems.length) r.gems = o.gems.filter(g => ND.GEMS.some(x => x.id === g && !x.premium)).slice(0, 4);
+  if (['S', 'SS', 'SSS'].includes(o.rarity)) r.rarity = o.rarity; if (o.runeNo) r.runeNo = n(o.runeNo, 1, 5); if (o.priceOverride) r.priceOverride = n(o.priceOverride, 0, 9999999);
+  return r; };
+/* compras e equipamento da ficha para enviar ao mestre: itens (com as opções de compra), consumíveis/munições,
+   o que está equipado/anexado e o Gold$ atual */
+E.packShop = c => {
+  const items = (c.items || []).filter(it => ND.CATALOG.some(x => x.id === it.catId));
+  const idx = uid => items.findIndex(it => it.uid === uid); const e = c.equip || {};
+  const prem = items.map((it, i) => (it.gems || []).some(g => (ND.GEMS.find(x => x.id === g) || {}).premium || (ND.GEMS.find(x => x.id === g) || {}).name === c.premiumGem && !c.premiumGemFree) ? i : -1).filter(i => i >= 0);
+  return { items: items.map(it => ({ catId: it.catId, o: E.buyOpts(it.buyO || {}) })), inv: Object.entries(c.invBought || {}).map(([id, n]) => ({ catId: id, qty: Math.min(n, (c.inventory || []).filter(i => i.catId === id).reduce((s, i) => s + (i.qty | 0), 0)) })).filter(x => x.qty > 0 && ND.CATALOG.some(y => y.id === x.catId)),
+    eq: { w: (e.weapons || []).map(idx).filter(i => i >= 0), a: idx(e.armor), d: (e.defenses || []).map(idx).filter(i => i >= 0), s: idx(e.standard), acc: (c.accessories || []).map(idx).filter(i => i >= 0) }, prem, gold: c.gold | 0 };
+};
+/* refaz as compras na mesa do mestre com os preços e regras do livro; Gold$ nunca fica maior que o calculado (ficha do livro) */
+E.applyShop = (S, c, sh, free) => {
+  if (!sh || typeof sh !== 'object') return [];
+  const errs = []; const uids = []; const g0 = c.gold; if (free) c.gold = 1e12;
+  for (const x of (Array.isArray(sh.items) ? sh.items : []).slice(0, 60)) { const before = c.items.length; const er = E.buy(null, c, String(x.catId || ''), E.buyOpts(x.o)); if (er) { errs.push(`${(ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); uids.push(null); } else uids.push(c.items.length > before ? c.items[c.items.length - 1].uid : null); }
+  for (const x of (Array.isArray(sh.inv) ? sh.inv : []).slice(0, 40)) { const er = E.buy(null, c, String(x.catId || ''), { qty: Math.max(1, Math.min(99, x.qty | 0)) }); if (er) errs.push(`${(ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); }
+  for (const i of (Array.isArray(sh.prem) ? sh.prem : [])) { const it = uids[i] && E.itemByUid(c, uids[i]); const gm = ND.GEMS.find(x => x.name === c.premiumGem); if (it && gm && c.premiumGemFree) { it.gems.push(gm.id); if (gm.name === 'TRAMPLE') it.trample = true; c.premiumGemFree = false; } }
+  const q = sh.eq || {}; const put = i => { const u = uids[i]; if (u) { const er = E.equip(null, c, u); if (er) errs.push(er); } };
+  if (q.a >= 0) put(q.a); (q.w || []).forEach(put); (q.d || []).forEach(put); if (q.s >= 0) put(q.s); (q.acc || []).forEach(put);
+  const spent = free ? 1e12 - c.gold : g0 - c.gold;
+  c.gold = free ? Math.max(0, sh.gold | 0) : Math.max(0, Math.min(sh.gold | 0, c.gold));
+  if (S) E.log(S, `${c.name}: ${uids.filter(Boolean).length} equipamento(s) e ${(sh.inv || []).length} item(ns) de inventário refeitos pela loja do livro${free ? '' : ` (${spent} Gold$)`}${errs.length ? ' — recusados: ' + errs.join('; ') : ''}.`);
+  return errs;
 };
 E.invSlotsUsed = c => c.inventory.length + c.items.filter(i => !E.isEquipped(c, i.uid) && !(c.accessories || []).includes(i.uid)).length;
 E.addInv = (c, it) => {
@@ -3532,7 +3617,7 @@ E.equip = (S, c, uid) => {
   else if (it.kind === 'Acessório') return E.attach(S, c, uid);
   else return 'Este item não é equipável.';
   if (S && S.combat && S.combat.active && c.cs) { const need = (it.kind === 'Armadura' || it.kind === 'Estandarte') ? 2 : 1; for (let i = 0; i < need; i++) { const er = E.spendAction(c, 'def', S) && E.spendAction(c, 'off', S); if (er) E.log(S, 'Aviso: ' + er); } } // p.302 [7][8]
-  E.log(S, `${c.name} equipou ${it.name}.`); return null;
+  if (S) E.log(S, `${c.name} equipou ${it.name}.`); return null;
 };
 E.unequip = (S, c, uid) => { const e = c.equip; e.weapons = e.weapons.filter(x => x !== uid); e.defenses = e.defenses.filter(x => x !== uid); if (e.armor === uid) e.armor = null; if (e.standard === uid) e.standard = null; c.accessories = (c.accessories || []).filter(x => x !== uid); return null; };
 E.attach = (S, c, uid) => {
@@ -3540,7 +3625,7 @@ E.attach = (S, c, uid) => {
   c.accessories = c.accessories || [];
   if (c.accessories.length >= 8) return 'Máximo de 8 acessórios (p.334 [1]).';
   if (['Cabeça', 'Luvas', 'Botas'].includes(it.sub) && E.attachedAcc(c).some(a => a.sub === it.sub)) return `Só um item (${it.sub}) (p.336-337).`;
-  c.accessories.push(uid); E.log(S, `${c.name} anexou ${it.name}.`); return null;
+  c.accessories.push(uid); if (S) E.log(S, `${c.name} anexou ${it.name}.`); return null;
 };
 E.reload = (S, c, uid, invUid) => {
   const it = E.itemByUid(c, uid); const am = c.inventory.find(x => x.uid === invUid);
@@ -3953,6 +4038,9 @@ E.selfTest = () => {
     T('Ficha livre sobe vários níveis de uma vez: pontos e escolhas acumulam', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'M', race: 'HUMANO', lineage: 'BAZUK', category: 'BERSERK', cls: 'GUERREIRO', attrs: { VIG: 5, MAG: 2, FOR: 5 }, base: { vit: 80, mana: 20, sta: 40, fdv: 10 } }); const r = E.levelUpMany(S, c, 9); return yes(!r.error && c.level === 10 && c.attrReserve === 10 && c.knowReserve === 11 && c.pending.filter(p => p.type === 'class').length === 5 && c.pending.some(p => p.type === 'category'), `nv ${c.level} atr ${c.attrReserve} con ${c.knowReserve} pend ${c.pending.map(p => p.type).join(',')}`); });
     T('Ficha livre do zero (sem raça, classe, categoria) sobe do 1 ao 50 sem erro', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Z', attrs: { VIG: 2, MAG: 1, FOR: 1 }, base: { vit: 10 } }); const r = E.levelUpMany(S, c, 49); return yes(!r.error && c.level === 50 && c.base.vit > 10 && !(c.pending || []).length, `nv ${c.level} vit ${c.base.vit}`); });
     T('Ficha livre 1 → 50 de uma vez: escolhas de classe não passam do número de poderes de classe disponíveis', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'K', race: 'ELFO', category: 'MYSTIC', cls: 'GUERREIRO', attrs: { VIG: 5, MAG: 5, FOR: 5 }, base: { vit: 50 } }); E.levelUpMany(S, c, 49); const opts = E.classPowerOptions(c).length; const pc = c.pending.filter(p => p.type === 'class').length; let ok = true; for (let i = 0; c.pending.length && i < 60; i++) { const p = c.pending[0]; const o = p.type === 'class' ? E.classPowerOptions(c) : p.type === 'race' ? ND.RACES[c.race].powers.filter(x => !c.powers.includes(x)) : ND.CATS[c.category].powers; if (!o.length) { ok = false; break; } if (E.resolvePending(S, c, 0, o[0])) { ok = false; break; } } return yes(pc <= opts && ok && !c.pending.length, `pend ${pc} opções ${opts}`); });
+    T('Loja na ficha livre: compra pelo preço do livro, equipa e desconta o Gold$', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Shop', gold: 20000 }); const er = E.buy(S, c, 'armor-2', {}); const it = c.items[0]; const eq = it && E.equip(S, c, it.uid); return yes(!er && !eq && c.gold === 18000 && c.equip.armor === it.uid, (er || eq || '') + ' gold ' + c.gold); });
+    T('Compras e equipamento viajam com a ficha do livro e são refeitos na mesa do mestre (Gold$ conferido)', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); E.buy(S, c, 'weapon-2', { dmgN: 2, dmgDie: 8 }); E.buy(S, c, 'defense-1', {}); E.buy(S, c, 'potion-1', { qty: 3 }); const w = c.items[0], d = c.items[1]; E.equip(S, c, w.uid); E.equip(S, c, d.uid); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); pk.shop.gold = 99999; const S2 = E.newState(); const c2 = E.unpackFicha(S2, pk); const w2 = c2.items.find(i => i.catId === 'weapon-2'); return yes(c2.items.length === 2 && w2 && w2.dmgDice && w2.dmgDice.n === 2 && c2.equip.weapons.length === 1 && c2.equip.defenses.length === 1 && c2.inventory.filter(i => i.catId === 'potion-1').reduce((s, i) => s + i.qty, 0) === c.inventory.filter(i => i.catId === 'potion-1').reduce((s, i) => s + i.qty, 0) && c2.gold === c.gold, `itens ${c2.items.length} gold ${c2.gold}/${c.gold}`); });
+    T('Ficha livre: compras viajam e o Gold$ enviado é mantido', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'FS', gold: 50000 }); E.buy(S, c, 'armor-1', {}); E.equip(S, c, c.items[0].uid); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); const c2 = E.unpackFicha(E.newState(), pk); return yes(c2.free && c2.items.length === 1 && c2.equip.armor && c2.gold === c.gold, `gold ${c2.gold}/${c.gold}`); });
     T('Nível acima de 50 na criação é limitado a 50', () => { const { S, d, T: TT } = totFull(50); d.level = 80; E.planFromTotals(d, S.settings, TT); return eq(d.level, 50); });
     T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
     T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
@@ -3976,7 +4064,7 @@ let PLAYER = (() => { try { if (/^#jogador/.test(location.hash) || /[?&]jogador\
 let KEY = PLAYER ? 'nethery-jogador-v1' : 'nethery-mesa-v1';
 let CP = PLAYER ? 'j_' : ''; // prefixo dos documentos na conta (mestre × jogador)
 const HOSTED = /^https?:$/.test(location.protocol) && !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
-const PLAYER_VIEWS = ['inicio', 'jogador', 'criar', 'livre', 'ficha', 'testes', 'fluxo', 'livro', 'app', 'config'];
+const PLAYER_VIEWS = ['inicio', 'jogador', 'criar', 'livre', 'loja', 'ficha', 'testes', 'fluxo', 'livro', 'app', 'config'];
 let S = E.newState(); S.map = { cols: 18, rows: 12, cell: 34, fitW: true, grid: true, gridAlpha: 7, names: false, fit: 'cover', bg: '', pos: {} };
 const UI = { view: 'mesa', charId: null, tab: 'ficha', draft: null, step: 0, atk: null, sel: null, crSpec: null, shop: { char: null, group: 'Armas', cat: null }, test: {}, book: { q: '', sec: '' }, comp: { q: '', kind: '' } };
 const H = {};
@@ -4168,7 +4256,7 @@ const NAV = [['mesa', 'Mesa de combate'], ['fluxo', 'Fluxograma de combate'], ['
 function paintRail() {
   const C = S.combat;
   $('rail').innerHTML = `<div class="brand"><span class="mk">${BRAND_SVG}</span><span><b>NETHERY</b><small>${PLAYER ? 'Modo jogador' : 'Mesa do mestre'} · The Legend of Hero</small></span></div>
-  <div class="navs">${PLAYER ? `<div class="navlbl">Jogador</div><nav class="nav">${PNAV.slice(0, 3).map(navA).join('')}</nav><div class="navlbl">Consulta</div><nav class="nav">${PNAV.slice(3).map(navA).join('')}</nav></div>` : `<div class="navlbl">Sessão</div>
+  <div class="navs">${PLAYER ? `<div class="navlbl">Jogador</div><nav class="nav">${PNAV.slice(0, 4).map(navA).join('')}</nav><div class="navlbl">Consulta</div><nav class="nav">${PNAV.slice(4).map(navA).join('')}</nav></div>` : `<div class="navlbl">Sessão</div>
   <nav class="nav">${NAV.slice(0, 2).map(navA).join('')}</nav>
   <div class="navlbl">Cadastros</div>
   <nav class="nav">${NAV.slice(2, 7).map(navA).join('')}</nav>
@@ -4182,7 +4270,7 @@ const MTAB_M = [['mesa', 'Mesa'], ['personagens', 'Heróis'], ['criar', 'Criar']
 const MTAB_P = [['jogador', 'Fichas'], ['criar', 'Criar'], ['testes', 'Testes'], ['fluxo', 'Fluxo']];
 const MORE_M = [['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links do mestre e dos jogadores'], ['app', 'Instalar no celular (Android e iPhone)'], ['fluxo', 'Etapas do livro e gatilhos de todos os poderes'], ['loja', 'Itens, compras e inventário'], ['testes', 'Testes d12, dados e conhecimentos'], ['auto', 'Como cada automação funciona e se está correta'], ['livro', 'Consulta de regras e poderes'], ['config', 'Campanha, backup, ajustes e diagnóstico']];
 const LH_PATH = 'M4.6 5.2v13.6h6.1M13.4 5.2v13.6M19.4 5.2v13.6M13.4 12h6';
-const MORE_P = [['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links de acesso (mestre e jogador)'], ['app', 'Instalar no celular (Android e iPhone)'], ['livro', 'Consulta de regras e poderes'], ['config', 'Skins de cor, cópia de segurança e modo de uso']];
+const MORE_P = [['loja', 'Comprar armas, armaduras, defesas, acessórios e consumíveis pelo livro'], ['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links de acesso (mestre e jogador)'], ['app', 'Instalar no celular (Android e iPhone)'], ['livro', 'Consulta de regras e poderes'], ['config', 'Skins de cor, cópia de segurança e modo de uso']];
 const BRAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="${LH_PATH}"/></svg>`;
 /* ícone da aba (favicon) "LH" nas cores da skin atual */
 function setFavicon() {
@@ -5400,15 +5488,114 @@ function powerProgress(c) {
 }
 H.pickPend = d => act(E.resolvePending(S, S.chars[UI.charId], +d.i, d.p));
 
+/* ---------- boneco de equipamentos (estilo "paper doll"), com as regras de equipar do livro (p.302, 315, 319, 334–337) ---------- */
+const RAR_CLS = { S: 'r1', SS: 'r2', SSS: 'r3' };
+const SLOT_ICON = {
+  head: '<path d="M5 14a7 7 0 0 1 14 0v3H5z M8 17v3M16 17v3M9 11h6" />',
+  armor: '<path d="M7 4l5 2 5-2 3 4-2 3v9H6v-9L4 8z M12 6v14" />',
+  gloves: '<path d="M8 21v-8l-2-3V6h2v4h1V4h2v6h1V5h2v5h1V7h2v7l-2 3v4z" />',
+  boots: '<path d="M8 3h5v11l6 3v4H6v-4l2-2z" />',
+  acc: '<circle cx="12" cy="13" r="5" /><path d="M9 4l3 4 3-4" />',
+  rune: '<path d="M12 3l6 9-6 9-6-9z M12 8v8M9.5 12h5" />',
+  w: '<path d="M18 3l3 3-11 11-3 1 1-3z M6 15l3 3M4 20l3-3" />',
+  d: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" />',
+  st: '<path d="M6 3v18M6 4h12l-3 4 3 4H6" />'
+};
+const slotIco = k => `<svg viewBox="0 0 24 24" class="dico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${SLOT_ICON[k] || SLOT_ICON.acc}</svg>`;
+function dollSlots(c) {
+  const e = c.equip || {}; const acc = E.attachedAcc(c); const it = u => u ? E.itemByUid(c, u) : null;
+  const bySub = s => acc.find(a => a.sub === s) || null; const extra = acc.filter(a => !['Cabeça', 'Luvas', 'Botas'].includes(a.sub));
+  const L = [{ k: 'head', label: 'Cabeça', ico: 'head', item: bySub('Cabeça') }, { k: 'armor', label: 'Armadura', ico: 'armor', item: it(e.armor) }, { k: 'gloves', label: 'Luvas', ico: 'gloves', item: bySub('Luvas') }, { k: 'boots', label: 'Botas', ico: 'boots', item: bySub('Botas') }];
+  const R = [0, 1, 2, 3, 4].map(i => ({ k: 'acc' + i, label: 'Acessório', ico: extra[i] && extra[i].sub === 'Runa' ? 'rune' : 'acc', item: extra[i] || null }));
+  const W = e.weapons || []; const multi = E.hasMech(c, 'multiWeapon');
+  const B = [{ k: 'w0', label: e.standard ? 'Estandarte' : 'Arma 1', ico: e.standard ? 'st' : 'w', item: it(W[0]) || it(e.standard) }, { k: 'w1', label: 'Arma 2', ico: 'w', item: it(W[1]) }]
+    .concat(multi ? [{ k: 'w2', label: 'Arma 3', ico: 'w', item: it(W[2]) }, { k: 'w3', label: 'Arma 4', ico: 'w', item: it(W[3]) }] : [])
+    .concat([{ k: 'd0', label: 'Defesa 1', ico: 'd', item: it((e.defenses || [])[0]) }, { k: 'd1', label: 'Defesa 2', ico: 'd', item: it((e.defenses || [])[1]) }]);
+  return { L, R, B };
+}
+function dollSlotHTML(s) {
+  const x = s.item; const r = x && x.rarity ? RAR_CLS[x.rarity] || '' : ''; const gs = x ? E.gemSlots(x) : 0; const gn = x ? (x.gems || []).length : 0;
+  return `<button class="dslot ${x ? 'on ' + r : ''}" data-a="dollSlot" data-s="${s.k}" aria-label="${esc(s.label)}: ${x ? esc(x.name) : 'vazio'}">${slotIco(s.ico)}<span class="dsn">${x ? esc(x.name) : esc(s.label)}</span>${x && (gs || gn) ? `<span class="dgem">${Array.from({ length: Math.max(gs, gn) }, (_, i) => `<i class="${i < gn ? 'f' : ''}"></i>`).join('')}</span>` : ''}${!x ? '<span class="dplus">+</span>' : ''}</button>`;
+}
+/* figura original em SVG, conforme a raça escolhida na criação; peças equipadas aparecem por cima */
+function dollFigure(c) {
+  const race = c.race; const e = c.equip || {}; const acc = E.attachedAcc(c);
+  const has = s => acc.some(a => a.sub === s); const art = acc.some(a => a.sub === 'Artefato');
+  const hue = { HUMANO: 28, ELFO: 140, FADA: 300, GOBLIN: 95, BESTIAL: 22, 'TRITÃO': 190, DEVIL: 352 }[race] ?? 210;
+  const sc = race === 'GOBLIN' ? 0.84 : race === 'FADA' ? 0.92 : 1; const W = (e.weapons || []).length; const D = (e.defenses || []).length;
+  const G = `url(#dfg${c.id})`;
+  const limbs = 'M66 92 L54 140 L50 180 M134 92 L146 140 L150 180 M89 188 L85 250 L83 300 M111 188 L115 250 L117 300';
+  const sword = x => `<g class="fgear fweap"><path d="M${x} 176 L${x - 4} 66 L${x} 52 L${x + 4} 66 Z"/><path d="M${x} 66 V172" class="fedge"/><rect x="${x - 13}" y="174" width="26" height="5" rx="2"/><rect x="${x - 3}" y="179" width="6" height="16" rx="2" class="fgrip"/><circle cx="${x}" cy="198" r="4"/></g>`;
+  const back = `${race === 'FADA' ? '<path class="fwing" d="M86 96C42 40 6 72 20 116c10 30 46 30 66 4z M114 96c44-56 80-24 66 20-10 30-46 30-66 4z M88 124C52 134 38 172 64 182c18 6 28-20 28-42z M112 124c36 10 50 48 24 58-18 6-28-20-28-42z"/>' : ''}
+    ${art ? '<path class="fcape" d="M70 86 L130 86 L148 292 Q100 304 52 292 Z"/>' : ''}
+    ${race === 'BESTIAL' ? '<path class="flimbo" d="M118 184c34 8 50 40 36 70"/><path class="flimb" style="stroke:' + G + ';stroke-width:9" d="M118 184c34 8 50 40 36 70"/>' : ''}
+    ${race === 'DEVIL' ? '<path class="ftail" d="M116 186c30 20 40 50 26 82"/><path class="fhorn" d="M142 266l12 6-14 12z"/>' : ''}
+    ${e.standard ? '<g class="fgear fstd"><path d="M36 40 V314" class="fpole"/><path class="fflag" d="M38 44h56l-12 22 12 22H38z"/><circle cx="36" cy="38" r="5"/></g>' : ''}`;
+  const body = `<path class="flimbo" d="${limbs}"/><path class="flimb" style="stroke:${G}" d="${limbs}"/>
+    <path class="fbody" d="M66 84 Q100 72 134 84 L131 148 Q127 172 119 192 L81 192 Q73 172 69 148 Z"/>
+    <path class="fshade" d="M84 112 Q100 120 116 112 M100 98 V150"/><rect class="fbelt" x="76" y="166" width="48" height="9" rx="3"/>
+    <rect class="fbody" x="92" y="60" width="16" height="18" rx="5"/>
+    <circle class="fbody" cx="50" cy="184" r="8"/><circle class="fbody" cx="150" cy="184" r="8"/>
+    <ellipse class="fbody" cx="81" cy="306" rx="12" ry="6"/><ellipse class="fbody" cx="119" cy="306" rx="12" ry="6"/>
+    ${race === 'ELFO' ? '<path class="fbody" d="M82 44 L58 28 L81 56 Z M118 44 L142 28 L119 56 Z"/>' : ''}
+    ${race === 'GOBLIN' ? '<path class="fbody" d="M82 42 L44 32 L80 58 Z M118 42 L156 32 L120 58 Z"/>' : ''}
+    ${race === 'BESTIAL' ? '<path class="fbody" d="M86 32 L80 6 L98 24 Z M114 32 L120 6 L102 24 Z"/>' : ''}
+    <ellipse class="fbody" cx="100" cy="44" rx="19" ry="22"/>
+    <path class="feye" d="M90 44h6 M104 44h6"/>
+    ${race === 'DEVIL' ? '<path class="fhorn" d="M86 30c-10-10-10-24-2-32 0 12 6 18 12 24z M114 30c10-10 10-24 2-32 0 12-6 18-12 24z"/>' : ''}
+    ${race === 'TRITÃO' ? '<path class="ffin" d="M92 24c2-14 14-22 20-22-2 8 0 16 4 22z M52 128l-14-6 8 22z M148 128l14-6-8 22z"/>' : ''}`;
+  const front = `${has('Cabeça') ? '<g class="fgear"><path d="M79 48 Q79 20 100 20 Q121 20 121 48 L121 60 L108 60 L108 52 L92 52 L92 60 L79 60 Z"/><path d="M100 20 V46" class="fedge"/></g>' : ''}
+    ${e.armor ? '<g class="fgear farmor"><path d="M69 86 Q100 76 131 86 L128 150 Q100 162 72 150 Z"/><ellipse cx="64" cy="92" rx="15" ry="11"/><ellipse cx="136" cy="92" rx="15" ry="11"/><path d="M100 84 V156 M80 122 Q100 130 120 122 M82 138 Q100 146 118 138" class="fedge"/></g>' : ''}
+    ${has('Luvas') ? '<g class="fgear"><rect x="40" y="168" width="20" height="24" rx="6"/><rect x="140" y="168" width="20" height="24" rx="6"/></g>' : ''}
+    ${has('Botas') ? '<g class="fgear"><path d="M74 278 h16 v22 h8 v12 h-30 z"/><path d="M110 278 h16 v34 h-30 v-12 h14 z"/></g>' : ''}
+    ${W ? sword(50) : ''}${W > 1 ? sword(150) : ''}
+    ${D && W < 2 ? '<g class="fgear fshield"><path d="M150 128 L174 136 L172 160 Q168 184 150 196 Q132 184 128 160 L126 136 Z"/><circle cx="150" cy="160" r="7"/><path d="M150 138 V186 M134 158 H166" class="fedge"/></g>' : ''}`;
+  return `<svg class="dfig" viewBox="0 0 200 330" role="img" aria-label="Figura do personagem (${esc((ND.RACES[race] || {}).name || 'sem raça')})" style="--fh:${hue}"><defs><linearGradient id="dfg${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 34% 50%)"/><stop offset=".55" stop-color="hsl(${hue} 30% 30%)"/><stop offset="1" stop-color="hsl(${hue} 30% 16%)"/></linearGradient></defs>
+    <ellipse class="fshadow" cx="100" cy="318" rx="64" ry="9"/><g transform="translate(${100 - 100 * sc} ${330 - 330 * sc}) scale(${sc})" style="--fill:${G}">${back}${body}${front}</g></svg>`;
+}
+function paperDoll(c) {
+  const { L, R, B } = dollSlots(c); const eq = E.equippedItems(c).length, ac = E.attachedAcc(c).length;
+  const R0 = ND.RACES[c.race], L0 = ND.LINEAGES[c.lineage];
+  return `<div class="card dollcard"><div class="dollhd"><h3>Equipamento</h3><span class="tag ${eq >= 4 ? 'm' : ''}">Equipamentos ${eq}/4</span><span class="tag ${ac >= 8 ? 'm' : ''}">Acessórios ${ac}/8</span><span class="tag s">${c.gold} Gold$</span></div>
+    <div class="doll"><div class="dcol">${L.map(dollSlotHTML).join('')}</div>
+      <div class="dstage"><div class="dfigw">${dollFigure(c)}</div><div class="dname"><b>${esc(c.name)}</b><small>${esc([R0 && R0.name, L0 && L0.name, c.category, c.cls].filter(Boolean).join(' · ') || 'Ficha livre')} · Nv ${c.level}</small></div></div>
+      <div class="dcol">${R.map(dollSlotHTML).join('')}</div></div>
+    <div class="dbot" style="--n:${B.length}">${B.map(dollSlotHTML).join('')}</div>
+    <p class="tiny mute" style="margin-top:8px">Toque num espaço para equipar, trocar ou comprar. Regras do livro: até 4 equipamentos (2 armas, 1 armadura, 2 defesas, 1 estandarte; estandarte não combina com arma), arma só 2M sozinha, 8 acessórios com 1 de cabeça, 1 de luvas e 1 de botas (p.302, 315, 319, 334–337).</p></div>`;
+}
+const DOLL_FIT = { head: it => it.kind === 'Acessório' && it.sub === 'Cabeça', gloves: it => it.kind === 'Acessório' && it.sub === 'Luvas', boots: it => it.kind === 'Acessório' && it.sub === 'Botas', armor: it => it.kind === 'Armadura', acc: it => it.kind === 'Acessório' && ['Artefato', 'Runa'].includes(it.sub), w0: it => it.kind === 'Arma' || it.kind === 'Estandarte', w: it => it.kind === 'Arma', d: it => it.kind === 'Defesa' };
+const dollFit = k => DOLL_FIT[k] || DOLL_FIT[k.replace(/\d+$/, '')] || (k === 'w0' ? DOLL_FIT.w0 : null);
+const DOLL_GROUP = k => /^(head|gloves|boots|acc)/.test(k) ? 'Acessórios' : k === 'armor' ? 'Armaduras' : /^w/.test(k) ? 'Armas' : 'Defesas';
+function itemDetail(it) {
+  const gems = (it.gems || []).map(g => ND.GEMS.find(x => x.id === g)).filter(Boolean);
+  const cat = ND.CATALOG.find(x => x.id === it.catId) || {};
+  return `<div class="idet"><div class="row" style="gap:6px"><span class="tag">${esc(it.kind)}${it.sub ? ' · ' + esc(it.sub) : ''}</span>${it.rarity ? `<span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}${it.page ? `<span class="tag">p.${it.page}</span>` : ''}</div>
+    <p class="small">${esc([it.dmgDice ? `Dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `Absorção ${it.absDice.n}d${it.absDice.die}` : '', ...((cat.prp) || []), it.dif1m ? `dificuldade ${it.dif1m} (1M)` : '', it.dif2m ? `dificuldade ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || 0} (${it.ammoType})` : ''].filter(Boolean).join(' · ') || '—')}</p>
+    ${it.effect || cat.effect ? `<p class="small mute">${esc(it.effect || cat.effect)}</p>` : ''}
+    ${gems.length ? `<p class="small"><b>Gemstones:</b> ${gems.map(g => `${esc(g.name)} <span class="tag f">${g.rarity}</span>`).join(' ')}</p>` : ''}</div>`;
+}
+H.dollSlot = d => {
+  const c = S.chars[UI.charId]; if (!c) return; const { L, R, B } = dollSlots(c); const s = L.concat(R, B).find(x => x.k === d.s); if (!s) return;
+  if (s.item) return modal(`<h2>${esc(s.item.name)}</h2>${itemDetail(s.item)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="dollUneq" data-u="${s.item.uid}">Desequipar</button>${c.premiumGemFree && ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(s.item.kind) ? `<button class="btn" data-a="dollPrem" data-u="${s.item.uid}">Pôr ${esc(c.premiumGem)}</button>` : ''}<button class="btn q" data-a="dollDrop" data-u="${s.item.uid}">Descartar</button></div>`);
+  const fit = dollFit(s.k); const bag = c.items.filter(it => fit && fit(it) && !E.isEquipped(c, it.uid) && !(c.accessories || []).includes(it.uid));
+  modal(`<h2>${esc(s.label)}</h2>${bag.length ? `<p class="small mute">Itens da mochila que cabem neste espaço:</p><div class="dpick">${bag.map(it => `<div class="dpi">${slotIco(s.ico)}<div><b>${esc(it.name)}</b>${itemDetail(it)}</div><button class="btn s p" data-a="dollEq" data-u="${it.uid}">${it.kind === 'Acessório' ? 'Anexar' : 'Equipar'}</button></div>`).join('')}</div>` : '<p class="small mute">Nenhum item da mochila serve neste espaço.</p>'}
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn p" data-a="dollShop" data-g="${DOLL_GROUP(s.k)}">Comprar na loja (${DOLL_GROUP(s.k)})</button></div>`);
+};
+H.backEquip = d => { UI.charId = d.id; UI.view = 'ficha'; location.hash = 'ficha'; UI.tab = 'equip'; render(); };
+H.dollEq = d => { const c = S.chars[UI.charId]; const er = E.equip(S, c, d.u); if (er) return toast(er, true); closeModal(); act(); };
+H.dollUneq = d => { const c = S.chars[UI.charId]; E.unequip(S, c, d.u); closeModal(); act(); };
+H.dollDrop = d => { closeModal(); H.dropItem({ u: d.u }); };
+H.dollPrem = d => { closeModal(); H.premGem({ u: d.u }); };
+H.dollShop = d => { const c = S.chars[UI.charId]; closeModal(); UI.shop.char = c.id; UI.shop.group = d.g; UI.shop.cat = null; UI.shopQ = {}; UI.shopBack = c.id; location.hash = 'loja'; };
 function fichaEquip(c) {
   const eq = E.equippedItems(c); const acc = E.attachedAcc(c);
   const itemRow = it => `<tr><td><b>${esc(it.name)}</b> <span class="tag">${esc(it.kind)}</span>${it.rarity ? ` <span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}<div class="tiny mute">${[it.dmgDice ? `dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `abs ${it.absDice.n}d${it.absDice.die}` : '', it.p && it.p.dmg ? `+${it.p.dmg} DMG` : '', it.p && it.p.abs ? `+${it.p.abs} ABS` : '', it.p && it.p.ict ? `${it.p.ict > 0 ? '+' : ''}${it.p.ict} ICT` : '', it.dif1m ? `dif ${it.dif1m} (1M)` : '', it.dif2m ? `dif ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || '?'} ${it.ammoType}` : '', (it.gems || []).map(g => (ND.GEMS.find(x => x.id === g) || { name: g }).name).join(', '), it.knowledge ? `livro de ${it.knowledge}` : '', it.special ? 'efeito ' + it.special : ''].filter(Boolean).map(esc).join(' · ')}</div></td>
     <td class="n">${E.isEquipped(c, it.uid) || (c.accessories || []).includes(it.uid) ? `<button class="btn s" data-a="uneq" data-u="${it.uid}">Desequipar</button>` : it.kind !== 'Livro' ? `<button class="btn s p" data-a="eq" data-u="${it.uid}">${it.kind === 'Acessório' ? 'Anexar' : 'Equipar'}</button>` : '<span class="tiny mute">no inventário</span>'}
     ${c.premiumGemFree && ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(it.kind) ? `<button class="btn s" data-a="premGem" data-u="${it.uid}">Pôr ${esc(c.premiumGem)}</button>` : ''}<button class="btn s q" data-a="dropItem" data-u="${it.uid}">Descartar</button></td></tr>`;
-  return `<div class="grid g2"><div class="card"><h3>Equipados (${eq.length}/4) e acessórios (${acc.length}/8)</h3><p class="tiny mute">Até 2 armas (regras 1M/2M), 1 armadura, 2 defesas, 1 estandarte — máx. 4; estandarte não combina com arma (p.302, 315, 319). Em combate, trocar arma/defesa custa 1 ação e armadura/estandarte 2.</p>
+  return `${paperDoll(c)}<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Mochila: equipamentos (${eq.length}/4 equipados) e acessórios (${acc.length}/8 anexados)</h3><p class="tiny mute">Até 2 armas (regras 1M/2M), 1 armadura, 2 defesas, 1 estandarte — máx. 4; estandarte não combina com arma (p.302, 315, 319). Em combate, trocar arma/defesa custa 1 ação e armadura/estandarte 2.</p>
     <div class="scroll"><table>${c.items.map(itemRow).join('') || '<tr><td class="mute">Nenhum equipamento. Visite a loja.</td></tr>'}</table></div><a class="btn s" href="#loja" data-a="shopFor" data-id="${c.id}">Abrir loja</a></div>
   <div class="card"><h3>Inventário (${E.invSlotsUsed(c)}/20 espaços) · ${c.gold} Gold$</h3><div class="scroll"><table>${c.inventory.map(i => `<tr><td><b>${esc(i.name)}</b><div class="tiny mute">${esc((ND.CATALOG.find(x => x.id === i.catId) || {}).effect || i.kind)}</div></td><td class="n">×${i.qty}</td><td class="n">${i.kind === 'Consumível' ? `<button class="btn s" data-a="useOut" data-i="${i.uid}">Usar</button>` : ''}<button class="btn s q" data-a="dropInv" data-i="${i.uid}">−1</button></td></tr>`).join('') || '<tr><td class="mute">Vazio.</td></tr>'}</table></div>
-  <div class="row" style="margin-top:8px"><label style="flex:1">Ajustar Gold$ (recompensa/gasto)<input id="goldD" type="number" value="0"></label><button class="btn s" data-a="goldAdd">Aplicar</button></div>
+  ${PLAYER && !c.free ? '<p class="tiny mute" style="margin-top:8px">Recompensas em Gold$ são dadas pelo mestre na mesa dele.</p>' : `<div class="row" style="margin-top:8px"><label style="flex:1">Ajustar Gold$ (recompensa/gasto)<input id="goldD" type="number" value="0"></label><button class="btn s" data-a="goldAdd">Aplicar</button></div>`}
   ${E.hasMech(c, 'goldBonus') ? '<p class="tiny mute">Syren: recompensas de itens míticos ou superiores +30% e custos −30% (já aplicado na loja).</p>' : ''}</div></div>`;
 }
 H.eq = d => act(E.equip(S, S.chars[UI.charId], d.u));
@@ -6003,8 +6190,8 @@ VIEWS.loja = () => {
   const groups = ['Armas', 'Armaduras', 'Defesas', 'Estandartes', 'Munições', 'Consumíveis', 'Acessórios', 'Gemstones'];
   const list = sh.group === 'Gemstones' ? [] : ND.CATALOG.filter(x => x.group === sh.group);
   const cat = list.find(x => x.id === sh.cat) || list[0];
-  return `<div class="top"><div><h1>Loja e inventário</h1><p>Preços do livro (p.303–338), dados de dano e absorção por dado, gemstones limitadas pela raridade.${E.hasMech(c, 'goldDiscount') ? ' Desconto Syren de 30% aplicado.' : ''}</p></div>
-  <div class="row"><label>Comprador<select data-c="shopChar">${charOptions(c.id, pcs())}</select></label><span class="tag s" style="font-size:15px;padding:6px 12px">${c.gold} Gold$</span></div></div>
+  return `<div class="top"><div><h1>${PLAYER ? 'Loja e equipamentos' : 'Loja e inventário'}</h1><p>Preços do livro (p.303–338), dados de dano e absorção por dado, gemstones limitadas pela raridade.${E.hasMech(c, 'goldDiscount') ? ' Desconto Syren de 30% aplicado.' : ''}</p></div>
+  <div class="row shoptop"><label>Comprador<select data-c="shopChar">${charOptions(c.id, pcs())}</select></label><span class="tag s" style="font-size:15px;padding:6px 12px">${c.gold} Gold$</span><button class="btn" data-a="backEquip" data-id="${c.id}">Equipar no personagem ›</button></div></div>
   <div class="row" style="margin-bottom:12px">${groups.map(g => `<button class="btn s ${sh.group === g ? 'p' : ''}" data-a="shopG" data-g="${g}">${g}</button>`).join('')}</div>
   ${sh.group === 'Gemstones' ? gemList() : `<div class="hero"><div class="card"><div class="scroll"><table><tr><th>Item</th><th>Detalhes</th><th class="n">Gold$</th></tr>${list.map(x => `<tr style="cursor:pointer;${cat && x.id === cat.id ? 'background:var(--panel2)' : ''}" data-a="shopPick" data-id="${x.id}"><td><b>${esc(x.name)}</b></td><td class="tiny mute">${esc([x.dif1m ? 'dif ' + x.dif1m + ' (1M)' : '', x.dif2m ? 'dif ' + x.dif2m + ' (2M)' : '', x.ammoType, (x.prp || []).join(', '), x.effect || '', x.modifier || ''].filter(Boolean).join(' · '))}</td><td class="n">${x.price == null ? '—' : x.price}</td></tr>`).join('')}</table></div></div>
   <div class="card">${cat ? shopConfig(c, cat) : ''}</div></div>`}`;
@@ -6157,7 +6344,7 @@ H.flowMine = (d, el) => { UI.flowMine = !!el.checked; render(); };
 H.flowGo = d => { const n = document.getElementById('fn-' + d.v); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
 /* ===================== Modo jogador + fichas enviadas ao mestre ===================== */
-const PNAV = [['jogador', 'Minhas fichas'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['testes', 'Testes e dados'], ['fluxo', 'Fluxograma de combate'], ['livro', 'Livro e regras'], ['inicio', 'Links de acesso'], ['app', 'Instalar aplicativo'], ['config', 'Ajustes']];
+const PNAV = [['jogador', 'Minhas fichas'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['loja', 'Loja e equipamentos'], ['testes', 'Testes e dados'], ['fluxo', 'Fluxograma de combate'], ['livro', 'Livro e regras'], ['inicio', 'Links de acesso'], ['app', 'Instalar aplicativo'], ['config', 'Ajustes']];
 const fmtDate = t => { try { return new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
 const sumTxt = c => `${(ND.RACES[c.race] || {}).name || c.race} ${(ND.LINEAGES[c.lineage] || {}).name || ''} · ${(ND.CATS[c.category] || {}).name || c.category} · ${(ND.CLASSES[c.cls] || {}).name || c.cls} · Nv ${c.level}`;
 function loadState(key) { let s = E.newState(); s.map = newMap(); try { const raw = localStorage.getItem(key); if (raw) s = migrate(JSON.parse(raw)); } catch (e) { } if (!s.map) s.map = newMap(); return s; }
@@ -6282,6 +6469,8 @@ function playerConfig() {
    AUTOMAÇÕES E TESTES — como cada automação funciona + bateria analítica e semântica ao vivo
    ===================================================================== */
 const AUTO_DOCS = [
+  { t: 'Loja e boneco de equipamento', pg: 'p.302–338', g: ['Criação — categoria, classe, gemstone', 'Criação por totais'], where: 'Loja e equipamentos (mestre e jogador) · Ficha › Equipamento e inventário',
+    how: ['Loja com os preços do livro: armas, armaduras, defesas e estandartes (dados de dano e absorção por dado, raridade e gemstones limitadas pela raridade), munições, consumíveis e acessórios; vale para fichas do livro e fichas livres, no modo mestre e no modo jogador.', 'Boneco de equipamento: a figura é a raça escolhida na criação (humano, elfo, fada, goblin, bestial, tritão, devil) e as peças equipadas aparecem nela. Espaços: cabeça, armadura, luvas, botas, 5 acessórios (artefatos e runas), arma 1 ou estandarte, arma 2, defesa 1 e defesa 2. A borda mostra a raridade (Épico, Lendário, Mítico) e os losangos mostram as gemstones.', 'Tocar num espaço vazio lista os itens da mochila que servem nele e leva à loja; num espaço ocupado mostra o item e permite desequipar, pôr a Gemstone Premium ou descartar. As regras do livro valem sempre: até 4 equipamentos, 2 armas (arma só 2M sozinha), 1 armadura, 2 defesas, 1 estandarte sem arma, 8 acessórios com 1 de cabeça, luvas e botas.', 'Ao enviar a ficha ao mestre, as compras e o que está equipado vão junto e são refeitos na mesa dele pelos preços do livro; o Gold$ de ficha do livro nunca fica maior que o calculado.'] },
   { t: 'Testes de dados d12', pg: 'p.24–28', g: ['Testes de dados'], where: 'Testes e dados · ataques · esquiva · aparo',
     how: ['A parada de dados é atributo + conhecimento, com o atributo limitado ao conhecimento (p.25 [1]).', 'Cada d12 igual ou acima da dificuldade é sucesso; cada 1 é erro crítico; dificuldade nunca abaixo de 3; acima de 12 vira 12 com sucessos obrigatórios (p.28).', 'FDV: 2 pontos garantem +1 sucesso e 3 pontos anulam a falha crítica (p.26).'] },
   { t: 'Criação de personagem', pg: 'p.13–16, 59–341', g: ['Conhecimentos', 'Criação — raças', 'Criação — categoria'], where: 'Criar personagem (assistente em passos)',
