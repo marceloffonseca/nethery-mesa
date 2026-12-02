@@ -1080,6 +1080,11 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .top>.row.frtop .btn{flex:0 1 auto;white-space:normal}
 .frtop .frcopy{flex:1 1 220px;display:block}
 .frtop .frcopy select{width:100%}
+.linbox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(var(--a1),.04)}
+.linhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.linbox .tag{margin:2px 4px 2px 0}
+.fsteps li.done{opacity:.78}
+.fsteps li .fok{margin-left:8px;color:var(--ok,#3fbf7f);font-weight:700}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1648,14 +1653,14 @@ E.sanitizeFree = f => {
   const powers = [...new Set((Array.isArray(f.powers) ? f.powers : []).map(x => String(x).slice(0, 80)).filter(id => ND.ABIL[id] && ND.ABIL[id].kind !== 'Criatura'))].slice(0, 120);
   const cat = f.catPower && ND.ABIL[f.catPower] ? String(f.catPower) : '';
   const base = {}; for (const k of ['vit', 'mana', 'sta', 'fdv']) base[k] = int((f.base || {})[k], 0, 999999, 0);
-  return { name: s(f.name, 60).trim() || 'Sem nome', player: s(f.player, 60), race: ND.RACES[f.race] ? f.race : '', lineage: ND.LINEAGES[f.lineage] ? f.lineage : '', category: ND.CATS[f.category] ? f.category : '', cls: ND.CLASSES[f.cls] ? f.cls : '', discipline: s(f.discipline, 20), level: int(f.level, 1, E.MAX_CREATE_LEVEL, 1), attrs, know, powers, catPower: cat, base, gold: int(f.gold, 0, 99999999, E.STARTING_GOLD), premiumGem: ND.PREMIUM_GEMS.includes(f.premiumGem) ? f.premiumGem : '', notes: s(f.notes, 4000) };
+  return { name: s(f.name, 60).trim() || 'Sem nome', player: s(f.player, 60), race: ND.RACES[f.race] ? f.race : '', lineage: ND.LINEAGES[f.lineage] ? f.lineage : '', category: ND.CATS[f.category] ? f.category : '', cls: ND.CLASSES[f.cls] ? f.cls : '', discipline: s(f.discipline, 20), level: int(f.level, 1, E.MAX_CREATE_LEVEL, 1), attrs, know, powers, catPower: cat, base, gold: int(f.gold, 0, 99999999, E.STARTING_GOLD), premiumGem: ND.PREMIUM_GEMS.includes(f.premiumGem) ? f.premiumGem : '', notes: s(f.notes, 4000), linApplied: ND.LINEAGES[f.linApplied] ? String(f.linApplied) : '' };
 };
 E.buildFree = (S, f) => {
   const x = E.sanitizeFree(f); const c = E.blankChar();
   Object.assign(c, { name: x.name, player: x.player, race: x.race, lineage: x.lineage, category: x.category, cls: x.cls, discipline: x.discipline, level: x.level, attrs: x.attrs, know: x.know, powers: x.powers, catPower: x.catPower, gold: x.gold, premiumGem: x.premiumGem, premiumGemFree: !!x.premiumGem, notes: x.notes });
   c.base = Object.assign({}, x.base); c.cur = Object.assign({ barrier: 0 }, x.base);
   let g = 10; for (let i = 1; i < x.level; i++) g += 5; c.xpGoal = g; c.xp = 0;
-  c.free = true; c.creation = { at: Date.now(), free: E.clone(x) };
+  c.free = true; c.linApplied = x.linApplied; c.creation = { at: Date.now(), free: E.clone(x) };
   if (S) { S.chars[c.id] = c; S.order.push(c.id); E.log(S, `Personagem criado em modo LIVRE: ${c.name} (nível ${c.level}) — sem validação das regras do livro.`); }
   return c;
 };
@@ -1669,11 +1674,30 @@ E.updateFree = (S, c, f) => {
   if (x.level !== c.level) { let g = 10; for (let i = 1; i < x.level; i++) g += 5; c.level = x.level; c.xpGoal = g; c.xp = Math.min(c.xp || 0, g - 1); }
   c.base = Object.assign({}, c.base, x.base); c.cur = c.cur || {};
   for (const k of ['vit', 'mana', 'sta', 'fdv']) { const d = x.base[k] - (old[k] || 0); const cur = c.cur[k] == null ? x.base[k] : c.cur[k] + d; c.cur[k] = Math.min(x.base[k], cur); }
-  c.pending = []; c.attrReserve = 0; c.free = true; c.creation = Object.assign({}, c.creation, { free: E.clone(x), editedAt: Date.now() });
+  c.pending = []; c.attrReserve = 0; c.free = true; c.linApplied = x.linApplied; c.creation = Object.assign({}, c.creation, { free: E.clone(x), editedAt: Date.now() });
   if (S) E.log(S, `${c.name}: ficha editada na criação livre${was ? '' : ' (agora marcada como LIVRE)'} — nível ${c.level}, sem validação das regras do livro.`);
   return c;
 };
-E.freeOf = c => ({ name: c.name, player: c.player, race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: c.level, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: c.catPower || '', base: E.clone(c.base), gold: c.gold, premiumGem: c.premiumGem || '', notes: c.notes || '' });
+/* bônus numéricos da linhagem pelo livro (atributos, conhecimentos e recursos — p.80–92, humanos) e a Nature
+   (efeitos que a mesa aplica sozinha no combate pela linhagem da ficha) */
+E.linBonus = lin => { const m = ((ND.LINEAGES[lin] || {}).mech) || {}; return { attrs: Object.assign({}, m.attrs || {}), know: Object.assign({}, m.know || {}), res: Object.assign({}, m.res || {}) }; };
+E.linBonusText = lin => { const b = E.linBonus(lin); const out = []; for (const [k, v] of Object.entries(b.attrs)) out.push(`+${v} ${k}`); for (const [k, v] of Object.entries(b.know)) out.push(`+${v} ${k}`); const RN = { vit: 'VIT', mana: 'Mana', sta: 'Stamina', fdv: 'FDV' }; for (const [k, v] of Object.entries(b.res)) out.push(`+${v} ${RN[k] || k}`); return out; };
+/* soma (sign 1) ou tira (sign −1) os bônus de linhagem de uma ficha livre em edição, dentro dos limites dos campos */
+E.applyLinBonus = (f, lin, sign) => {
+  const b = E.linBonus(lin); const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)); f.attrs = f.attrs || {}; f.know = f.know || {}; f.base = f.base || {};
+  for (const [k, v] of Object.entries(b.attrs)) f.attrs[k] = cl((f.attrs[k] | 0) + sign * v, 0, 99);
+  for (const [k, v] of Object.entries(b.know)) { const n = cl((f.know[k] | 0) + sign * v, 0, 10); if (n) f.know[k] = n; else delete f.know[k]; }
+  for (const [k, v] of Object.entries(b.res)) f.base[k] = cl((f.base[k] | 0) + sign * v, 0, 999999);
+  return f;
+};
+/* troca a linhagem de uma ficha livre mantendo os bônus do livro coerentes: tira os da linhagem antiga e põe os da nova */
+E.freeSetLineage = (f, lin, auto) => {
+  if (f.linApplied) { E.applyLinBonus(f, f.linApplied, -1); f.linApplied = ''; }
+  f.lineage = ND.LINEAGES[lin] ? lin : '';
+  if (auto !== false && f.lineage) { E.applyLinBonus(f, f.lineage, 1); f.linApplied = f.lineage; }
+  return f;
+};
+E.freeOf = c => ({ linApplied: c.free ? (c.linApplied || '') : (c.lineage || ''), name: c.name, player: c.player, race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: c.level, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: c.catPower || '', base: E.clone(c.base), gold: c.gold, premiumGem: c.premiumGem || '', notes: c.notes || '' });
 /* NPC: ficha completa de personagem (raça, classe, categoria, nível) controlada pelo mestre, aliada ou inimiga */
 E.makeNpc = (c, side) => { c.npc = true; c.side = side === 'inimigos' ? 'inimigos' : 'herois'; return c; };
 E.randomNpc = (S, o) => {
@@ -3883,6 +3907,11 @@ E.selfTest = () => {
     T('Edição livre recusa criaturas', () => { const S = E.newState(); const cr = Object.values(S.chars).find(x => E.isCreature(x)); try { E.updateFree(S, cr, E.freeOf(cr)); return yes(false, 'aceitou'); } catch (e) { return yes(true); } });
     T('Criação do zero: ficha livre vazia é aceita (atributos 0, sem poderes, recursos 0)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Zero', attrs: { FOR: 0, DES: 0, VIG: 0, AGI: 0, PER: 0, INT: 0, RAC: 0, MAG: 0 }, base: {} }); return yes(c.free && c.attrs.FOR === 0 && !c.powers.length && c.base.vit === 0 && c.level === 1); });
     T('Ficha livre do zero (sem raça, classe, categoria) entra em combate: iniciativa, ataque, dano e fim de turno sem erro', () => { const S = E.newState(); const z = E.buildFree(S, { name: 'Zero', attrs: { FOR: 3, AGI: 2, RAC: 2, VIG: 2 }, base: { vit: 50, mana: 10, sta: 10, fdv: 5 } }); const cr = E.makeCreature(S, { ctype: 'FERALIS', clevel: 'LB', cclass: '', name: 'Fera' }); E.startCombat(S, [z.id, cr.id]); E.beginRound(S); turnOf(S, z); const atk = E.newAttack(S, { attacker: z.id, targets: [cr.id], mode: 'unarmed' }); atk.gm = true; atk.targets[0].hit = true; atk.roll = { natural: 1, final: 2 }; E.atkResolve(S, atk); turnOf(S, cr); const a2 = E.newAttack(S, { attacker: cr.id, targets: [z.id], mode: 'creature' }); a2.gm = true; a2.targets[0].hit = true; a2.roll = { natural: 1, final: 2 }; E.atkResolve(S, a2); E.endTurn(S, cr); return yes(z.cur.vit < 50 && Number.isFinite(z.cs.ict), 'VIT ' + z.cur.vit + ' ICT ' + z.cs.ict); });
+    T('Criação livre: bônus de linhagem do livro entram ao escolher a linhagem (Bazuk +2 FOR +2 MAG, +1 ESP/OCU/RIT/SOB, +25 VIT +5 Mana +5 Sta)', () => { const f = { attrs: { FOR: 3, MAG: 3 }, know: { ESP: 2 }, base: { vit: 100, mana: 20, sta: 20, fdv: 10 } }; E.freeSetLineage(f, 'BAZUK'); return yes(f.attrs.FOR === 5 && f.attrs.MAG === 5 && f.know.ESP === 3 && f.know.SOB === 1 && f.base.vit === 125 && f.base.mana === 25 && f.base.sta === 25 && f.linApplied === 'BAZUK', JSON.stringify(f)); });
+    T('Criação livre: trocar de linhagem tira os bônus da antiga e põe os da nova (sem acumular)', () => { const f = { attrs: { FOR: 3, MAG: 3, AGI: 3, RAC: 3 }, know: {}, base: { vit: 100, mana: 20, sta: 20, fdv: 10 } }; E.freeSetLineage(f, 'BAZUK'); E.freeSetLineage(f, 'GLAEVOR'); E.freeSetLineage(f, 'GLAEVOR'); return yes(f.attrs.FOR === 3 && f.attrs.MAG === 3 && f.attrs.AGI === 5 && f.attrs.RAC === 5 && !f.know.ESP && f.know.SEG === 1 && f.base.vit === 115 && f.base.mana === 30, JSON.stringify(f)); });
+    T('Criação livre: desligar os bônus de linhagem devolve os valores digitados', () => { const f = { attrs: { DES: 4, INT: 4 }, know: {}, base: { vit: 50, mana: 50, sta: 50, fdv: 5 } }; E.freeSetLineage(f, 'NYPPON'); E.freeSetLineage(f, f.lineage, false); return yes(f.attrs.DES === 4 && f.attrs.INT === 4 && !Object.keys(f.know).length && f.base.mana === 50 && f.lineage === 'NYPPON' && !f.linApplied, JSON.stringify(f)); });
+    T('Ficha do livro levada para a criação livre já conta com os bônus da linhagem (não soma duas vezes)', () => { const S = E.newState(); let d; do { d = E.randomDraft(S.settings); } while (d.race !== 'HUMANO'); const c = E.buildCharacter(S, d); const f = E.freeOf(c); const before = f.attrs.FOR + f.attrs.MAG + f.attrs.AGI + f.attrs.RAC + f.attrs.DES + f.attrs.INT + f.attrs.VIG + f.attrs.PER; E.freeSetLineage(f, c.lineage); const after = f.attrs.FOR + f.attrs.MAG + f.attrs.AGI + f.attrs.RAC + f.attrs.DES + f.attrs.INT + f.attrs.VIG + f.attrs.PER; return yes(f.linApplied === c.lineage && before === after, before + ' → ' + after); });
+    T('Linhagem só com Nature (ex.: Basteti) não mexe nos números; a Nature vale no combate pela linhagem', () => { const f = { attrs: { FOR: 3 }, know: {}, base: { vit: 10 } }; E.freeSetLineage(f, 'BASTETI'); const S = E.newState(); const c = E.buildFree(S, Object.assign({ name: 'B', race: 'BESTIAL' }, f)); return yes(f.attrs.FOR === 3 && f.base.vit === 10 && E.lin(c).mech.unarmedDFx2 === 1); });
     T('Nível acima de 50 na criação é limitado a 50', () => { const { S, d, T: TT } = totFull(50); d.level = 80; E.planFromTotals(d, S.settings, TT); return eq(d.level, 50); });
     T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
     T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
@@ -4379,11 +4408,14 @@ function mesaFlow(C) {
   const ni = s => MF_SEQ.indexOf(s);
   const st = s => { if (!now) return ''; if (s === now) return 'now'; if (s === '0') return ''; const cur = now === '0' ? ni('4') : ni(now); return ni(s) < cur ? 'done' : ''; };
   const F = E.FLOW.find(f => f.id === sel);
+  /* sequência do livro dentro da fase: subpassos anteriores ao atual ficam marcados como concluídos; fases já vencidas
+     também (no Passo 4, só 4.1–4.3, porque testes, esquiva, aparo e bloqueio só acontecem quando declarados) */
+  const subCls = (F, n, i) => { if (!pos) return ''; if (F.id === now) { if (pos.sub === n) return 'cur'; const k = F.steps.findIndex(x => x[0] === pos.sub); return k > i && !(F.id === '4' && i > 2) ? 'done' : ''; } if (F.id !== '0' && st(F.id) === 'done') return F.id === '4' && i > 2 ? '' : 'done'; return ''; };
   const node = s => { const f = E.FLOW.find(x => x.id === s); return `<li class="mfn ${st(s)} ${s === '0' ? 'dmg' : ''} ${s === sel ? 'sel' : ''}"><button data-a="mfSel" data-v="${s}" aria-pressed="${s === sel}" aria-label="Passo ${s}: ${esc(f.name)}"><span class="n">${s}</span><span class="t">${esc(MF_SHORT[s])}</span>${f.trig ? `<span class="tg">${esc(f.trig)}</span>` : f.named ? `<span class="tg">${esc(f.named[0])}</span>` : ''}</button></li>`; };
   const detail = open && F ? `<div class="mfd">
       <div class="mfdh"><b>Passo ${esc(F.id)} · ${esc(F.name)}</b><span class="tag">${esc(F.page)}</span>${F.id === now ? '<span class="tag s">agora</span>' : ''}</div>
       <p class="mfdesc">${esc(F.desc || '')}</p>
-      <div class="mfcols"><div><h4>Passos do livro</h4><ol class="fsteps">${F.steps.map(([n, t]) => `<li class="${pos && pos.sub === n ? 'cur' : ''}"><b>${esc(n)}</b> ${esc(t)}</li>`).join('')}</ol></div>
+      <div class="mfcols"><div><h4>Passos do livro</h4><ol class="fsteps">${F.steps.map(([n, t], i) => { const c = subCls(F, n, i); return `<li class="${c}"><b>${esc(n)}</b> ${esc(t)}${c === 'done' ? '<span class="fok" title="etapa concluída">✓</span>' : ''}</li>`; }).join('')}</ol></div>
       <div><h4>Regras desta fase</h4><ul class="mfrules">${(F.rules || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       ${F.trig ? `<h4>Gatilho (${esc(F.trig)}) <span class="mute small">${esc(E.TRIGGERS[F.trig].page)}</span></h4>${mfTrigInfo(F.trig)}` : ''}
       ${(F.freq || []).length ? `<p class="small mute">${F.freq.map(k => `(${esc(k)}) ${esc(E.FREQ[k].label)}`).join(' · ')} (p.49)</p>` : ''}
@@ -5680,11 +5712,11 @@ H.evAuto = () => { const r = E.autoPlan(UI.draft, S.settings); render(); toast(r
 H.evClear = () => { UI.draft.plan = {}; render(); };
 H.evLv = d => { UI.draft.level = +d.v; if (UI.draft.tot) E.planFromTotals(UI.draft, S.settings, UI.draft.tot); UI.evoKey = null; render(); };
 /* ---------- criação LIVRE: sem as amarras do livro (mestre e jogador) ---------- */
-const FR_BLANK = () => ({ name: '', player: '', race: '', lineage: '', category: '', cls: '', discipline: '', level: 1, attrs: Object.fromEntries(ND.ATTRS.map(a => [a, 0])), know: {}, powers: [], catPower: '', base: { vit: 0, mana: 0, sta: 0, fdv: 0 }, gold: E.STARTING_GOLD, premiumGem: '', notes: '', avatar: '' });
+const FR_BLANK = () => ({ name: '', player: '', race: '', lineage: '', category: '', cls: '', discipline: '', level: 1, attrs: Object.fromEntries(ND.ATTRS.map(a => [a, 0])), know: {}, powers: [], catPower: '', base: { vit: 0, mana: 0, sta: 0, fdv: 0 }, gold: E.STARTING_GOLD, premiumGem: '', notes: '', avatar: '', linApplied: '' });
 function freeDraft() {
   if (UI.free) return UI.free;
   const S0 = E.newState(); const d = E.randomDraft(S0.settings); const c = E.buildCharacter(null, d);
-  return UI.free = { name: '', player: '', race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: 1, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: '', base: { vit: c.base.vit, mana: c.base.mana, sta: c.base.sta, fdv: c.base.fdv }, gold: c.gold, premiumGem: c.premiumGem || '', notes: '', avatar: '' };
+  return UI.free = { name: '', player: '', race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: 1, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: '', base: { vit: c.base.vit, mana: c.base.mana, sta: c.base.sta, fdv: c.base.fdv }, gold: c.gold, premiumGem: c.premiumGem || '', notes: '', avatar: '', linApplied: c.lineage };
 }
 VIEWS.livre = () => freeCreate();
 function freeCreate() {
@@ -5708,7 +5740,7 @@ function freeCreate() {
       <label>Categoria<select data-c="frText" data-k="category">${opt(ND.CATS, f.category, 'categoria')}</select></label><label>Classe<select data-c="frText" data-k="cls">${opt(ND.CLASSES, f.cls, 'classe')}</select></label>
       ${f.cls === 'MAGO' ? `<label>Disciplina do Mago<select data-c="frText" data-k="discipline"><option value="">— disciplina —</option>${Object.keys(ND.CLASSES.MAGO.discInfo || {}).map(k => `<option value="${k}" ${k === f.discipline ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>` : ''}
       <label>Gemstone premium<select data-c="frText" data-k="premiumGem"><option value="">— nenhuma —</option>${ND.PREMIUM_GEMS.map(g => `<option ${g === f.premiumGem ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
-      <label>Nível (1 a 50)<input type="number" inputmode="numeric" min="1" max="50" value="${f.level}" data-c="frSet" data-k="level" data-sub=""></label><label>Gold$<input type="number" inputmode="numeric" min="0" value="${f.gold}" data-c="frSet" data-k="gold" data-sub=""></label></div></div>
+      <label>Nível (1 a 50)<input type="number" inputmode="numeric" min="1" max="50" value="${f.level}" data-c="frSet" data-k="level" data-sub=""></label><label>Gold$<input type="number" inputmode="numeric" min="0" value="${f.gold}" data-c="frSet" data-k="gold" data-sub=""></label></div>${frLinBox(f)}</div>
     <div class="card"><h3>Recursos (máximos)</h3><p class="tiny mute">${ed ? 'Os valores atuais acompanham a mudança do máximo.' : 'Digite os máximos; a ficha nasce com tudo cheio.'}</p><div class="gmgrid">${num('base', 'vit', f.base.vit, 0, 999999, 'VIT')}${num('base', 'mana', f.base.mana, 0, 999999, 'Mana')}${num('base', 'sta', f.base.sta, 0, 999999, 'Stamina')}${num('base', 'fdv', f.base.fdv, 0, 999999, 'FDV')}</div></div>
     <div class="card"><h3>Atributos (0 a 99)</h3><div class="gmgrid">${ND.ATTRS.map(a => num('attrs', a, f.attrs[a] | 0, 0, 99)).join('')}</div></div>
     <div class="card"><h3>Conhecimentos (0 a 10)</h3><div class="gmgrid">${ND.KNOWS.map(k => num('know', k, f.know[k] || 0, 0, 10)).join('')}</div></div>
@@ -5722,10 +5754,17 @@ function freeCreate() {
       <div class="row" style="margin-top:12px"><button class="btn g" data-a="frCreate">${ed ? 'Salvar alterações' : 'Criar ficha livre'}</button>${PLAYER || ed ? '' : `<label class="chk" style="margin:0"><input type="checkbox" data-c="frNpc" ${f.npcSide ? 'checked' : ''}><span>NPC inimigo</span></label>`}</div></div>
   </div>`;
 }
+function frLinBox(f) {
+  const L = ND.LINEAGES[f.lineage]; const auto = f.linAuto !== false; const nums = L ? E.linBonusText(f.lineage) : [];
+  return `<div class="linbox"><div class="linhd"><b>Bônus de linhagem (livro${L ? ' · p.' + L.page : ''})</b><label class="chk" style="margin:0"><input type="checkbox" data-c="frLinAuto" ${auto ? 'checked' : ''}><span>Aplicar nos campos</span></label></div>
+    ${!L ? '<p class="tiny mute">Escolha a linhagem: os bônus de atributo, conhecimento e recursos dela entram sozinhos nos campos, como na criação do livro.</p>' : `${nums.length ? `<p class="small">${nums.map(x => `<span class="tag ${f.linApplied === f.lineage ? 's' : ''}">${esc(x)}</span>`).join(' ')} <span class="tiny mute" style="display:block;margin-top:4px">${f.linApplied === f.lineage ? 'Já somados nos atributos, conhecimentos e recursos desta ficha.' : 'Não somados (caixa desligada).'}</span></p>` : '<p class="tiny mute">Esta linhagem não dá pontos de atributo, conhecimento ou recurso: o bônus dela é a Nature, aplicada sozinha pela mesa no combate.</p>'}
+    <p class="small"><b>${esc(L.name)}:</b> ${esc(L.nature)}</p>`}</div>`;
+}
 const frClamp = (k, sub, v) => { const lim = k === 'attrs' ? [0, 99] : k === 'know' ? [0, 10] : k === 'level' ? [1, 50] : k === 'gold' ? [0, 99999999] : [0, 999999]; v = Math.round(+v); if (!Number.isFinite(v)) v = lim[0]; return Math.max(lim[0], Math.min(lim[1], v)); };
 H.frSet = (d, el) => { const f = UI.free; const v = frClamp(d.sub ? d.k : d.k, d.sub, el.value); if (d.sub) { f[d.k][d.sub] = v; if (d.k === 'know' && !v) delete f.know[d.sub]; } else f[d.k] = v; render(); };
 H.frStep = d => { const f = UI.free; const cur = (f[d.k] || {})[d.sub] || 0; f[d.k][d.sub] = frClamp(d.k, d.sub, cur + (+d.s)); if (d.k === 'know' && !f.know[d.sub]) delete f.know[d.sub]; render(); };
-H.frText = (d, el) => { const f = UI.free; f[d.k] = String(el.value).slice(0, d.k === 'notes' ? 4000 : 60); if (d.k === 'race') f.lineage = ''; if (d.k === 'cls' && f.cls !== 'MAGO') f.discipline = ''; if (d.k === 'category' && f.catPower && !(ND.CATS[f.category] || { powers: [] }).powers.includes(f.catPower)) { f.powers.push(f.catPower); f.catPower = ''; } render(); };
+H.frText = (d, el) => { const f = UI.free; if (d.k === 'lineage') { E.freeSetLineage(f, el.value, f.linAuto !== false); return render(); } if (d.k === 'race' && f.lineage) E.freeSetLineage(f, '', false); f[d.k] = String(el.value).slice(0, d.k === 'notes' ? 4000 : 60); if (d.k === 'race') f.lineage = ''; if (d.k === 'cls' && f.cls !== 'MAGO') f.discipline = ''; if (d.k === 'category' && f.catPower && !(ND.CATS[f.category] || { powers: [] }).powers.includes(f.catPower)) { f.powers.push(f.catPower); f.catPower = ''; } render(); };
+H.frLinAuto = (d, el) => { const f = UI.free; f.linAuto = el.checked; if (el.checked && f.lineage && f.linApplied !== f.lineage) E.freeSetLineage(f, f.lineage, true); if (!el.checked && f.linApplied) E.freeSetLineage(f, f.lineage, false); render(); };
 H.frChip = d => { const f = UI.free; const id = d.v;
   if (f.catPower === id) { f.catPower = ''; const j = f.powers.indexOf(id); if (j >= 0) f.powers.splice(j, 1); const nx = f.powers.find(x => (ND.CATS[f.category] || { powers: [] }).powers.includes(x)); if (nx) { f.catPower = nx; f.powers = f.powers.filter(x => x !== nx); } return render(); }
   const i = f.powers.indexOf(id); if (i >= 0) f.powers.splice(i, 1); else if (d.k === 'cat' && !f.catPower) f.catPower = id; else f.powers.push(id);
@@ -6193,7 +6232,7 @@ const AUTO_DOCS = [
   { t: 'Criação de personagem', pg: 'p.13–16, 59–341', g: ['Conhecimentos', 'Criação — raças', 'Criação — categoria'], where: 'Criar personagem (assistente em passos)',
     how: ['Segue o fluxograma da criação 1.1 → 4.3: raça, linhagem, prioridade, atributos, conhecimentos, categoria, classe, gemstone e itens.', 'Bônus de raça, linhagem, categoria e classe entram sozinhos; a linhagem soma antes da compra de conhecimentos e a classe dá +1 sem gastar pontos.', 'Cada campo é validado: distribuição exata por raça, custo e limite de conhecimentos, disciplina do Mago, Gemstone Premium obrigatória, 15000 Gold$ iniciais.', 'O botão aleatório gera fichas válidas (300 fichas testadas).'] },
   { t: 'Criação por totais e criação livre', pg: 'p.296–297 · regra da mesa', g: ['Criação por totais'], where: 'Criar personagem (passo Nível e evolução) · aba Criação livre · Ficha: Editar tudo (criação livre)',
-    how: ['Pelo livro: escolha o nível (1 a 50) e o gatilho de evolução roda sozinho do nível 1 ao escolhido; você distribui só os totais de atributo, os valores finais de conhecimento e marca os poderes (classe em qualquer ordem, ULTIMATE a partir do 10, categoria no 5, raça na sequência). A mesa converte em plano nível a nível e confere tudo.', 'Aba Criação livre (mestre e jogador, menu lateral ou Mais): todos os campos editáveis — raça, linhagem, categoria, classe, disciplina, gemstone, nível 1–50, atributos 0–99, VIT, Mana, Stamina, FDV, conhecimentos 0–10 e poderes de classe, raça e categoria em botões de liga/desliga, mais qualquer outro poder do livro. Começa do zero, de um personagem do livro ou copiando uma ficha. A ficha fica marcada como LIVRE e viaja pelo link do jogador igual.', 'Editar tudo (criação livre), na ficha: reabre a mesma ficha com todos os campos para trocar o que quiser; mantém o personagem na mesa, e VIT, Mana, Stamina e FDV atuais acompanham a mudança do máximo (o que já foi gasto continua gasto). Ficha do livro editada assim passa a ser LIVRE (a mesa avisa antes).', 'Ambas funcionam no combate normalmente.'] },
+    how: ['Pelo livro: escolha o nível (1 a 50) e o gatilho de evolução roda sozinho do nível 1 ao escolhido; você distribui só os totais de atributo, os valores finais de conhecimento e marca os poderes (classe em qualquer ordem, ULTIMATE a partir do 10, categoria no 5, raça na sequência). A mesa converte em plano nível a nível e confere tudo.', 'Aba Criação livre (mestre e jogador, menu lateral ou Mais): todos os campos editáveis — raça, linhagem, categoria, classe, disciplina, gemstone, nível 1–50, atributos 0–99, VIT, Mana, Stamina, FDV, conhecimentos 0–10 e poderes de classe, raça e categoria em botões de liga/desliga, mais qualquer outro poder do livro. Começa do zero, de um personagem do livro ou copiando uma ficha. A ficha fica marcada como LIVRE e viaja pelo link do jogador igual.', 'Bônus de linhagem do livro: ao escolher a linhagem, os pontos dela (humanos: atributos, conhecimentos, VIT, Mana e Stamina) entram sozinhos nos campos; trocar de linhagem ou de raça tira os da anterior, sem acumular, e a caixa Aplicar nos campos liga ou desliga. Linhagens cujo bônus é a Nature (Basteti, Kitsune, Efreet…) têm o efeito aplicado pela mesa no combate.', 'Editar tudo (criação livre), na ficha: reabre a mesma ficha com todos os campos para trocar o que quiser; mantém o personagem na mesa, e VIT, Mana, Stamina e FDV atuais acompanham a mudança do máximo (o que já foi gasto continua gasto). Ficha do livro editada assim passa a ser LIVRE (a mesa avisa antes).', 'Ambas funcionam no combate normalmente.'] },
   { t: 'Criação em qualquer nível', pg: 'p.296–297, p.47–48', g: ['Criação em qualquer nível'], where: 'Criar personagem · passo Nível e evolução',
     how: ['Escolha o nível inicial (1 a 50): a mesa aplica o fluxograma de evolução nível a nível, com os ganhos de VIT, Mana, Stamina e FDV de cada nível.', 'Em cada nível você escolhe o ponto de atributo (obrigatório), o ponto de conhecimento (ou guarda), o poder de classe nos pares (qualquer ordem; ULTIMATE só a partir do 10) e o de categoria no 5; o de raça entra sozinho na sequência do livro (Devil escolhe).', 'O botão "Completar escolhas automaticamente" preenche o que faltar com escolhas válidas; a ficha só é criada com tudo completo e nasce sem pendências.', 'O resultado é idêntico a criar no nível 1 e subir nível a nível com as mesmas escolhas.'] },
   { t: 'Experiência e subir de nível', pg: 'p.285–297', g: ['Experiência'], where: 'Ficha do personagem · botão Subir de nível',
@@ -6217,7 +6256,7 @@ const AUTO_DOCS = [
   { t: 'Gatilhos de tempo e frequência', pg: 'p.31, 33–34, 49', g: ['Fluxograma e gatilhos', 'Gatilhos no combate'], where: 'Mesa · painel de gatilhos da etapa',
     how: ['(START-R), (TURN-UP), (RESOLVE) e (CLOSE-R) disparam na etapa certa, só para quem tem o poder.', '(ONCE-C/R/T) bloqueia o segundo uso no período; DEVOID anula EFP.', 'Os efeitos que o motor já aplica aparecem como automáticos e não se repetem.'] },
   { t: 'Fluxograma e fluxo de ações', pg: 'p.35–37', g: ['Fluxograma na mesa', 'Fluxo de ações'], where: 'Mesa de combate · Fluxograma do combate',
-    how: ['A fase e o passo atuais acendem no fluxograma da mesa.', 'Cada ação vira um fluxograma: teste (dados) → defesa → cálculo do dano (dados) → absorção → dano causado → dano recebido → status e perdas.', 'Ataques, poderes e ações do mestre (dano, perda, cura, barreira) ficam no histórico do combate.'] },
+    how: ['A fase e o passo atuais acendem no fluxograma da mesa.', 'O botão Próxima etapa segue só a sequência do livro: 1 Início do combate → 2 Iniciativa → 3 Início da rodada (START-R) → 4 Turno (TURN-UP) ⇄ 0 Cálculo de dano → 5 Resolução (RESOLVE) → volta ao 4 para o próximo da ordem → 6 Final da rodada (CLOSE-R) → 2 nova rodada; 7 encerra. Não dá para pular fase.', 'Na fase atual, os subpassos do livro já cumpridos ficam marcados com ✓ e o subpasso atual fica em destaque (no Passo 4, testes, esquiva, aparo e bloqueio só contam quando declarados).', 'Cada ação vira um fluxograma: teste (dados) → defesa → cálculo do dano (dados) → absorção → dano causado → dano recebido → status e perdas.', 'Ataques, poderes e ações do mestre (dano, perda, cura, barreira) ficam no histórico do combate.'] },
   { t: 'Status', pg: 'p.53–57', g: ['Status'], where: 'Mesa · status no token',
     how: ['Tenacidade base 70%; status repetido mantém a maior duração; o fim do combate limpa status, [COUNTER] e barreiras.'] },
   { t: 'Criaturas', pg: 'p.342–395', g: ['Criaturas'], where: 'Criaturas · criação aleatória em poucos cliques',
