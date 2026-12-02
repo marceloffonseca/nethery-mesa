@@ -1156,6 +1156,42 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .shoptop .tag{flex:0 0 auto;white-space:nowrap}
 .shoptop label{flex:1 1 160px}
 .shoptop label select{width:100%}
+.dfig .fbody{fill:var(--fill)}
+.dfig .fbody,.dfig .flimbo{filter:none}
+.dfig .ftl{fill:none;stroke-linecap:round}
+.dfig .fdt{stroke:hsl(var(--fh) 40% 26%);stroke-width:6}
+.dfig .frod{stroke:#d9a3a3;stroke-width:3}
+.dfig .ftip{fill:#f4efe6}
+.dfig .finner{fill:#f3b9b9;opacity:.85}
+.dfig .fnose{fill:#2a1714}
+.dfig .fline{fill:none;stroke:rgba(0,0,0,.5);stroke-width:1.4;stroke-linecap:round}
+.dfig .fmuz{fill:#efe4d2;opacity:.92}
+.dfig .fbeak{fill:#f1b232;stroke:#8a5a10;stroke-width:1}
+.dfig .fteeth{fill:none;stroke:#fff;stroke-width:1.2}
+.dfig .ftooth{fill:#fbf6ea;stroke:#bfb39a;stroke-width:.6}
+.dfig .fmark{fill:none;stroke:rgba(0,0,0,.4);stroke-width:2.4;stroke-linecap:round}
+.dfig .fwood{stroke:rgba(30,16,6,.45);stroke-width:1.6}
+.dfig .fclaw{stroke:#f6f0dc;stroke-width:2;stroke-linecap:round}
+.dfig .fantler{fill:none;stroke:#c8a272;stroke-width:3.2;stroke-linecap:round}
+.dfig .fshell{fill:#8a5a3c;stroke:#e0b08a;stroke-width:1.4}
+.dfig .ftent path{fill:none;stroke-width:7;stroke-linecap:round}
+.dfig .fbird{fill:rgba(140,110,80,.55);stroke:rgba(255,236,200,.55)}
+.dfig .fdfly{fill:rgba(170,230,255,.22);stroke:rgba(200,245,255,.75);stroke-width:1}
+.dfig .fcic{fill:rgba(220,200,150,.18);stroke:rgba(240,220,170,.7);stroke-width:1}
+.dfig .fbfly1{fill:rgba(255,120,190,.55);stroke:#ffd166;stroke-width:1.2}
+.dfig .fbfly2{fill:rgba(120,170,255,.55);stroke:#ffd166;stroke-width:1.2}
+.dfig .fspot{fill:#ffd166;opacity:.85}
+.dfig .fbat{fill:hsl(var(--fh) 30% 18% / .85);stroke:hsl(var(--fh) 45% 45%);stroke-width:1.2}
+.dlook{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.dlook b{font-size:13px}.dlook p{margin:6px 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.vtab{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.18)}
+.vth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.vth .tag{margin-left:auto}
+.vtab table{width:100%;font-size:12.5px}.vtab td,.vtab th{padding:5px 6px;vertical-align:top}
+.vtab tr.on td{background:rgba(var(--a1),.16);color:var(--ink);font-weight:600}
+.vtab tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.vdet{margin:6px 0 10px}.vdet summary{cursor:pointer;font-size:13px;color:var(--ink2)}
+#tipbox{position:fixed;z-index:9999;max-width:min(340px,92vw);padding:10px 12px;border-radius:10px;background:rgba(18,14,10,.97);border:1px solid rgba(var(--a1),.55);box-shadow:0 12px 30px rgba(0,0,0,.55);color:var(--ink);font-size:12.5px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s;display:grid;gap:4px}
+#tipbox.on{opacity:1;transform:none}#tipbox b{font-size:13px;color:var(--acc2,#e2b468)}#tipbox span{color:var(--ink2)}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -4041,6 +4077,7 @@ E.selfTest = () => {
     T('Loja na ficha livre: compra pelo preço do livro, equipa e desconta o Gold$', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Shop', gold: 20000 }); const er = E.buy(S, c, 'armor-2', {}); const it = c.items[0]; const eq = it && E.equip(S, c, it.uid); return yes(!er && !eq && c.gold === 18000 && c.equip.armor === it.uid, (er || eq || '') + ' gold ' + c.gold); });
     T('Compras e equipamento viajam com a ficha do livro e são refeitos na mesa do mestre (Gold$ conferido)', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); E.buy(S, c, 'weapon-2', { dmgN: 2, dmgDie: 8 }); E.buy(S, c, 'defense-1', {}); E.buy(S, c, 'potion-1', { qty: 3 }); const w = c.items[0], d = c.items[1]; E.equip(S, c, w.uid); E.equip(S, c, d.uid); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); pk.shop.gold = 99999; const S2 = E.newState(); const c2 = E.unpackFicha(S2, pk); const w2 = c2.items.find(i => i.catId === 'weapon-2'); return yes(c2.items.length === 2 && w2 && w2.dmgDice && w2.dmgDice.n === 2 && c2.equip.weapons.length === 1 && c2.equip.defenses.length === 1 && c2.inventory.filter(i => i.catId === 'potion-1').reduce((s, i) => s + i.qty, 0) === c.inventory.filter(i => i.catId === 'potion-1').reduce((s, i) => s + i.qty, 0) && c2.gold === c.gold, `itens ${c2.items.length} gold ${c2.gold}/${c.gold}`); });
     T('Ficha livre: compras viajam e o Gold$ enviado é mantido', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'FS', gold: 50000 }); E.buy(S, c, 'armor-1', {}); E.equip(S, c, c.items[0].uid); const pk = JSON.parse(JSON.stringify(E.packFicha(c))); const c2 = E.unpackFicha(E.newState(), pk); return yes(c2.free && c2.items.length === 1 && c2.equip.armor && c2.gold === c.gold, `gold ${c2.gold}/${c.gold}`); });
+    T('Quadro de vitalidade (p.21): 76% sem penalidade, 75% +1, 50% +2, 25% +3, 10% +4, 5% +5', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'V', base: { vit: 100, mana: 10, sta: 10, fdv: 10 } }); const out = []; for (const v of [100, 76, 75, 51, 50, 26, 25, 11, 10, 6, 5, 1]) { c.cur.vit = v; out.push(E.penalty(c)); } return yes(out.join(',') === '0,0,1,1,2,2,3,3,4,4,5,5', out.join(',')); });
     T('Nível acima de 50 na criação é limitado a 50', () => { const { S, d, T: TT } = totFull(50); d.level = 80; E.planFromTotals(d, S.settings, TT); return eq(d.level, 50); });
     T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
     T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
@@ -4054,6 +4091,77 @@ if (typeof module !== 'undefined' && require.main === module) {
   const bad = r.filter(x => !x.ok).length; console.log(`\n${r.length - bad}/${r.length} testes passaram.`); process.exit(bad ? 1 : 0);
 }
 })(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Aparência de cada linhagem pelo livro: o texto é o do livro (com a página) e os parâmetros desenham a figura
+   original do boneco de equipamento. Nada aqui é inventado além da forma do desenho. */
+window.LOOKS = {
+  BASTETI: { p: 63, skin: 'hsl(36 62% 42%)', eye: '#ffd23f', glow: 1, ears: 'cat', snout: 'cat', tail: 'cat', marks: 'stripes', bulk: 1.05,
+    d: ['Entre as tribos que floresceram sob a dádiva de Hufyra, destaca-se a linhagem dos Basteti, os filhos felinos da Besta Selvagem.', 'A miscigenação dos Basteti abrange arquétipos felinos como leões, tigres, onças e panteras, o que lhes confere grande variedade morfológica.', 'Conhecidos em todo Nethery como os “felinos de olhos brilhantes”, são reverenciados por sua sabedoria ancestral e temidos por sua ferocidade instintiva.'] },
+  GARUDA: { p: 65, skin: 'hsl(30 32% 40%)', eye: '#ffcf6b', ears: 'none', snout: 'beak', crest: 'feather', wings: 'bird', feathers: 1,
+    d: ['A linhagem Garuda é uma miscigenação aérea de águias, falcões, corujas, corvos, abutres, pardais e pombas, cada qual contribuindo com atributos específicos à tribo.', 'Carregam em seus corpos a leveza da brisa e em seus olhos o peso da sabedoria antiga.', 'Por serem a única tribo alada entre os Bestiais, os Garuda acreditam carregar uma missão divina: preservar e disseminar a história de sua raça e de Nethery como um todo.'] },
+  KITSUNE: { p: 67, skin: 'hsl(22 76% 50%)', eye: '#ffe08a', ears: 'fox', snout: 'fox', tail: 'fox', sc: 1.04, bulk: 0.9,
+    d: ['Frutos da miscigenação de diversas espécies de raposas, os Kitsune destacam-se por sua beleza serena e elegância natural.', 'Com corpos esguios e estatura elevada, são frequentemente vistos como manifestações de graça e sabedoria.'] },
+  LIZARU: { p: 69, skin: 'hsl(95 32% 30%)', eye: '#e8ff5a', ears: 'none', snout: 'croc', tail: 'reptile', marks: 'scales', claws: 1, bulk: 1.16,
+    d: ['Conhecidos como os devoradores insaciáveis, os Lizaru são descendentes de uma miscigenação brutal entre serpentes, lagartos e crocodilos.', 'Seu corpo é uma máquina de destruição natural: uma constituição física intimidadora, musculatura robusta, garras poderosas e um veneno extremamente letal, capaz de aniquilar qualquer outra raça com facilidade.'] },
+  NEZUMI: { p: 70, skin: 'hsl(30 16% 42%)', eye: '#1b1b1b', ears: 'mouse', snout: 'rodent', tail: 'rodent', sc: 0.94,
+    d: ['Frutos de uma miscigenação que inclui ratazanas, capivaras, castores, guaxinins e esquilos, os Nezumi são conhecidos pelas demais linhagens como os Dentes Serrilhados — uma alusão à sua tenacidade implacável.'] },
+  URSAIN: { p: 72, skin: 'hsl(25 36% 27%)', eye: '#2a1a10', ears: 'bear', snout: 'bear', bulk: 1.3, sc: 1.05,
+    d: ['Conhecidos como os Grandes Guardiões, os Ursain representam a miscigenação de todas as espécies de ursos.', 'Com sua presença majestosa e firmeza de princípios, a Tribo Ursain representa o equilíbrio entre força bruta e compaixão serena.'] },
+  ALPHYR: { p: 94, skin: 'hsl(145 55% 24%)', hair: '#0b0b10', hairStyle: 'long', eye: '#9dffb0', ears: 'elf', antlers: 1, sc: 1.06, bulk: 0.9,
+    d: ['Fisicamente, os Alphyr são a linhagem élfica de maior estatura.', 'Esbeltos e de postura altiva, possuem pele de um verde profundo, cabelos negros como a noite e majestosas galhadas que se desenvolvem ao longo da vida — quanto mais antigo o Alphyr, mais imponentes são suas ramificações.'] },
+  TYREON: { p: 96, skin: 'hsl(30 34% 58%)', hair: '#3a2614', hairStyle: 'short', eye: '#3f6b3a', ears: 'elf', sc: 0.95, bulk: 1.04,
+    d: ['Fisicamente, os Elfos são esbeltos e elegantes, com uma constituição menos robusta que a de outras raças (p.93).', 'Fisicamente, os Tyreon não são imponentes em tamanho, mas destacam-se por sua constituição física admirável.'] },
+  VALKAN: { p: 98, skin: 'hsl(28 36% 38%)', hair: '#e86aa8', hairStyle: 'long', eye: '#ffd36b', ears: 'elf', flowers: 1, marks: 'wood', bulk: 0.92,
+    d: ['Fisicamente, os Valkan são considerados os mais belos entre os elfos — a própria essência da natureza parece manifestar-se em suas formas.', 'Possuem cabelos longos com tonalidades tão diversas quanto as flores que cultivam, e suas peles, igualmente variáveis, assemelham-se à textura lenhosa da madeira, conferindo-lhes resistência sobrenatural.', 'Um traço marcante dessa linhagem é a presença de flores naturais que crescem harmoniosamente entre seus cabelos, dando-lhes uma aparência mágica e etérea.'] },
+  GLAEM: { p: 106, skin: 'hsl(200 30% 76%)', hair: '#cfe9ff', hairStyle: 'short', eye: '#7fdcff', glow: 1, ears: 'elf', wings: 'dragonfly', sc: 0.7, bulk: 0.88,
+    d: ['Embora todas as Fadas possuam baixa estatura, os Glaem situam-se na média entre as linhagens feéricas.', 'São esguios, porém, elegantes, e ostentam um par de asas cintilantes semelhantes às de uma libélula (p.107).'] },
+  OBRYN: { p: 109, skin: 'hsl(255 14% 68%)', hair: '#2b2540', hairStyle: 'short', eye: '#c7b8ff', ears: 'elf', wings: 'cicada', sc: 0.76, bulk: 0.86,
+    d: ['Os Obryn detêm a maior estatura dentre todas as Fadas, embora isso ainda os mantenha pequenos em comparação com outras raças.', 'Seu corpo é esbelto, e suas asas assemelham-se às de uma cigarra.'] },
+  NICX: { p: 110, skin: 'hsl(330 42% 80%)', hair: '#ffd166', hairStyle: 'long', eye: '#ff7ab8', ears: 'elf', wings: 'butterfly', sc: 0.64, bulk: 0.9,
+    d: ['Fisicamente, os Nicx são a linhagem de menor estatura entre as Fadas, mas são amplamente reconhecidos como os mais belos, graciosos e encantadores.', 'Suas asas assemelham-se às de borboletas, ostentando cores extravagantes e variadas, que reforçam seu magnetismo natural.'] },
+  AKIRY: { p: 118, skin: 'hsl(14 72% 45%)', eye: '#ffe066', ears: 'none', nose: 'long', sc: 0.74, bulk: 1.1,
+    d: ['Embora sejam a raça de menor estatura, os Goblins são incrivelmente poderosos fisicamente — são os mais fortes e ágeis entre todas as raças (p.117).', 'Fisicamente, os Akiry distinguem-se por sua pele em tons que variam do vermelho ao laranja, pelo nariz alongado e pela ausência de orelhas visíveis.'] },
+  MOGART: { p: 120, skin: 'hsl(278 32% 22%)', eye: '#ffef8a', ears: 'goblin', tusks: 1, sc: 0.84, bulk: 1.22,
+    d: ['Os Mogart apresentam tons de pele que variam entre o preto e o roxo, além de duas presas inferiores proeminentes e uma constituição física robusta.', 'São a linhagem Goblin de maior estatura, sendo que, em raros casos, indivíduos adultos podem atingir até um metro e oitenta de altura — embora a maioria permaneça dentro do padrão médio da raça.'] },
+  SKRIX: { p: 122, skin: 'hsl(96 44% 38%)', eye: '#ffef8a', ears: 'goblinLong', nose: 'pointy', sc: 0.72, bulk: 1.02,
+    d: ['Os Skrix formam a linhagem Goblin mais numerosa e são facilmente reconhecíveis por seu tom de pele esverdeado, orelhas e nariz alongados e pontiagudos.'] },
+  BAZUK: { p: 130, skin: 'hsl(24 30% 13%)', hair: '#050505', hairStyle: 'crop', eye: '#2bff7a', glow: 1, sc: 1.05, bulk: 1.14,
+    d: ['Devido ao seu estilo de vida, os Bazuk possuem uma constituição física robusta, o que lhes garante resistência, força e uma saúde significativamente superior às demais linhagens humanas.', 'De estatura elevada, pele de tonalidade extremamente negra e olhos intensamente verdes, os Bazuk representam uma força militar poderosa e implacável.'] },
+  GLAEVOR: { p: 132, skin: 'hsl(28 50% 80%)', hair: '#f2d06b', hairStyle: 'short', eye: '#3fa9ff', glow: 1,
+    d: ['Fisicamente, os Glaevor possuem pele clara, cabelos loiros e olhos de um azul intensamente vívido.'] },
+  INORAK: { p: 133, skin: 'hsl(24 42% 72%)', hair: '#5a3a22', hairStyle: 'short', eye: '#7a4a24',
+    d: ['Fisicamente, os Inorak possuem pele caucasiana e olhos castanhos.'] },
+  JHAFFE: { p: 134, skin: 'hsl(26 42% 30%)', hair: '#0d0a08', hairStyle: 'straight', eye: '#3b2412',
+    d: ['A linhagem dos Jhaffe possui tom de pele escuro, cabelos lisos, e originou-se nas regiões desérticas — ambientes inóspitos que representam um desafio severo à maioria das raças.'] },
+  NYPPON: { p: 135, skin: 'hsl(32 44% 80%)', hair: '#050505', hairStyle: 'straight', eye: '#1b1410', almond: 1, bulk: 0.9,
+    d: ['A linhagem dos Nyppon não apenas herdou as características físicas de sua ancestral — como o tom de pele claro, cabelos pretos e lisos, olhos puxados e um corpo esbelto —, mas também sua sabedoria, que preza pelo equilíbrio entre corpo e mente.'] },
+  MEGALO: { p: 143, skin: 'hsl(205 16% 46%)', belly: 'hsl(205 20% 78%)', eye: '#0b0b0b', ears: 'fin', dorsal: 1, gills: 1, sc: 1.1, bulk: 1.3,
+    d: ['Fisicamente, os Megalo se destacam por sua estatura colossal — podendo atingir até três metros de altura na fase adulta — e por sua constituição híbrida com diversas espécies de tubarões, o que lhes confere força, resistência e uma fisiologia voltada para o combate prolongado.'] },
+  NEREYO: { p: 145, skin: 'hsl(332 36% 36%)', eye: '#ffd36b', ears: 'fin', tentacles: 1, shell: 1,
+    d: ['Fisicamente, os Nereyo apresentam uma morfologia incomum que pode incluir traços de moluscos, crustáceos e outras criaturas abissais.', 'Essa característica confere-lhes uma aparência desconcertante para as demais raças, especialmente pela presença de membros adicionais — braços, tentáculos ou apêndices — que lhes permitem executar múltiplas tarefas físicas com notável eficiência.'] },
+  SYREN: { p: 147, skin: 'hsl(174 50% 40%)', hair: '#c45cff', hairStyle: 'long', eye: '#ffe36b', ears: 'fin', marks: 'scales', bulk: 0.96,
+    d: ['Fisicamente, os Syren exibem uma constituição equilibrada e esteticamente atraente, sendo reconhecidos por sua elegância natural.', 'Seus cabelos e escamas manifestam uma impressionante diversidade cromática, refletindo a beleza glorificada de sua divindade.'] },
+  EFREET: { p: 81, skin: 'hsl(6 58% 25%)', eye: '#ff5a2b', glow: 1, horns: 'big', tail: 'devilThick', longArms: 1, bulk: 1.16, sc: 1.04,
+    d: ['Com aparência intimidadora, os Efreet se destacam por não possuírem asas como outras linhagens demoníacas, embora ainda sejam capazes de voar por meios sobrenaturais.', 'Suas caudas são espessas e longas, e os braços, anormalmente grandes e alongados, conferem-lhes uma força corporal devastadora, tornando-os adversários temíveis em combate corpo a corpo.'] },
+  DAJHAL: { p: 82, skin: 'hsl(350 44% 30%)', eye: '#ffde59', glow: 1, horns: 'normal', wings: 'devilBig', sc: 0.88,
+    d: ['Embora sejam os menores em estatura entre os Devil, os Dajhal possuem grandes e longas asas, e notavelmente não apresentam cauda.'] },
+  PHERMION: { p: 83, skin: 'hsl(300 14% 28%)', eye: '#c6ff4d', glow: 1, wings: 'devilTiny', tail: 'devil', obese: 1, bulk: 1.12,
+    d: ['Embora possuam uma aparência grotescamente obesa, os Phermion são implacáveis diante de qualquer coisa que desperte seu interesse.', 'Entre todos os Devil, são os únicos que não possuem chifres, e suas asas são desproporcionalmente pequenas — quase ridículas —, embora ainda assim consigam voar por meios sobrenaturais.'] },
+  XEMOSH: { p: 84, skin: 'hsl(258 10% 52%)', eye: '#e8e8ff', glow: 1, horns: 'small', wings: 'devilShort', tail: 'devilThin', bulk: 0.86,
+    d: ['Apesar de possuírem corpos esbeltos e aparentemente frágeis, os Xemosh são seres de imenso poder.', 'Seus chifres são pequenos, suas caudas longas e finas, e suas asas curtas, mas isso não diminui sua letalidade.'] },
+  VASHEL: { p: 85, skin: 'hsl(286 40% 50%)', hair: '#1a0a24', hairStyle: 'long', eye: '#ff9df0', glow: 1, horns: 'elegant', wings: 'devil2', tail: 'devil', feminine: 1, bulk: 0.9,
+    d: ['Diferente das demais castas demoníacas, os Vashel possuem dois pares de asas e são incontestavelmente os mais belos e encantadores entre os Devil.', 'Sua aparência é etérea e sedutora, com a esmagadora maioria composta por indivíduos do sexo feminino.'] }
+};
+/* sem linhagem escolhida: traços gerais da raça */
+window.LOOKS_RACE = {
+  BESTIAL: { skin: 'hsl(30 30% 38%)', ears: 'cat', snout: 'cat', tail: 'cat', d: ['Conhecidos como "filhos da besta", formam uma raça miscigenada e diversificada, com inúmeras variantes físicas, tamanhos e formas (p.62).'] },
+  ELFO: { skin: 'hsl(30 34% 60%)', ears: 'elf', bulk: 0.92, d: ['Fisicamente, os Elfos são esbeltos e elegantes, com uma constituição menos robusta que a de outras raças (p.93).'] },
+  FADA: { skin: 'hsl(300 30% 78%)', ears: 'elf', wings: 'dragonfly', sc: 0.7, bulk: 0.88, d: ['Esse efeito de glamour pode ser suspenso pelas próprias Fadas ao ocultarem suas exuberantes asas espectrais — sua principal fonte de encantamento (p.105).', 'Embora todas as Fadas possuam baixa estatura… (p.106)'] },
+  GOBLIN: { skin: 'hsl(96 40% 36%)', ears: 'goblin', sc: 0.74, bulk: 1.06, d: ['Embora sejam a raça de menor estatura, os Goblins são incrivelmente poderosos fisicamente — são os mais fortes e ágeis entre todas as raças (p.117).'] },
+  HUMANO: { skin: 'hsl(26 40% 62%)', hair: '#3a2614', hairStyle: 'short', d: ['Mesmo sem herdarem todas as características físicas de seu criador — como as asas de Eidryn — acredita-se que, no ápice de sua evolução, um humano pode manifestar até quatro pares de asas (p.129).'] },
+  'TRITÃO': { skin: 'hsl(190 40% 40%)', ears: 'fin', marks: 'scales', d: ['…Kelyra presenteou seus filhos com a capacidade de viverem plenamente submersos, em qualquer corpo aquático abundante (p.142).'] },
+  DEVIL: { skin: 'hsl(352 44% 30%)', horns: 'normal', wings: 'devilShort', tail: 'devil', d: ['Escolha a casta para ver a descrição exata do livro (p.80–86).'] }
+};
 </script>
 <script>/* ===================== NETHERY — MESA AUTOMATIZADA · INTERFACE ===================== */
 {
@@ -4339,6 +4447,7 @@ function render() {
   if (UI.view === 'ficha' && !S.chars[UI.charId]) UI.view = 'personagens';
   $('main').innerHTML = installBar() + VIEWS[UI.view]();
   decorate($('main'));
+  for (const el of document.querySelectorAll('main [title], #rail [title], #mtab [title]')) { el.dataset.tip = el.title; if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', el.title); el.removeAttribute('title'); }
   fitMap();
   
   for (const l of document.querySelectorAll('main .log.chat')) l.scrollTop = l.scrollHeight;
@@ -4911,6 +5020,7 @@ function recoverySources(c) {
 function selPanel(c) {
   return `<div class="card"><div class="row" style="justify-content:space-between"><div class="row" style="flex-wrap:nowrap">${token(c)}<h3>${esc(c.name)}</h3></div><div class="row"><button class="btn s" data-a="openFicha" data-id="${c.id}">Ficha</button><button class="btn s q" data-a="selC" data-id="">×</button></div></div>
   <div class="kv" style="margin:8px 0"><div><small>ICT base</small><b>${E.ictBase(c)}</b></div><div><small>Tenacidade</small><b>${E.tenacity(c)}%</b></div><div><small>Penalidade</small><b>+${E.penalty(c)}</b></div><div><small>Ações</small><b class="num">${c.cs.act.off}/${c.cs.act.def}/${c.cs.act.spec}</b></div></div>
+  ${E.isCreature(c) ? '' : `<details class="vdet" ${E.penalty(c) || c.cur.vit <= 0 ? 'open' : ''}><summary>Quadro de vitalidade e dificuldade</summary>${vitTable(c, true)}</details>`}
   <div class="row">
     <button class="btn s" data-a="gmStatus" data-id="${c.id}">Aplicar status</button>
     <button class="btn s" data-a="gmDamage" data-id="${c.id}">Dano / perda / cura</button>
@@ -5411,6 +5521,21 @@ function fichaMap(c) {
   if (!list.includes(c)) list.push(c);
   return mapCard(list, { viewer: c.id, readonly: true });
 }
+/* Quadro de vitalidade (p.21–22): penalidade nas dificuldades conforme a % de VIT atual; incapacitação e morte */
+const VIT_ROWS = [[76, 100, 0, '100% a 76%', 'sem penalidades'], [51, 75, 1, '75% a 51%', '+1 em suas dificuldades'], [26, 50, 2, '50% a 26%', '+2 em suas dificuldades'], [11, 25, 3, '25% a 11%', '+3 em suas dificuldades'], [6, 10, 4, '10% a 6%', '+4 em suas dificuldades'], [0, 5, 5, '5% a 0%', '+5 em suas dificuldades']];
+function vitTable(c, compact) {
+  if (!c || (E.isCreature(c) && !(c.cmech && c.cmech.penalties))) return '';
+  const max = E.maxRes(c, 'vit'), cur = c.cur.vit, pct = max > 0 ? Math.max(0, Math.round(cur / max * 1000) / 10) : 0;
+  const raw = cur <= 0 ? -1 : pct >= 76 ? 0 : pct >= 51 ? 1 : pct >= 26 ? 2 : pct >= 11 ? 3 : pct >= 6 ? 4 : 5; const pen = E.penalty(c);
+  const why = raw > 0 && pen === 0 ? (c.cs && c.cs.ignorePen ? 'ignorada até o fim da rodada (2 FDV ou Anesthesia Capsule)' : E.hasGem(c, 'MORPHINE') ? 'ignorada pela gemstone MORPHINE' : E.hasMech(c, 'ignorePenalty') ? 'ignorada pela Nature Devil' : 'ignorada') : '';
+  const death = -2 * E.attr(c, 'VIG');
+  const rows = VIT_ROWS.map(([lo, hi, n, faixa, efeito]) => { const v = Math.round(max * lo / 100); const on = raw === n; return `<tr class="${on ? 'on' : ''}"><td>${faixa}</td><td class="n">${n ? `${Math.round(max * hi / 100)}–${v}` : `${max}–${v}`}</td><td>${efeito}${on && why ? ` <span class="tag s">${esc(why)}</span>` : ''}</td></tr>`; }).join('');
+  return `<div class="vtab ${compact ? 'cmp' : ''}"><div class="vth"><b>Quadro de vitalidade</b><span class="tiny mute">p.21–22</span><span class="tag ${raw > 0 && pen ? 'm' : raw < 0 ? 'e' : 's'}">VIT ${cur}/${max} · ${pct}% · ${raw < 0 ? 'incapacitado' : pen ? `+${pen} nas dificuldades` : 'sem penalidade'}</span></div>
+    <table><tr><th>VIT atual</th><th class="n">Pontos</th><th>Dificuldade</th></tr>${rows}
+    <tr class="${cur <= 0 && cur > death ? 'on' : ''}"><td>0 ou menos</td><td class="n">≤ 0</td><td>incapacitado: não declara nem executa ações; com VIT positiva de novo, 2 FDV para recobrar a consciência</td></tr>
+    <tr class="${cur <= death ? 'on' : ''}"><td>−2 × VIG</td><td class="n">≤ ${death}</td><td>morte</td></tr></table>
+    <p class="tiny mute">2 pontos de FDV ignoram essas penalidades até o final da rodada (p.21 [2]). Criaturas não sofrem penalidades.</p></div>`;
+}
 function fichaMain(c) {
   if (E.isCreature(c)) {
     const t = ND.CRE_TYPES[c.ctype]; const sp = ND.SPECIAL_CRE[c.ctype];
@@ -5424,7 +5549,7 @@ function fichaMain(c) {
   const caps = E.effectCaps(c);
   return `<div class="grid g2">
   <div class="card"><h3>Atributos ${c.attrReserve ? `<span class="tag m">${c.attrReserve} ponto(s) para distribuir</span>` : ''}</h3><div class="attrgrid">${ND.ATTRS.map(a => `<div class="sub"><small class="mute">${ND.ATTR_NAMES[a]}</small><b style="font-size:22px">${c.attrs[a]}</b>${c.attrReserve ? `<button class="btn s" data-a="spA" data-a2="${a}">+1</button>` : ''}</div>`).join('')}</div>
-  <h3 style="margin-top:14px">Recursos</h3>${bars(c)}<div class="row" style="margin-top:8px"><button class="btn s" data-a="gmResOut" data-id="${c.id}">Ajustar</button></div>
+  <h3 style="margin-top:14px">Recursos</h3>${bars(c)}<div class="row" style="margin-top:8px"><button class="btn s" data-a="gmResOut" data-id="${c.id}">Ajustar</button></div>${vitTable(c)}
   <div class="kv" style="margin-top:12px"><div><small>ICT base (AGI+RAC+bônus)</small><b>${E.ictBase(c)}</b></div><div><small>Tenacidade</small><b>${E.tenacity(c)}%</b></div><div><small>Penalidade atual</small><b>+${E.penalty(c)}</b></div><div><small>Gold$</small><b>${c.gold}</b></div></div>
   <p class="tiny mute">Limite de uso em efeitos: VIT ${caps.vit} · Mana ${caps.mana} · Stamina ${caps.sta} (VIG/MAG/FOR × 2, p.21–24).</p></div>
   <div class="card"><h3>Conhecimentos ${c.knowReserve ? `<span class="tag m">${c.knowReserve} ponto(s) reservado(s)</span>` : ''}</h3>
@@ -5517,41 +5642,79 @@ function dollSlotHTML(s) {
   const x = s.item; const r = x && x.rarity ? RAR_CLS[x.rarity] || '' : ''; const gs = x ? E.gemSlots(x) : 0; const gn = x ? (x.gems || []).length : 0;
   return `<button class="dslot ${x ? 'on ' + r : ''}" data-a="dollSlot" data-s="${s.k}" aria-label="${esc(s.label)}: ${x ? esc(x.name) : 'vazio'}">${slotIco(s.ico)}<span class="dsn">${x ? esc(x.name) : esc(s.label)}</span>${x && (gs || gn) ? `<span class="dgem">${Array.from({ length: Math.max(gs, gn) }, (_, i) => `<i class="${i < gn ? 'f' : ''}"></i>`).join('')}</span>` : ''}${!x ? '<span class="dplus">+</span>' : ''}</button>`;
 }
-/* figura original em SVG, conforme a raça escolhida na criação; peças equipadas aparecem por cima */
+/* figura original em SVG desenhada a partir da descrição do livro de cada raça e linhagem (window.LOOKS);
+   peças equipadas aparecem por cima */
+/* com linhagem: só os traços descritos para a linhagem (nada herdado de outra); sem linhagem: traços gerais da raça */
+const lookOf = c => Object.assign({ skin: 'hsl(210 12% 46%)', eye: '#f4ecd8' }, ((window.LOOKS || {})[c.lineage] && ND.LINEAGES[c.lineage] && (!c.race || ND.LINEAGES[c.lineage].race === c.race)) ? window.LOOKS[c.lineage] : ((window.LOOKS_RACE || {})[c.race] || {}));
 function dollFigure(c) {
-  const race = c.race; const e = c.equip || {}; const acc = E.attachedAcc(c);
+  const L = lookOf(c); const e = c.equip || {}; const acc = E.attachedAcc ? E.attachedAcc(c) : [];
   const has = s => acc.some(a => a.sub === s); const art = acc.some(a => a.sub === 'Artefato');
-  const hue = { HUMANO: 28, ELFO: 140, FADA: 300, GOBLIN: 95, BESTIAL: 22, 'TRITÃO': 190, DEVIL: 352 }[race] ?? 210;
-  const sc = race === 'GOBLIN' ? 0.84 : race === 'FADA' ? 0.92 : 1; const W = (e.weapons || []).length; const D = (e.defenses || []).length;
-  const G = `url(#dfg${c.id})`;
-  const limbs = 'M66 92 L54 140 L50 180 M134 92 L146 140 L150 180 M89 188 L85 250 L83 300 M111 188 L115 250 L117 300';
-  const sword = x => `<g class="fgear fweap"><path d="M${x} 176 L${x - 4} 66 L${x} 52 L${x + 4} 66 Z"/><path d="M${x} 66 V172" class="fedge"/><rect x="${x - 13}" y="174" width="26" height="5" rx="2"/><rect x="${x - 3}" y="179" width="6" height="16" rx="2" class="fgrip"/><circle cx="${x}" cy="198" r="4"/></g>`;
-  const back = `${race === 'FADA' ? '<path class="fwing" d="M86 96C42 40 6 72 20 116c10 30 46 30 66 4z M114 96c44-56 80-24 66 20-10 30-46 30-66 4z M88 124C52 134 38 172 64 182c18 6 28-20 28-42z M112 124c36 10 50 48 24 58-18 6-28-20-28-42z"/>' : ''}
-    ${art ? '<path class="fcape" d="M70 86 L130 86 L148 292 Q100 304 52 292 Z"/>' : ''}
-    ${race === 'BESTIAL' ? '<path class="flimbo" d="M118 184c34 8 50 40 36 70"/><path class="flimb" style="stroke:' + G + ';stroke-width:9" d="M118 184c34 8 50 40 36 70"/>' : ''}
-    ${race === 'DEVIL' ? '<path class="ftail" d="M116 186c30 20 40 50 26 82"/><path class="fhorn" d="M142 266l12 6-14 12z"/>' : ''}
-    ${e.standard ? '<g class="fgear fstd"><path d="M36 40 V314" class="fpole"/><path class="fflag" d="M38 44h56l-12 22 12 22H38z"/><circle cx="36" cy="38" r="5"/></g>' : ''}`;
-  const body = `<path class="flimbo" d="${limbs}"/><path class="flimb" style="stroke:${G}" d="${limbs}"/>
-    <path class="fbody" d="M66 84 Q100 72 134 84 L131 148 Q127 172 119 192 L81 192 Q73 172 69 148 Z"/>
-    <path class="fshade" d="M84 112 Q100 120 116 112 M100 98 V150"/><rect class="fbelt" x="76" y="166" width="48" height="9" rx="3"/>
-    <rect class="fbody" x="92" y="60" width="16" height="18" rx="5"/>
-    <circle class="fbody" cx="50" cy="184" r="8"/><circle class="fbody" cx="150" cy="184" r="8"/>
+  const id = String(c.id || 'x').replace(/[^\w-]/g, ''); const SK = `url(#dsk${id})`;
+  const sc = L.sc || 1, bk = L.bulk || 1; const W = (e.weapons || []).length, D = (e.defenses || []).length;
+  const la = !!L.longArms; const hy = la ? 218 : 184, hxl = la ? 44 : 50, hxr = la ? 156 : 150;
+  const limbs = la ? 'M66 92 L50 150 L44 214 M134 92 L150 150 L156 214 M89 188 L85 250 L83 300 M111 188 L115 250 L117 300' : 'M66 92 L54 140 L50 180 M134 92 L146 140 L150 180 M89 188 L85 250 L83 300 M111 188 L115 250 L117 300';
+  const mirror = g => `<g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g>`;
+  const wingSet = (path, s, cls, dy) => mirror(`<g transform="translate(100 ${96 + (dy || 0)}) scale(${s}) translate(-100 -96)"><path class="${cls}" d="${path}"/></g>`);
+  const BAT = 'M90 94 L32 30 L38 60 L14 64 L30 84 L10 100 L40 104 L34 128 L90 112 Z M32 30 L58 104 M14 64 L60 106 M10 100 L62 108';
+  const wings = { bird: mirror('<path class="fwing fbird" d="M88 96 Q60 36 6 48 L18 58 L4 68 L18 76 L6 88 L22 94 L12 106 L30 108 L24 122 L42 120 L42 134 L60 124 L88 120 Z"/><path class="fline" style="stroke:rgba(255,240,210,.45)" d="M84 100 L16 62 M84 106 L14 84 M84 112 L26 106 M86 116 L44 126"/>'),
+    dragonfly: mirror('<ellipse class="fwing fdfly" cx="58" cy="90" rx="44" ry="8" transform="rotate(-18 58 90)"/><ellipse class="fwing fdfly" cx="60" cy="112" rx="38" ry="7" transform="rotate(14 60 112)"/>'),
+    cicada: mirror('<path class="fwing fcic" d="M88 96 Q40 58 20 82 Q36 106 88 104 Z M86 108 Q48 106 38 128 Q60 130 86 114 Z M30 84 L86 100 M44 120 L84 110"/>'),
+    butterfly: mirror('<path class="fwing fbfly1" d="M88 98 Q50 30 18 50 Q6 78 40 100 Q60 108 88 104 Z"/><path class="fwing fbfly2" d="M88 108 Q56 104 40 128 Q38 150 60 146 Q80 138 88 114 Z"/><circle cx="44" cy="70" r="6" class="fspot"/><circle cx="58" cy="128" r="4" class="fspot"/>'),
+    devilBig: wingSet(BAT, 1.1, 'fwing fbat'), devilShort: wingSet(BAT, 0.6, 'fwing fbat'), devilTiny: wingSet(BAT, 0.3, 'fwing fbat'),
+    devil2: wingSet(BAT, 0.95, 'fwing fbat', -6) + wingSet(BAT, 0.58, 'fwing fbat', 36) }[L.wings] || '';
+  const tails = { cat: `<path class="ftl" style="stroke:${SK};stroke-width:7" d="M118 186 Q152 196 150 232 Q148 258 130 262"/>`,
+    fox: `<path class="fbody" d="M116 184 Q168 190 164 248 Q154 282 126 270 Q152 250 140 218 Q132 202 116 196 Z"/><path class="ftip" d="M164 248 Q154 282 126 270 Q146 262 156 246 Z"/>`,
+    reptile: `<path class="fbody" d="M110 184 Q150 208 160 278 L170 304 Q138 272 118 200 Z"/>`,
+    rodent: '<path class="ftl frod" d="M116 188 Q162 212 150 262 Q140 300 172 312"/>',
+    devil: '<path class="ftl fdt" d="M116 186c30 20 40 50 26 82"/><path class="fhorn" d="M142 266l13 5-13 13z"/>',
+    devilThick: '<path class="ftl fdt" style="stroke-width:11" d="M114 184c40 22 52 62 34 104"/><path class="fhorn" d="M148 286l18 6-18 18z"/>',
+    devilThin: '<path class="ftl fdt" style="stroke-width:3" d="M116 186c34 26 30 70 50 112"/><path class="fhorn" d="M164 294l9 4-9 8z"/>' }[L.tail] || '';
+  const hairBack = L.hairStyle === 'long' ? `<path style="fill:${L.hair}" d="M79 38 Q74 94 66 124 L86 112 Q92 80 100 76 Q108 80 114 112 L134 124 Q126 94 121 38 Z"/>` : '';
+  const back = `${wings}${art ? '<path class="fcape" d="M70 86 L130 86 L148 292 Q100 304 52 292 Z"/>' : ''}${L.dorsal ? `<path class="fbody" d="M104 82 L134 34 L128 92 Z"/>` : ''}
+    ${L.tentacles ? `<g class="ftent">${['M74 150 Q36 170 42 226 Q46 250 30 264', 'M78 168 Q52 196 62 246 Q66 268 54 284', 'M126 150 Q164 170 158 226 Q154 250 170 264', 'M122 168 Q148 196 138 246 Q134 268 146 284'].map(d => `<path style="stroke:${SK}" d="${d}"/>`).join('')}</g>` : ''}
+    ${tails}${hairBack}${e.standard ? '<g class="fgear fstd"><path d="M36 40 V314" class="fpole"/><path class="fflag" d="M38 44h56l-12 22 12 22H38z"/><circle cx="36" cy="38" r="5"/></g>' : ''}`;
+  const torso = L.feminine ? 'M68 84 Q100 74 132 84 L126 132 Q114 150 120 170 Q124 182 122 192 L78 192 Q76 182 80 170 Q86 150 74 132 Z' : 'M66 84 Q100 72 134 84 L131 148 Q127 172 119 192 L81 192 Q73 172 69 148 Z';
+  const ears = { elf: 'M82 44 L58 30 L81 56 Z M118 44 L142 30 L119 56 Z', goblin: 'M82 42 L50 34 L80 56 Z M118 42 L150 34 L120 56 Z', goblinLong: 'M82 42 L36 24 L80 58 Z M118 42 L164 24 L120 58 Z',
+    cat: 'M84 30 L80 6 L98 24 Z M116 30 L120 6 L102 24 Z', fox: 'M84 32 L74 0 L100 24 Z M116 32 L126 0 L100 24 Z', fin: 'M81 42 L62 32 L64 54 L81 54 Z M119 42 L138 32 L136 54 L119 54 Z' }[L.ears] || '';
+  const roundEars = L.ears === 'bear' ? '<circle class="fbody" cx="83" cy="26" r="8"/><circle class="fbody" cx="117" cy="26" r="8"/>' : L.ears === 'mouse' ? '<circle class="fbody" cx="79" cy="28" r="11"/><circle class="fbody" cx="121" cy="28" r="11"/><circle class="finner" cx="79" cy="28" r="6"/><circle class="finner" cx="121" cy="28" r="6"/>' : '';
+  const snout = { cat: '<path class="fnose" d="M97 52 h6 l-3 4 z"/><path class="fline" d="M100 56 q-4 4 -8 2 M100 56 q4 4 8 2"/>', fox: '<path class="fmuz" d="M90 50 Q100 72 110 50 Q100 56 90 50 Z"/><circle class="fnose" cx="100" cy="66" r="2.6"/>',
+    croc: '<path class="fbody" d="M86 50 L100 78 L114 50 Z"/><path class="fteeth" d="M90 56 l2 4 l2 -4 l2 4 l2 -4 M104 56 l2 4 l2 -4 l2 4 l2 -4"/>', beak: '<path class="fbeak" d="M93 46 L100 66 L107 46 Z"/>',
+    rodent: '<ellipse class="fmuz" cx="100" cy="56" rx="8" ry="6"/><circle class="fnose" cx="100" cy="52" r="2.4"/><rect class="ftooth" x="97.5" y="60" width="5" height="6" rx="1"/>', bear: '<ellipse class="fmuz" cx="100" cy="56" rx="10" ry="7"/><ellipse class="fnose" cx="100" cy="52" rx="3.4" ry="2.4"/>' }[L.snout] || '';
+  const nose = L.nose === 'long' ? '<path class="fbody" d="M97 44 L100 66 L104 48 Z"/>' : L.nose === 'pointy' ? '<path class="fbody" d="M98 44 L92 68 L104 50 Z"/>' : '';
+  const eye = (x) => L.almond ? `<ellipse cx="${x}" cy="43" rx="3.6" ry="1.4" style="fill:${L.eye}"/>` : `${L.glow ? `<circle cx="${x}" cy="43" r="5.4" style="fill:${L.eye};opacity:.35"/>` : ''}<circle cx="${x}" cy="43" r="2.6" style="fill:${L.eye}"/>`;
+  const hairFront = !L.hair ? '' : L.hairStyle === 'straight' ? `<path style="fill:${L.hair}" d="M79 40 Q80 18 100 18 Q120 18 121 40 L121 64 L114 64 L114 38 Q100 30 86 38 L86 64 L79 64 Z"/>` : L.hairStyle === 'crop' ? `<path style="fill:${L.hair}" d="M81 36 Q84 22 100 21 Q116 22 119 36 Q110 28 100 29 Q90 28 81 36 Z"/>` : `<path style="fill:${L.hair}" d="M80 42 Q82 19 100 19 Q118 19 120 42 Q110 30 100 32 Q90 30 80 42 Z"/>`;
+  const marks = { stripes: '<path class="fmark" d="M80 100 l12 6 M78 120 l14 6 M80 140 l12 6 M120 100 l-12 6 M122 120 l-14 6 M120 140 l-12 6 M90 26 l4 8 M110 26 l-4 8 M100 24 v8"/>', scales: `<path style="fill:url(#dsc${id})" d="${torso}"/>`, wood: '<path class="fmark fwood" d="M84 92 q6 30 -2 60 q-4 20 4 36 M100 96 q-6 30 2 60 q4 20 -2 34 M116 92 q-6 30 2 60 q4 20 -4 36"/>', feather: '' }[L.marks] || '';
+  const feathers = L.feathers ? '<path class="fmark" d="M86 104 l14 8 l14 -8 M86 120 l14 8 l14 -8 M88 136 l12 7 l12 -7"/>' : '';
+  const horns = { normal: '<path class="fhorn" d="M86 30c-10-10-10-24-2-32 0 12 6 18 12 24z M114 30c10-10 10-24 2-32 0 12-6 18-12 24z"/>', big: '<path class="fhorn" d="M84 30c-18-8-22-30-10-44-2 16 6 28 18 36z M116 30c18-8 22-30 10-44 2 16-6 28-18 36z"/>', small: '<path class="fhorn" d="M88 28 L85 14 L94 24 Z M112 28 L115 14 L106 24 Z"/>', elegant: '<path class="fhorn" d="M88 28 Q74 8 56 4 Q74 14 92 26 Z M112 28 Q126 8 144 4 Q126 14 108 26 Z"/>' }[L.horns] || '';
+  const top = `${L.antlers ? '<path class="fantler" d="M90 26 L82 6 L72 -4 M82 6 L86 -6 M84 14 L70 12 M110 26 L118 6 L128 -4 M118 6 L114 -6 M116 14 L130 12"/>' : ''}
+    ${L.flowers ? [[84, 28, '#ff7ab8'], [116, 26, '#ffd166'], [97, 20, '#b28dff'], [124, 40, '#ff9f6b']].map(([x, y, col]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="3.4" ry="1.8" cx="3" transform="rotate(${a})" style="fill:${col}"/>`).join('')}<circle r="1.6" fill="#fff3b0"/></g>`).join('') : ''}
+    ${L.crest === 'feather' ? '<path class="fbody" d="M96 22 Q100 0 114 -2 Q104 10 104 22 Z"/>' : ''}${horns}`;
+  const body = `<path class="flimbo" d="${limbs}"/><path class="flimb" style="stroke:${SK}" d="${limbs}"/>
+    <path class="fbody" d="${torso}"/>${L.obese ? `<ellipse class="fbody" cx="100" cy="150" rx="46" ry="42"/>` : ''}${L.belly ? `<path style="fill:${L.belly};opacity:.75" d="M84 100 Q100 94 116 100 L112 186 L88 186 Z"/>` : ''}
+    ${marks}${feathers}<path class="fshade" d="M84 112 Q100 120 116 112 M100 98 V150"/><rect class="fbelt" x="${L.obese ? 60 : 76}" y="${L.obese ? 178 : 166}" width="${L.obese ? 80 : 48}" height="9" rx="3"/>
+    ${L.shell ? '<ellipse class="fshell" cx="68" cy="90" rx="16" ry="11"/><ellipse class="fshell" cx="132" cy="90" rx="16" ry="11"/>' : ''}
+    <rect class="fbody" x="92" y="60" width="16" height="18" rx="5"/>${L.gills ? '<path class="fline" d="M90 66 h6 M90 70 h6 M90 74 h6 M104 66 h6 M104 70 h6 M104 74 h6"/>' : ''}
+    <circle class="fbody" cx="${hxl}" cy="${hy}" r="${la ? 11 : 8}"/><circle class="fbody" cx="${hxr}" cy="${hy}" r="${la ? 11 : 8}"/>
+    ${L.claws ? `<path class="fclaw" d="M${hxl - 6} ${hy + 6} l-3 7 M${hxl} ${hy + 8} l0 8 M${hxl + 6} ${hy + 6} l3 7 M${hxr - 6} ${hy + 6} l-3 7 M${hxr} ${hy + 8} l0 8 M${hxr + 6} ${hy + 6} l3 7"/>` : ''}
     <ellipse class="fbody" cx="81" cy="306" rx="12" ry="6"/><ellipse class="fbody" cx="119" cy="306" rx="12" ry="6"/>
-    ${race === 'ELFO' ? '<path class="fbody" d="M82 44 L58 28 L81 56 Z M118 44 L142 28 L119 56 Z"/>' : ''}
-    ${race === 'GOBLIN' ? '<path class="fbody" d="M82 42 L44 32 L80 58 Z M118 42 L156 32 L120 58 Z"/>' : ''}
-    ${race === 'BESTIAL' ? '<path class="fbody" d="M86 32 L80 6 L98 24 Z M114 32 L120 6 L102 24 Z"/>' : ''}
-    <ellipse class="fbody" cx="100" cy="44" rx="19" ry="22"/>
-    <path class="feye" d="M90 44h6 M104 44h6"/>
-    ${race === 'DEVIL' ? '<path class="fhorn" d="M86 30c-10-10-10-24-2-32 0 12 6 18 12 24z M114 30c10-10 10-24 2-32 0 12-6 18-12 24z"/>' : ''}
-    ${race === 'TRITÃO' ? '<path class="ffin" d="M92 24c2-14 14-22 20-22-2 8 0 16 4 22z M52 128l-14-6 8 22z M148 128l14-6-8 22z"/>' : ''}`;
+    ${ears ? `<path class="fbody" d="${ears}"/>` : ''}${L.ears === 'cat' || L.ears === 'fox' ? `<path class="finner" d="${L.ears === 'cat' ? 'M86 26 L83 12 L94 23 Z M114 26 L117 12 L106 23 Z' : 'M86 28 L79 8 L96 24 Z M114 28 L121 8 L104 24 Z'}"/>` : ''}${roundEars}
+    <ellipse class="fbody" cx="100" cy="44" rx="${L.ears === 'bear' ? 21 : 19}" ry="22"/>${L.marks === 'scales' ? `<ellipse style="fill:url(#dsc${id})" cx="100" cy="44" rx="19" ry="22"/>` : ''}
+    ${hairFront}${snout}${nose}${eye(92)}${eye(108)}${L.tusks ? '<path class="ftooth" d="M91 62 L93 52 L96 62 Z M104 62 L107 52 L109 62 Z"/>' : ''}${top}`;
+  const sword = x => `<g class="fgear fweap"><path d="M${x} ${hy - 8} L${x - 4} ${hy - 118} L${x} ${hy - 132} L${x + 4} ${hy - 118} Z"/><path d="M${x} ${hy - 118} V${hy - 12}" class="fedge"/><rect x="${x - 13}" y="${hy - 10}" width="26" height="5" rx="2"/><rect x="${x - 3}" y="${hy - 5}" width="6" height="16" rx="2" class="fgrip"/><circle cx="${x}" cy="${hy + 14}" r="4"/></g>`;
   const front = `${has('Cabeça') ? '<g class="fgear"><path d="M79 48 Q79 20 100 20 Q121 20 121 48 L121 60 L108 60 L108 52 L92 52 L92 60 L79 60 Z"/><path d="M100 20 V46" class="fedge"/></g>' : ''}
-    ${e.armor ? '<g class="fgear farmor"><path d="M69 86 Q100 76 131 86 L128 150 Q100 162 72 150 Z"/><ellipse cx="64" cy="92" rx="15" ry="11"/><ellipse cx="136" cy="92" rx="15" ry="11"/><path d="M100 84 V156 M80 122 Q100 130 120 122 M82 138 Q100 146 118 138" class="fedge"/></g>' : ''}
-    ${has('Luvas') ? '<g class="fgear"><rect x="40" y="168" width="20" height="24" rx="6"/><rect x="140" y="168" width="20" height="24" rx="6"/></g>' : ''}
+    ${e.armor ? `<g class="fgear farmor"><path d="M69 86 Q100 76 131 86 L128 150 Q100 162 72 150 Z"/><ellipse cx="64" cy="92" rx="15" ry="11"/><ellipse cx="136" cy="92" rx="15" ry="11"/><path d="M100 84 V156 M80 122 Q100 130 120 122 M82 138 Q100 146 118 138" class="fedge"/></g>` : ''}
+    ${has('Luvas') ? `<g class="fgear"><rect x="${hxl - 10}" y="${hy - 16}" width="20" height="24" rx="6"/><rect x="${hxr - 10}" y="${hy - 16}" width="20" height="24" rx="6"/></g>` : ''}
     ${has('Botas') ? '<g class="fgear"><path d="M74 278 h16 v22 h8 v12 h-30 z"/><path d="M110 278 h16 v34 h-30 v-12 h14 z"/></g>' : ''}
-    ${W ? sword(50) : ''}${W > 1 ? sword(150) : ''}
-    ${D && W < 2 ? '<g class="fgear fshield"><path d="M150 128 L174 136 L172 160 Q168 184 150 196 Q132 184 128 160 L126 136 Z"/><circle cx="150" cy="160" r="7"/><path d="M150 138 V186 M134 158 H166" class="fedge"/></g>' : ''}`;
-  return `<svg class="dfig" viewBox="0 0 200 330" role="img" aria-label="Figura do personagem (${esc((ND.RACES[race] || {}).name || 'sem raça')})" style="--fh:${hue}"><defs><linearGradient id="dfg${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 34% 50%)"/><stop offset=".55" stop-color="hsl(${hue} 30% 30%)"/><stop offset="1" stop-color="hsl(${hue} 30% 16%)"/></linearGradient></defs>
-    <ellipse class="fshadow" cx="100" cy="318" rx="64" ry="9"/><g transform="translate(${100 - 100 * sc} ${330 - 330 * sc}) scale(${sc})" style="--fill:${G}">${back}${body}${front}</g></svg>`;
+    ${W ? sword(hxl) : ''}${W > 1 ? sword(hxr) : ''}
+    ${D && W < 2 ? `<g class="fgear fshield" transform="translate(${hxr - 150} ${hy - 184})"><path d="M150 128 L174 136 L172 160 Q168 184 150 196 Q132 184 128 160 L126 136 Z"/><circle cx="150" cy="160" r="7"/><path d="M150 138 V186 M134 158 H166" class="fedge"/></g>` : ''}`;
+  const skinHue = (L.skin.match(/hsl\((\d+)/) || [0, 210])[1];
+  return `<svg class="dfig" viewBox="-20 -16 240 350" role="img" aria-label="Figura do personagem: ${esc([(ND.RACES[c.race] || {}).name, (ND.LINEAGES[c.lineage] || {}).name].filter(Boolean).join(' ') || 'sem raça')}" style="--fh:${skinHue}"><defs><linearGradient id="dsk${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${L.skin}" stop-opacity="1"/><stop offset="1" stop-color="${L.skin}" stop-opacity="1"/></linearGradient><linearGradient id="dsh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><pattern id="dsc${id}" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 Q4 0 8 6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/></pattern></defs>
+    <ellipse class="fshadow" cx="100" cy="318" rx="${64 * bk}" ry="9"/><g transform="translate(100 318) scale(${sc * bk} ${sc}) translate(-100 -318)" style="--fill:${SK}">${back}${body}${front}</g></svg>`;
+}
+function lookText(c) {
+  const lin = ND.LINEAGES[c.lineage], r = ND.RACES[c.race]; const L = (window.LOOKS || {})[c.lineage]; const R = (window.LOOKS_RACE || {})[c.race];
+  const src = L || R; if (!src) return '';
+  return `<div class="dlook"><b>Aparência pelo livro · ${esc(lin ? lin.name : r ? r.name : '')}${L ? ` (p.${L.p})` : ''}</b>${src.d.map(t => `<p>${esc(t)}</p>`).join('')}<small class="mute">Figura ilustrativa desenhada a partir dessa descrição.</small></div>`;
 }
 function paperDoll(c) {
   const { L, R, B } = dollSlots(c); const eq = E.equippedItems(c).length, ac = E.attachedAcc(c).length;
@@ -5561,6 +5724,7 @@ function paperDoll(c) {
       <div class="dstage"><div class="dfigw">${dollFigure(c)}</div><div class="dname"><b>${esc(c.name)}</b><small>${esc([R0 && R0.name, L0 && L0.name, c.category, c.cls].filter(Boolean).join(' · ') || 'Ficha livre')} · Nv ${c.level}</small></div></div>
       <div class="dcol">${R.map(dollSlotHTML).join('')}</div></div>
     <div class="dbot" style="--n:${B.length}">${B.map(dollSlotHTML).join('')}</div>
+    ${lookText(c)}
     <p class="tiny mute" style="margin-top:8px">Toque num espaço para equipar, trocar ou comprar. Regras do livro: até 4 equipamentos (2 armas, 1 armadura, 2 defesas, 1 estandarte; estandarte não combina com arma), arma só 2M sozinha, 8 acessórios com 1 de cabeça, 1 de luvas e 1 de botas (p.302, 315, 319, 334–337).</p></div>`;
 }
 const DOLL_FIT = { head: it => it.kind === 'Acessório' && it.sub === 'Cabeça', gloves: it => it.kind === 'Acessório' && it.sub === 'Luvas', boots: it => it.kind === 'Acessório' && it.sub === 'Botas', armor: it => it.kind === 'Armadura', acc: it => it.kind === 'Acessório' && ['Artefato', 'Runa'].includes(it.sub), w0: it => it.kind === 'Arma' || it.kind === 'Estandarte', w: it => it.kind === 'Arma', d: it => it.kind === 'Defesa' };
@@ -6469,8 +6633,10 @@ function playerConfig() {
    AUTOMAÇÕES E TESTES — como cada automação funciona + bateria analítica e semântica ao vivo
    ===================================================================== */
 const AUTO_DOCS = [
+  { t: 'Dicas ao parar o cursor e quadro de vitalidade', pg: 'p.21–24, p.32–43', g: ['Recursos, penalidades', 'Testes de dados'], where: 'Em toda a mesa (dica) · Ficha › Recursos e Mesa › personagem selecionado (quadro)',
+    how: ['Parar o mouse 2 segundos sobre uma informação mostra o básico dela: atributos, conhecimentos, VIT, Mana, Stamina, FDV, barreira, ICT, tipos de dano [DF] [DM] [DV] [DC], gatilhos (START-R, TURN-UP, RESOLVE, CLOSE-R, ONCE), status, raças, linhagens, categorias, classes, poderes, itens e os principais botões. No celular, segure o dedo sobre a informação.', 'Quadro de vitalidade do livro: 100%–76% sem penalidade, 75%–51% +1, 50%–26% +2, 25%–11% +3, 10%–6% +4, 5%–0% +5 nas dificuldades; 0 ou menos incapacitado; −2 × VIG morte. A faixa atual fica destacada e mostra quando a penalidade está sendo ignorada (2 FDV, Anesthesia Capsule, MORPHINE ou Nature Devil).'] },
   { t: 'Loja e boneco de equipamento', pg: 'p.302–338', g: ['Criação — categoria, classe, gemstone', 'Criação por totais'], where: 'Loja e equipamentos (mestre e jogador) · Ficha › Equipamento e inventário',
-    how: ['Loja com os preços do livro: armas, armaduras, defesas e estandartes (dados de dano e absorção por dado, raridade e gemstones limitadas pela raridade), munições, consumíveis e acessórios; vale para fichas do livro e fichas livres, no modo mestre e no modo jogador.', 'Boneco de equipamento: a figura é a raça escolhida na criação (humano, elfo, fada, goblin, bestial, tritão, devil) e as peças equipadas aparecem nela. Espaços: cabeça, armadura, luvas, botas, 5 acessórios (artefatos e runas), arma 1 ou estandarte, arma 2, defesa 1 e defesa 2. A borda mostra a raridade (Épico, Lendário, Mítico) e os losangos mostram as gemstones.', 'Tocar num espaço vazio lista os itens da mochila que servem nele e leva à loja; num espaço ocupado mostra o item e permite desequipar, pôr a Gemstone Premium ou descartar. As regras do livro valem sempre: até 4 equipamentos, 2 armas (arma só 2M sozinha), 1 armadura, 2 defesas, 1 estandarte sem arma, 8 acessórios com 1 de cabeça, luvas e botas.', 'Ao enviar a ficha ao mestre, as compras e o que está equipado vão junto e são refeitos na mesa dele pelos preços do livro; o Gold$ de ficha do livro nunca fica maior que o calculado.'] },
+    how: ['Loja com os preços do livro: armas, armaduras, defesas e estandartes (dados de dano e absorção por dado, raridade e gemstones limitadas pela raridade), munições, consumíveis e acessórios; vale para fichas do livro e fichas livres, no modo mestre e no modo jogador.', 'Boneco de equipamento: a figura é desenhada a partir da descrição exata do livro para a raça e a linhagem escolhidas na criação (pele, cabelos, olhos, orelhas, focinho ou bico, chifres, galhadas, flores, presas, asas, cauda, tentáculos, estatura e porte), com o texto do livro e a página logo abaixo; as peças equipadas aparecem nela. Espaços: cabeça, armadura, luvas, botas, 5 acessórios (artefatos e runas), arma 1 ou estandarte, arma 2, defesa 1 e defesa 2. A borda mostra a raridade (Épico, Lendário, Mítico) e os losangos mostram as gemstones.', 'Tocar num espaço vazio lista os itens da mochila que servem nele e leva à loja; num espaço ocupado mostra o item e permite desequipar, pôr a Gemstone Premium ou descartar. As regras do livro valem sempre: até 4 equipamentos, 2 armas (arma só 2M sozinha), 1 armadura, 2 defesas, 1 estandarte sem arma, 8 acessórios com 1 de cabeça, luvas e botas.', 'Ao enviar a ficha ao mestre, as compras e o que está equipado vão junto e são refeitos na mesa dele pelos preços do livro; o Gold$ de ficha do livro nunca fica maior que o calculado.'] },
   { t: 'Testes de dados d12', pg: 'p.24–28', g: ['Testes de dados'], where: 'Testes e dados · ataques · esquiva · aparo',
     how: ['A parada de dados é atributo + conhecimento, com o atributo limitado ao conhecimento (p.25 [1]).', 'Cada d12 igual ou acima da dificuldade é sucesso; cada 1 é erro crítico; dificuldade nunca abaixo de 3; acima de 12 vira 12 com sucessos obrigatórios (p.28).', 'FDV: 2 pontos garantem +1 sucesso e 3 pontos anulam a falha crítica (p.26).'] },
   { t: 'Criação de personagem', pg: 'p.13–16, 59–341', g: ['Conhecimentos', 'Criação — raças', 'Criação — categoria'], where: 'Criar personagem (assistente em passos)',
@@ -6760,6 +6926,77 @@ setFavicon();
 route();
 initCloud();
 initAssets();
+window.NETHERY_DOLL = c => dollFigure(c);
+
+/* =====================================================================
+   DICA AO PARAR O CURSOR (2 s) — e toque longo no celular
+   Mostra a informação básica do que está sob o cursor: siglas do livro (atributos, conhecimentos, recursos,
+   gatilhos, tipos de dano, status), raças, linhagens, categorias, classes, poderes, itens e botões.
+   ===================================================================== */
+const TIP_MS = 2000, TIP_TOUCH_MS = 650;
+let GLOSS = null;
+function glossary() {
+  if (GLOSS) return GLOSS; const G = {}; const put = (k, t, d) => { if (k) G[String(k).toUpperCase().trim()] = [t, d]; };
+  const AD = { FOR: 'Stamina original sobe igual à FOR a cada nível; limite de uso de Stamina em efeitos = FOR × 2 (p.23).', DES: 'Testes de ataque com armas (DES + ARB, ART ou BRI) e arremessos (DES + ESP) (p.36).', VIG: 'VIT original sobe igual ao VIG a cada nível; morte com VIT negativa igual a VIG × 2 (p.21–22).', AGI: 'ICT base (AGI + RAC), esquiva (AGI + ESQ) e aparo (AGI + ESP) (p.32, p.36).', PER: 'Percepção. Na mesa, o alcance de visão no mapa é PER em metros.', INT: 'Nenhum conhecimento pode passar do valor de INT (p.16 [6]).', RAC: 'ICT base (AGI + RAC) (p.32).', MAG: 'Mana original sobe igual à MAG a cada nível; ataque mágico MAG + ARC (p.23, p.36).' };
+  for (const a of ND.ATTRS) { put(a, `${a} · ${ND.ATTR_NAMES[a]}`, AD[a] || 'Atributo.'); put(ND.ATTR_NAMES[a], `${a} · ${ND.ATTR_NAMES[a]}`, AD[a] || 'Atributo.'); }
+  for (const k of ND.KNOWS) { put(k, `${k} · ${ND.KNOW_NAMES[k]}`, 'Conhecimento: de 0 a 10, nunca acima da INT; acima de 5 custa 2 pontos por nível (p.16).'); put(ND.KNOW_NAMES[k], `${k} · ${ND.KNOW_NAMES[k]}`, 'Conhecimento: de 0 a 10, nunca acima da INT; acima de 5 custa 2 pontos por nível (p.16).'); }
+  const R = [['VIT', 'Vitalidade', 'Pontos de vida. Com 0 ou menos o personagem fica incapacitado; com −2 × VIG, morre. A % atual define a penalidade nas dificuldades (p.21–22).'], ['VITALIDADE', 'Vitalidade', 'Pontos de vida (p.21–22).'], ['MANA', 'Mana', 'Gasta em poderes mágicos; sobe igual à MAG a cada nível (p.23).'], ['STA', 'Stamina', 'Gasta em poderes físicos; sobe igual à FOR a cada nível (p.23).'], ['STAMINA', 'Stamina', 'Gasta em poderes físicos; sobe igual à FOR a cada nível (p.23).'], ['FDV', 'Força de Vontade', '2 FDV garantem +1 sucesso, 3 anulam uma falha crítica, 2 ignoram as penalidades de VIT até o fim da rodada (p.21, p.24).'], ['BAR', 'Barreira', 'Absorve o dano antes da VIT; [DC] ignora a barreira (p.43).'], ['BARREIRA', 'Barreira', 'Absorve o dano antes da VIT (p.43).'],
+    ['ICT', 'Iniciativa (ICT)', 'd20 + ICT base (AGI + RAC); quem tem o maior valor age primeiro na rodada (p.32).'], ['ABS', 'Absorção', 'Reduz o dano recebido antes de chegar à VIT (p.33, p.41–43).'], ['DMG', 'Dano', 'Pontos somados ao dano causado.'], ['CRG', 'Carga', 'Usos do equipamento; a raridade aumenta a carga (p.303).'], ['TDR', 'Tempo de recarga', 'Rodadas até o poder poder ser usado de novo; cai 1 no final de cada rodada (p.34).'], ['PCS', 'Parada de dados da criatura', 'Quantidade de d12 que a criatura rola nos testes (p.342).'],
+    ['[DF]', 'Dano físico', 'Absorvido pelo VIG (p.41).'], ['DF', 'Dano físico', 'Absorvido pelo VIG (p.41).'], ['[DM]', 'Dano mágico', 'Soma a MAG e é absorvido por VIG + MAG (p.42).'], ['DM', 'Dano mágico', 'Soma a MAG e é absorvido por VIG + MAG (p.42).'], ['[DV]', 'Dano vorpal', 'Também chamado de dano espiritual: não se aplica a absorção normal (p.42).'], ['DV', 'Dano vorpal', 'Também chamado de dano espiritual (p.42).'], ['[DC]', 'Dano crítico', 'Dobra o dano e ignora a barreira (p.43).'], ['DC', 'Dano crítico', 'Dobra o dano e ignora a barreira (p.43).'],
+    ['1M', 'Uma mão', 'Arma usada com uma mão; pode ser combinada com outra arma ou defesa (p.315).'], ['2M', 'Duas mãos', 'Arma só de duas mãos deve ser a única arma equipada (p.315 [4]).'], ['EFP', 'Efeito passivo', 'Funciona sozinho, sem precisar ser ativado (p.47).'], ['EFA', 'Efeito ativo', 'Precisa ser ativado e segue custo, teste e TDR do poder (p.47).'], ['ULTIMATE', 'Poder ULTIMATE', 'Só a partir do nível 10 e apenas um por personagem (p.48 [3][4]).'],
+    ['LB', 'Criatura nível LB', 'Primeiro nível de criatura (p.342–395).'], ['LA', 'Criatura nível LA', 'Criatura evoluída (p.342–395).'], ['LS', 'Criatura nível LS', 'Nível máximo de criatura (p.342–395).'], ['ÉPICO', 'Raridade Épico (S)', '1 gemstone; +10 de carga (p.303).'], ['LENDÁRIO', 'Raridade Lendário (SS)', '2 gemstones; +15 de carga (p.303).'], ['MÍTICO', 'Raridade Mítico (SSS)', '3 gemstones; +20 de carga (p.303).'], ['LIVRE', 'Ficha livre', 'Criada sem as amarras do livro: a mesa não confere as regras de criação, mas o combate funciona normalmente.'], ['GOLD$', 'Gold$', 'Moeda do livro; o personagem começa com 15.000 (p.340).']];
+  for (const [k, t, d] of R) put(k, t, d);
+  for (const [k, x] of Object.entries(E.TRIGGERS || {})) { put(k, `(${k}) · ${x.label}`, `${x.rule} ${x.page}`); put(`(${k})`, `(${k}) · ${x.label}`, `${x.rule} ${x.page}`); }
+  for (const [k, x] of Object.entries(E.FREQ || {})) { put(k, `(${k}) · ${x.label}`, `${x.rule} ${x.page}`); put(`(${k})`, `(${k}) · ${x.label}`, `${x.rule} ${x.page}`); }
+  for (const [k, x] of Object.entries(E.STATUS || {})) put(k, `${k} · ${x.n}`, x.d);
+  for (const [k, r] of Object.entries(ND.RACES)) put(r.name, `Raça · ${r.name} (p.${r.page})`, `Linhagens: ${r.lineages.map(l => ND.LINEAGES[l].name).join(', ')}.`);
+  for (const [k, l] of Object.entries(ND.LINEAGES)) { const d = ((window.LOOKS || {})[k] || {}).d; put(l.name, `Linhagem · ${l.name} (${ND.RACES[l.race].name}, p.${l.page})`, `${d ? d[d.length - 1] + ' ' : ''}Nature: ${l.nature}`); put(k, `Linhagem · ${l.name}`, `Nature: ${l.nature}`); }
+  for (const [k, c] of Object.entries(ND.CATS)) put(k, `Categoria · ${c.name} (p.${c.page})`, `Soul: ${(ND.ABIL[c.soul] || {}).name || ''}. Poderes: ${c.powers.map(p => (ND.ABIL[p] || {}).name).join(', ')}. Vence ${ND.CATS[c.beats] ? ND.CATS[c.beats].name : ''}.`);
+  for (const [k, c] of Object.entries(ND.CLASSES)) put(k, `Classe · ${c.name || k}${c.page ? ` (p.${c.page})` : ''}`, `Conhecimentos principais: ${(c.know || []).join(', ') || 'pela disciplina'}. Poderes de classe nos níveis pares, em qualquer ordem (p.48).`);
+  for (const a of Object.values(ND.ABIL)) if (a.kind !== 'Criatura') put(a.name, `${a.name} · poder de ${a.kind.toLowerCase()}${a.ultimate ? ' · ULTIMATE' : ''} (p.${a.page})`, String(a.efp || a.efa || a.text || '').replace(/\s+/g, ' ').slice(0, 260));
+  for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
+  return GLOSS = G;
+}
+const ACTION_TIPS = { flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+function tipText(t) {
+  if (!t || t === document.body || !t.closest) return null;
+  if (t.closest('#tipbox')) return null;
+  const own = t.closest('[data-tip]'); if (own) return [own.dataset.tipTitle || '', own.dataset.tip, own];
+  const G = glossary(); let el = t;
+  for (let i = 0; el && i < 4 && el !== document.body; i++, el = el.parentElement) {
+    if (el.childElementCount > 6) break;
+    const raw = (el.getAttribute && (el.getAttribute('aria-label') || '')) || ''; const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    for (const s of [txt, raw]) {
+      if (!s || s.length > 70) continue; const k = s.toUpperCase().replace(/\s+/g, ' ').replace(/[:·•]+$/, '').trim();
+      if (G[k]) return G[k].concat(el);
+      const first = k.split(/[\s/:·]+/)[0]; if (first && first.length >= 2 && G[first] && (/^\d|^[+−-]/.test(k.slice(first.length).trim()) || k.length <= first.length + 12)) return G[first].concat(el);
+      const m = k.match(/\[(D[FMVC])\]|\((START-R|TURN-UP|RESOLVE|CLOSE-R|ONCE-[CRT])\)/); if (m && G[m[0]]) return G[m[0]].concat(el);
+    }
+    const a = el.dataset && el.dataset.a; if (a && ACTION_TIPS[a]) return [(raw || txt).replace(/\s*\+$/, '').slice(0, 60), ACTION_TIPS[a], el];
+  }
+  return null;
+}
+let tipTimer = null, tipOwner = null, tipData = null, tipXY = [0, 0], tipTouch = false;
+function tipBox() { let b = document.getElementById('tipbox'); if (!b) { b = document.createElement('div'); b.id = 'tipbox'; b.setAttribute('role', 'tooltip'); document.body.appendChild(b); } return b; }
+function tipShow() {
+  const r = tipData; if (!r || !tipOwner || !document.contains(tipOwner)) return; const [title, body] = r; const b = tipBox();
+  b.innerHTML = `${title ? `<b>${esc(title)}</b>` : ''}${body ? `<span>${esc(body)}</span>` : ''}`; b.classList.add('on');
+  const w = b.offsetWidth, h = b.offsetHeight, vw = innerWidth, vh = innerHeight; let [x, y] = tipXY; x = Math.min(vw - w - 8, Math.max(8, x + 14)); y = y + 18 + h > vh - 8 ? Math.max(8, y - h - 14) : y + 18;
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+function tipHide() { clearTimeout(tipTimer); tipTimer = null; const b = document.getElementById('tipbox'); if (b) b.classList.remove('on'); }
+/* a contagem de 2 s só recomeça quando o cursor passa para OUTRA informação */
+let tipLast = null;
+function tipOver(e) { if (tipTouch) return; tipXY = [e.clientX, e.clientY]; if (e.target === tipLast && tipOwner) return; tipLast = e.target; const r = tipText(e.target); const owner = r ? r[2] : null; if (owner && owner === tipOwner) return; tipHide(); tipOwner = owner; tipData = r; if (r) tipTimer = setTimeout(tipShow, TIP_MS); }
+document.addEventListener('mouseover', tipOver);
+document.addEventListener('mousemove', e => { tipXY = [e.clientX, e.clientY]; if (!tipOwner && e.target !== tipLast) tipOver(e); else if (!tipOwner && !tipTimer) { tipLast = null; tipOver(e); } });
+document.addEventListener('mouseout', e => { if (tipOwner && (!e.relatedTarget || !tipOwner.contains(e.relatedTarget))) { tipHide(); tipOwner = null; tipData = null; } });
+for (const ev of ['mousedown', 'keydown', 'wheel', 'scroll']) addEventListener(ev, () => { tipHide(); tipOwner = null; tipLast = null; }, { passive: true, capture: true });
+window.NETHERY_TIP = t => { const r = tipText(t); return r ? r.slice(0, 2) : null; };
+let tipTouchStart = null, tipShownByTouch = false;
+document.addEventListener('touchstart', e => { tipTouch = true; tipHide(); tipShownByTouch = false; const t = e.touches[0]; tipTouchStart = [t.clientX, t.clientY]; const r = tipText(e.target); tipOwner = r ? r[2] : null; tipData = r; tipXY = [t.clientX, t.clientY - 40]; if (r) tipTimer = setTimeout(() => { tipShow(); tipShownByTouch = document.getElementById('tipbox') && document.getElementById('tipbox').classList.contains('on'); }, TIP_TOUCH_MS); }, { passive: true });
+document.addEventListener('touchmove', e => { const t = e.touches[0]; if (tipTouchStart && Math.hypot(t.clientX - tipTouchStart[0], t.clientY - tipTouchStart[1]) > 10) tipHide(); }, { passive: true });
+document.addEventListener('touchend', e => { clearTimeout(tipTimer); if (tipShownByTouch) { e.preventDefault(); setTimeout(tipHide, 2600); } }, { passive: false });
 }
 </script>
 </body></html>
