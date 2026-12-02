@@ -457,7 +457,7 @@ tr:hover td{background:rgba(var(--ln),.03)}
 /* ---------- responsivo ---------- */
 @media(max-width:1380px){.mesa{grid-template-columns:270px minmax(0,1fr)}.mesa .logcol{grid-column:1/-1}}
 @media(max-width:1280px){.steps.wz{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1100px){.mesa>.grid{order:1}.mesa>.ladder{order:2}.mesa>.logcol{order:3}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.fs{border-bottom:1px solid var(--line)}.mesa{grid-template-columns:minmax(0,1fr)}.ladder{position:static;max-height:none}.hero{grid-template-columns:minmax(0,1fr)}.hero>.card:last-child{position:static}}
+@media(max-width:1100px){.mesa>.grid{order:1}.mesa>.ladw{order:2}.mesa>.logcol{order:3}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.fs{border-bottom:1px solid var(--line)}.mesa{grid-template-columns:minmax(0,1fr)}.ladder{position:static;max-height:none}.hero{grid-template-columns:minmax(0,1fr)}.hero>.card:last-child{position:static}}
 /* ===================== Skins de cor =====================
    data-style="fantasy" → visual de mesa de RPG (títulos Cinzel, molduras de ouro, registro em balões)
    data-style="hud"     → visual futurista (painéis de console)
@@ -735,7 +735,7 @@ body.dock #toasts{bottom:calc(var(--tabh) + 80px + env(safe-area-inset-bottom))}
 .sheetcol{scroll-margin-top:calc(var(--toph) + env(safe-area-inset-top) + 64px)}
 #diag{scroll-margin-top:calc(var(--toph) + env(safe-area-inset-top) + 12px)}
 /* combate: escada de iniciativa em faixa deslizante */
-.mesa>.ladder{order:0}.mesa>.grid{order:1}.mesa>.logcol{order:2}
+.mesa>.ladw{order:0}.mesa>.grid{order:1}.mesa>.logcol{order:2}
 .ladder{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;overscroll-behavior-x:contain}
 .ladder::-webkit-scrollbar{display:none}
 .ladder .lh{display:none}
@@ -1046,6 +1046,40 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 @media(max-width:560px){.phero{grid-template-columns:1fr;justify-items:center;text-align:center}.tok.xl{width:120px;height:120px}.phstats{width:100%}.gmr{grid-template-columns:minmax(0,1fr) 128px}}
 @media(max-width:820px),(pointer:coarse){html .gmr input,html .gmadd select{font-size:16px}}
 .ovn{min-width:176px}.ovlink b,.ovlink small{white-space:nowrap}.ovt td.ovw{min-width:150px}
+/* ---- criação: modo (livro/livre), totais e ficha livre ---- */
+.cmode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.cmode button{display:grid;gap:2px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink2);cursor:pointer;font-family:inherit}
+.cmode button b{font-size:14.5px;color:var(--ink)}.cmode button small{font-size:12px;color:var(--mute)}
+.cmode button.on{border-color:rgb(var(--a1));background:rgba(var(--a1),.1)}.cmode button.on b{color:rgb(var(--a1))}
+.totals{margin-top:14px;display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.totals h4{margin:6px 0 0;font-size:13px}
+.tothd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.totpools{display:flex;flex-wrap:wrap;gap:6px}
+.totpools span{font-size:12.5px;border:1px solid var(--line2);border-radius:8px;padding:5px 9px;background:var(--bg2)}
+.totpools .warn{border-color:rgba(224,160,58,.6);color:#f2c983}.totpools .okp{border-color:rgba(47,209,138,.5);color:#a6f0cf}
+.pwchips{display:flex;flex-wrap:wrap;gap:6px}
+.pwchip{border:1px solid var(--line2);background:var(--bg2);color:var(--ink2);border-radius:999px;padding:6px 11px;font:500 12.5px/1.3 inherit;font-family:inherit;cursor:pointer;min-height:34px}
+.pwchip em{font-style:normal;font:600 9.5px/1 var(--mono);color:#f2c983;margin-left:4px}
+.pwchip.on{border-color:rgb(var(--a1));background:rgba(var(--a1),.14);color:var(--ink)}
+.pwchip:disabled{opacity:.4;cursor:not-allowed}
+.evdet{margin-top:14px}.evdet>summary{cursor:pointer;color:rgb(var(--a1));font-size:13.5px;padding:6px 0}
+.frgrid{align-items:start}.frpow{grid-column:1/-1}
+.gmr input[readonly]{opacity:.95}
+@media(max-width:560px){.cmode button{padding:9px 10px}.cmode button small{font-size:11px}}
+@media(max-width:820px),(pointer:coarse){html .frgrid input,html .frgrid select,html .frgrid textarea{font-size:16px}}
+
+/* a coluna da iniciativa ocupa a linha inteira da grade; a lista fixa (sticky) fica presa dentro dela e não passa por cima do registro da mesa */
+.mesa>.ladw{align-self:stretch;min-width:0}
+
+/* aba Criação livre */
+.frcopy select{min-width:200px}
+.frpow h4{margin:12px 0 6px}
+.frpow .pwchip em{opacity:.8}
+.frgrid .avedit{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top>.row.frtop{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.top>.row.frtop .btn{flex:0 1 auto;white-space:normal}
+.frtop .frcopy{flex:1 1 220px;display:block}
+.frtop .frcopy select{width:100%}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -1546,6 +1580,100 @@ E.gmRemovePower = (S, c, id) => {
   if (!c.powers.includes(id)) return 'A ficha não tem este poder.';
   c.powers = c.powers.filter(x => x !== id); c.gmEdited = true; if (S) E.log(S, `Mestre removeu de ${c.name} o poder ${ND.ABIL[id].name}.`); return null;
 };
+/* ================= criação pelo livro: distribuição por TOTAIS (sem ir nível a nível) =================
+   O mestre/jogador define quantos pontos de atributo vão em cada atributo, os valores finais de conhecimento e
+   a lista de poderes; a mesa roda o gatilho de evolução nível a nível (1 → N, até 50) e converte isso num plano:
+   atributos aplicados em ordem nos níveis, conhecimentos comprados no último nível com a reserva acumulada,
+   poderes de classe nos níveis pares (ULTIMATE só nos pares a partir do 10), categoria no 5, raça na sequência. */
+E.MAX_CREATE_LEVEL = 50;
+E.levelPools = (d, settings) => {
+  const t = E.clone(d); t.plan = {}; const L = Math.max(1, Math.min(E.MAX_CREATE_LEVEL, t.level | 0 || 1)); t.level = L;
+  const out = { L, ap: 0, kp: 0, classSlots: [], ultSlots: 0, catLevel: L >= 5 ? 5 : 0, raceChoice: [], gain: { vit: 0, mana: 0, sta: 0, fdv: 0 } };
+  if (L <= 1) return out;
+  const sim = E.simulatePlan(t, settings, (kind, opts) => kind === 'attr' ? 'VIG' : kind === 'know' ? 'RES' : opts[0]);
+  if (sim.blocked) { out.blocked = sim.blocked; return out; }
+  for (const r of sim.levels) { out.ap += r.ap; out.kp += r.kp; for (const k in out.gain) out.gain[k] += r.gain[k] || 0;
+    for (const n of r.needs) { if (n.type === 'class') { out.classSlots.push(r.L); if (r.L >= 10) out.ultSlots++; } if (n.type === 'race') out.raceChoice.push(r.L); } }
+  return out;
+};
+E.planFromTotals = (d, settings, T) => {
+  T = T || {}; d.level = Math.max(1, Math.min(E.MAX_CREATE_LEVEL, d.level | 0 || 1)); d.plan = {};
+  if (d.level <= 1) return { ok: true, levels: [], err: [], target: 1, c: null };
+  const aq = []; for (const a of ND.ATTRS) for (let i = 0; i < Math.max(0, (T.attrs || {})[a] | 0); i++) aq.push(a);
+  const cls = (T.cls || []).slice(), race = (T.race || []).slice();
+  const ordered = cls.filter(id => !(ND.ABIL[id] || {}).ultimate).concat(cls.filter(id => (ND.ABIL[id] || {}).ultimate));
+  const chooser = (kind, opts, c, type) => {
+    if (kind === 'attr') return aq.shift() || null;
+    if (kind === 'know') return 'RES';
+    if (type === 'class') { const i = ordered.findIndex(id => opts.includes(id)); return i >= 0 ? ordered.splice(i, 1)[0] : null; }
+    if (type === 'category') return T.cat && opts.includes(T.cat) ? T.cat : null;
+    if (type === 'race') { const i = race.findIndex(id => opts.includes(id)); return i >= 0 ? race.splice(i, 1)[0] : null; }
+    return null;
+  };
+  let sim = E.simulatePlan(d, settings, chooser); if (sim.blocked) return sim;
+  const extra = [];
+  if (aq.length) extra.push(`Sobraram ${aq.length} ponto(s) de atributo escolhidos além do disponível.`);
+  if (ordered.length) extra.push(`Poder(es) de classe a mais ou sem nível par disponível: ${ordered.map(id => ND.ABIL[id].name).join(', ')}.`);
+  // conhecimentos: compra tudo no último nível (a INT já é a final) com a reserva acumulada
+  const c = sim.c; const buys = [];
+  for (const k of ND.KNOWS) { const want = (T.know || {})[k]; if (want == null) continue; for (let v = (c.know[k] || 0) + 1; v <= want; v++) buys.push(k); }
+  if (buys.length) { d.plan[d.level] = d.plan[d.level] || {}; d.plan[d.level].k = (d.plan[d.level].k || []).filter(x => x !== 'RES').concat(buys); sim = E.simulatePlan(d, settings); }
+  sim.err = sim.err.concat(extra); sim.ok = sim.ok && !extra.length; return sim;
+};
+/* completa os totais com escolhas válidas: pontos de atributo que faltam (ordem de preferência) e poderes que
+   faltam escolhidos entre as opções reais de cada nível (respeita disciplina do Mago, ULTIMATE e pré-requisitos) */
+E.autoTotals = (d, settings, T, pref) => {
+  T = T || {}; T.attrs = T.attrs || {}; T.know = T.know || {}; T.cls = (T.cls || []).slice(); T.race = (T.race || []).slice();
+  pref = pref || ['VIG', 'FOR', 'MAG', 'AGI', 'DES', 'INT', 'PER', 'RAC'];
+  const P = E.levelPools(d, settings); if (P.blocked) return T;
+  let left = P.ap - ND.ATTRS.reduce((s, a) => s + (T.attrs[a] | 0), 0); for (let i = 0; left > 0; i++, left--) T.attrs[pref[i % pref.length]] = (T.attrs[pref[i % pref.length]] | 0) + 1;
+  const t = E.clone(d); t.plan = {}; const want = { class: T.cls.slice(), race: T.race.slice() }; const got = { class: [], race: [] };
+  E.simulatePlan(t, settings, (kind, opts, c, type) => {
+    if (kind === 'attr') return 'VIG'; if (kind === 'know') return 'RES';
+    if (type === 'category') { const ch = T.cat && opts.includes(T.cat) ? T.cat : opts[0]; T.cat = ch; return ch; }
+    const W = want[type]; const i = W.findIndex(id => opts.includes(id)); const ch = i >= 0 ? W.splice(i, 1)[0] : (opts.find(id => !(ND.ABIL[id] || {}).ultimate) || opts[0]); got[type].push(ch); return ch;
+  });
+  T.cls = got.class; T.race = got.race; return T;
+};
+E.knowStepCostAt = v => v > 5 ? 2 : 1;
+
+/* ================= criação LIVRE (sem as amarras do livro) =================
+   Para o mestre e para o jogador: qualquer raça/classe/categoria, nível 1–50, atributos 0–99, conhecimentos 0–10,
+   qualquer poder do livro e recursos digitados. A ficha fica marcada como LIVRE e não passa pela validação. */
+E.sanitizeFree = f => {
+  if (!f || typeof f !== 'object') throw new Error('Ficha livre vazia.');
+  const s = (v, n) => String(v == null ? '' : v).slice(0, n); const int = (v, lo, hi, dv) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : dv; };
+  const attrs = {}; for (const a of ND.ATTRS) attrs[a] = int((f.attrs || {})[a], 0, 99, 1);
+  const know = {}; for (const k of ND.KNOWS) { const v = int((f.know || {})[k], 0, 10, 0); if (v) know[k] = v; }
+  const powers = [...new Set((Array.isArray(f.powers) ? f.powers : []).map(x => String(x).slice(0, 80)).filter(id => ND.ABIL[id] && ND.ABIL[id].kind !== 'Criatura'))].slice(0, 120);
+  const cat = f.catPower && ND.ABIL[f.catPower] ? String(f.catPower) : '';
+  const base = {}; for (const k of ['vit', 'mana', 'sta', 'fdv']) base[k] = int((f.base || {})[k], 0, 999999, 0);
+  return { name: s(f.name, 60).trim() || 'Sem nome', player: s(f.player, 60), race: ND.RACES[f.race] ? f.race : '', lineage: ND.LINEAGES[f.lineage] ? f.lineage : '', category: ND.CATS[f.category] ? f.category : '', cls: ND.CLASSES[f.cls] ? f.cls : '', discipline: s(f.discipline, 20), level: int(f.level, 1, E.MAX_CREATE_LEVEL, 1), attrs, know, powers, catPower: cat, base, gold: int(f.gold, 0, 99999999, E.STARTING_GOLD), premiumGem: ND.PREMIUM_GEMS.includes(f.premiumGem) ? f.premiumGem : '', notes: s(f.notes, 4000) };
+};
+E.buildFree = (S, f) => {
+  const x = E.sanitizeFree(f); const c = E.blankChar();
+  Object.assign(c, { name: x.name, player: x.player, race: x.race, lineage: x.lineage, category: x.category, cls: x.cls, discipline: x.discipline, level: x.level, attrs: x.attrs, know: x.know, powers: x.powers, catPower: x.catPower, gold: x.gold, premiumGem: x.premiumGem, premiumGemFree: !!x.premiumGem, notes: x.notes });
+  c.base = Object.assign({}, x.base); c.cur = Object.assign({ barrier: 0 }, x.base);
+  let g = 10; for (let i = 1; i < x.level; i++) g += 5; c.xpGoal = g; c.xp = 0;
+  c.free = true; c.creation = { at: Date.now(), free: E.clone(x) };
+  if (S) { S.chars[c.id] = c; S.order.push(c.id); E.log(S, `Personagem criado em modo LIVRE: ${c.name} (nível ${c.level}) — sem validação das regras do livro.`); }
+  return c;
+};
+/* edição livre de uma ficha existente (criação livre): troca tudo o que o jogador/mestre quiser, mantém o mesmo
+   personagem na mesa (id, lado, posição, combate, inventário). Recursos atuais acompanham a mudança do máximo. */
+E.updateFree = (S, c, f) => {
+  if (!c || E.isCreature(c)) throw new Error('Só fichas de personagem podem ser editadas na criação livre.');
+  const x = E.sanitizeFree(f); const was = c.free; const old = E.clone(c.base || {});
+  Object.assign(c, { name: x.name, player: x.player, race: x.race, lineage: x.lineage, category: x.category, cls: x.cls, discipline: x.discipline, attrs: x.attrs, know: x.know, powers: x.powers, catPower: x.catPower, gold: x.gold, premiumGem: x.premiumGem, notes: x.notes });
+  if (x.premiumGem) c.premiumGemFree = true;
+  if (x.level !== c.level) { let g = 10; for (let i = 1; i < x.level; i++) g += 5; c.level = x.level; c.xpGoal = g; c.xp = Math.min(c.xp || 0, g - 1); }
+  c.base = Object.assign({}, c.base, x.base); c.cur = c.cur || {};
+  for (const k of ['vit', 'mana', 'sta', 'fdv']) { const d = x.base[k] - (old[k] || 0); const cur = c.cur[k] == null ? x.base[k] : c.cur[k] + d; c.cur[k] = Math.min(x.base[k], cur); }
+  c.pending = []; c.attrReserve = 0; c.free = true; c.creation = Object.assign({}, c.creation, { free: E.clone(x), editedAt: Date.now() });
+  if (S) E.log(S, `${c.name}: ficha editada na criação livre${was ? '' : ' (agora marcada como LIVRE)'} — nível ${c.level}, sem validação das regras do livro.`);
+  return c;
+};
+E.freeOf = c => ({ name: c.name, player: c.player, race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: c.level, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: c.catPower || '', base: E.clone(c.base), gold: c.gold, premiumGem: c.premiumGem || '', notes: c.notes || '' });
 /* NPC: ficha completa de personagem (raça, classe, categoria, nível) controlada pelo mestre, aliada ou inimiga */
 E.makeNpc = (c, side) => { c.npc = true; c.side = side === 'inimigos' ? 'inimigos' : 'herois'; return c; };
 E.randomNpc = (S, o) => {
@@ -1557,6 +1685,7 @@ E.randomNpc = (S, o) => {
 };
 E.creationDraft = d => { const o = {}; for (const k of E.DRAFT_KEYS) if (d[k] != null && d[k] !== '') o[k] = E.clone(d[k]); return o; };
 E.packFicha = c => {
+  if (c && c.free) return { app: 'nethery', kind: 'ficha', v: 1, free: E.freeOf(c), name: c.name, player: c.player || '' };
   if (!c || !c.creation) throw new Error('Esta ficha não guarda as escolhas de criação (foi criada antes desta versão da mesa).');
   return { app: 'nethery', kind: 'ficha', v: 1, draft: E.clone(c.creation), name: c.name, player: c.player || c.creation.player || '' };
 };
@@ -1568,6 +1697,7 @@ E.sanitizeDraft = d => {
   return { name: s(d.name, 60), player: s(d.player, 60), race: s(d.race, 20), lineage: s(d.lineage, 20), category: s(d.category, 20), cls: s(d.cls, 20), discipline: s(d.discipline, 20), priority: d.priority === 'MENT' ? 'MENT' : 'PHYS', attrs: nums(d.attrs, ND.PHYS.concat(ND.MENT)), know: nums(d.know, ND.KNOWS), premiumGem: s(d.premiumGem, 40), level: lvl, racePower: s(d.racePower, 80), plan: E.sanitizePlan(d.plan, lvl) };
 };
 E.unpackFicha = (S, obj) => {
+  if (obj && obj.app === 'nethery' && obj.kind === 'ficha' && obj.v === 1 && obj.free) return E.buildFree(S, obj.free);
   if (!obj || obj.app !== 'nethery' || obj.kind !== 'ficha' || !obj.draft) throw new Error('Isto não é uma ficha do Nethery.');
   if (obj.v !== 1) throw new Error('Versão de ficha não suportada.');
   const d = E.sanitizeDraft(obj.draft);
@@ -3739,6 +3869,24 @@ E.selfTest = () => {
     T('Remover poder tira da ficha', () => { const { S, a } = fight(); const id = a.powers[0]; eq(E.gmRemovePower(S, a, id), null); return eq(a.powers.includes(id), false); });
     T('Visão no mapa: raio em quadrados = PER × multiplicador ÷ metros por quadrado', () => { const { S, a } = fight(); S.map = { pos: {} }; S.map.mPerCell = 2; S.map.visMult = 1; const v = E.visionInfo(S, a); return eq([v.meters, v.cells], [E.attr(a, 'PER'), E.attr(a, 'PER') / 2]); });
     T('Visão no mapa: vê quem está no raio e não vê quem está fora; sem posição não vê ninguém', () => { const { S, a, b } = fight(); S.map = { pos: {} }; S.map.mPerCell = 1; S.map.visMult = 1; const r = E.visionInfo(S, a).cells; S.map.pos = {}; S.map.pos[a.id] = { x: 0, y: 0 }; S.map.pos[b.id] = { x: Math.floor(r), y: 0 }; const near = E.canSee(S, a, b); S.map.pos[b.id] = { x: Math.floor(r) + 1, y: 0 }; const far = E.canSee(S, a, b); delete S.map.pos[a.id]; return eq([near, far, E.canSee(S, a, b), E.canSee(S, a, a)], [true, false, false, true]); });
+    /* ------------------------------------------------------------------ */
+    G('Criação por totais (até o nível 50) e criação livre');
+    const totFull = (L) => { const S = E.newState(); const d = E.randomDraft(S.settings); d.level = L; const P = E.levelPools(d, S.settings); const T = E.autoTotals(d, S.settings, {}); return { S, d, P, T }; };
+    T('Gatilho de nível automático 1 → 50: totais viram plano válido e a ficha nasce no nível 50 sem pendências', () => { const { S, d, T: TT } = totFull(50); const sim = E.planFromTotals(d, S.settings, TT); yes(sim.ok, (sim.blocked || sim.err).slice(0, 2).join(' ')); const c = E.buildCharacter(S, d); return eq([c.level, (c.pending || []).length, c.attrReserve, !!c.catPower], [50, 0, 0, true]); });
+    T('20 personagens aleatórios por totais em níveis de 2 a 50: todos válidos', () => { const bad = []; for (let i = 0; i < 20; i++) { const L = 2 + Math.floor(i * 48 / 19); const { S, d, T: TT } = totFull(L); const sim = E.planFromTotals(d, S.settings, TT); if (!sim.ok) bad.push(`nv ${L}: ${(sim.blocked || sim.err)[0]}`); } return yes(!bad.length, bad.slice(0, 2).join(' | ')); });
+    T('Pontos de atributo a mais que o disponível são recusados', () => { const { S, d, P, T: TT } = totFull(8); TT.attrs.INT = (TT.attrs.INT | 0) + 3; const sim = E.planFromTotals(d, S.settings, TT); return yes(!sim.ok && sim.err.some(x => /Sobraram/.test(x)), 'deveria recusar'); });
+    T('Conhecimento final acima da INT é recusado (p.16 [6])', () => { const { S, d, T: TT } = totFull(6); const k = ND.KNOWS[0]; TT.know[k] = 10; const sim = E.planFromTotals(d, S.settings, TT); return yes(!sim.ok, 'deveria recusar conhecimento acima da INT/reserva'); });
+    T('Poderes de classe a mais que os níveis pares são recusados', () => { const { S, d, T: TT } = totFull(4); TT.cls = TT.cls.concat(ND.CLASSES[d.cls].powers.filter(id => !TT.cls.includes(id) && !ND.ABIL[id].ultimate).slice(0, 2)); const sim = E.planFromTotals(d, S.settings, TT); return yes(!sim.ok, 'só 2 níveis pares até o 4'); });
+    T('Mago: o automático escolhe poderes válidos pela disciplina até o nível 50', () => { for (let i = 0; i < 8; i++) { const S = E.newState(); const d = E.randomDraft(S.settings); if (d.cls !== 'MAGO') continue; d.level = 50; const TT = E.autoTotals(d, S.settings, {}); const sim = E.planFromTotals(d, S.settings, TT); if (!sim.ok) return yes(false, sim.err[0]); } const S = E.newState(); let d; do { d = E.randomDraft(S.settings); } while (d.cls !== 'MAGO'); d.level = 50; const sim = E.planFromTotals(d, S.settings, E.autoTotals(d, S.settings, {})); return yes(sim.ok, (sim.err || [])[0]); });
+    T('Edição livre: troca atributos, recursos, conhecimentos e poderes da mesma ficha e marca como LIVRE', () => { const S = E.newState(); const d = E.randomDraft(S.settings); d.name = 'Edit'; const c = E.buildCharacter(S, d); const id = c.id; const f = E.freeOf(c); f.attrs.FOR = 77; f.base.mana = c.base.mana + 50; f.know.MED = 9; f.level = 30; const rp = Object.values(ND.ABIL).find(p => p.kind === 'Classe' && !c.powers.includes(p.id)); f.powers.push(rp.id); E.updateFree(S, c, f); const x = S.chars[id]; return yes(x === c && x.free && x.attrs.FOR === 77 && x.know.MED === 9 && x.level === 30 && x.powers.includes(rp.id) && x.cur.mana === x.base.mana && S.order.filter(i => i === id).length === 1, JSON.stringify({ FOR: x.attrs.FOR, mana: x.cur.mana + '/' + x.base.mana, lv: x.level })); });
+    T('Edição livre: recurso gasto continua gasto quando o máximo muda', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'R', base: { vit: 100, mana: 50, sta: 50, fdv: 10 } }); c.cur.vit = 60; const f = E.freeOf(c); f.base.vit = 150; E.updateFree(S, c, f); const a = c.cur.vit; f.base.vit = 40; E.updateFree(S, c, f); return yes(a === 110 && c.cur.vit === 0, a + ' / ' + c.cur.vit); });
+    T('Edição livre recusa criaturas', () => { const S = E.newState(); const cr = Object.values(S.chars).find(x => E.isCreature(x)); try { E.updateFree(S, cr, E.freeOf(cr)); return yes(false, 'aceitou'); } catch (e) { return yes(true); } });
+    T('Criação do zero: ficha livre vazia é aceita (atributos 0, sem poderes, recursos 0)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Zero', attrs: { FOR: 0, DES: 0, VIG: 0, AGI: 0, PER: 0, INT: 0, RAC: 0, MAG: 0 }, base: {} }); return yes(c.free && c.attrs.FOR === 0 && !c.powers.length && c.base.vit === 0 && c.level === 1); });
+    T('Ficha livre do zero (sem raça, classe, categoria) entra em combate: iniciativa, ataque, dano e fim de turno sem erro', () => { const S = E.newState(); const z = E.buildFree(S, { name: 'Zero', attrs: { FOR: 3, AGI: 2, RAC: 2, VIG: 2 }, base: { vit: 50, mana: 10, sta: 10, fdv: 5 } }); const cr = E.makeCreature(S, { ctype: 'FERALIS', clevel: 'LB', cclass: '', name: 'Fera' }); E.startCombat(S, [z.id, cr.id]); E.beginRound(S); turnOf(S, z); const atk = E.newAttack(S, { attacker: z.id, targets: [cr.id], mode: 'unarmed' }); atk.gm = true; atk.targets[0].hit = true; atk.roll = { natural: 1, final: 2 }; E.atkResolve(S, atk); turnOf(S, cr); const a2 = E.newAttack(S, { attacker: cr.id, targets: [z.id], mode: 'creature' }); a2.gm = true; a2.targets[0].hit = true; a2.roll = { natural: 1, final: 2 }; E.atkResolve(S, a2); E.endTurn(S, cr); return yes(z.cur.vit < 50 && Number.isFinite(z.cs.ict), 'VIT ' + z.cur.vit + ' ICT ' + z.cs.ict); });
+    T('Nível acima de 50 na criação é limitado a 50', () => { const { S, d, T: TT } = totFull(50); d.level = 80; E.planFromTotals(d, S.settings, TT); return eq(d.level, 50); });
+    T('Criação livre: valores fora do intervalo são limitados e poderes de criatura recusados', () => { const cre = Object.values(ND.ABIL).find(p => p.kind === 'Criatura'); const any = Object.values(ND.ABIL).find(p => p.kind === 'Classe'); const c = E.buildFree(null, { name: 'X', level: 99, attrs: { FOR: 500, DES: -3 }, know: { [ND.KNOWS[0]]: 40 }, powers: [any.id, cre ? cre.id : 'x', 'nao-existe'], base: { vit: 1234 } }); return eq([c.free, c.level, c.attrs.FOR, c.attrs.DES, c.know[ND.KNOWS[0]], c.powers, c.base.vit, c.cur.vit], [true, 50, 99, 0, 10, [any.id], 1234, 1234]); });
+    T('Ficha livre viaja pelo link e o mestre recebe igual, marcada como LIVRE', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', level: 12, attrs: { FOR: 20 }, powers: Object.values(ND.ABIL).filter(p => p.kind === 'Raça').slice(0, 3).map(p => p.id), base: { vit: 300, mana: 40, sta: 50, fdv: 22 } }); const g = E.unpackFicha(E.newState(), JSON.parse(JSON.stringify(E.packFicha(c)))); return eq([g.free, g.level, g.attrs.FOR, g.powers, g.base], [true, 12, 20, c.powers, c.base]); });
+    T('Ficha livre entra no combate normalmente (iniciativa e turnos)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Livre', attrs: { AGI: 5, RAC: 4 }, base: { vit: 100, mana: 10, sta: 10, fdv: 5 } }); const cr = E.makeCreature(S, { ctype: 'FERALIS', clevel: 'LB', cclass: '', name: 'Lobo' }); E.startCombat(S, [c.id, cr.id]); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); return yes(E.combatants(S).length === 2 && !!E.current(S), 'combate não iniciou'); });
   } finally { E.rng = rng0; }
   return out;
 };
@@ -3758,7 +3906,7 @@ let PLAYER = (() => { try { if (/^#jogador/.test(location.hash) || /[?&]jogador\
 let KEY = PLAYER ? 'nethery-jogador-v1' : 'nethery-mesa-v1';
 let CP = PLAYER ? 'j_' : ''; // prefixo dos documentos na conta (mestre × jogador)
 const HOSTED = /^https?:$/.test(location.protocol) && !/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
-const PLAYER_VIEWS = ['inicio', 'jogador', 'criar', 'ficha', 'testes', 'fluxo', 'livro', 'app', 'config'];
+const PLAYER_VIEWS = ['inicio', 'jogador', 'criar', 'livre', 'ficha', 'testes', 'fluxo', 'livro', 'app', 'config'];
 let S = E.newState(); S.map = { cols: 18, rows: 12, cell: 34, fitW: true, grid: true, gridAlpha: 7, names: false, fit: 'cover', bg: '', pos: {} };
 const UI = { view: 'mesa', charId: null, tab: 'ficha', draft: null, step: 0, atk: null, sel: null, crSpec: null, shop: { char: null, group: 'Armas', cat: null }, test: {}, book: { q: '', sec: '' }, comp: { q: '', kind: '' } };
 const H = {};
@@ -3779,7 +3927,7 @@ const FV = {
   ga_dmg: { l: 'Bônus de dano' }, ga_abs: { l: 'Bônus de absorção' }, ga_ten: { l: 'Tenacidade extra (%)', min: -100, max: 100 },
   fxV: { l: 'Valor do efeito', min: 0 }, thD: { l: 'Dificuldade do objeto', min: 3, ref: 'p.25' }, elfX: { l: 'Mana a gastar (X)', min: 1 }, dmV: { l: 'Valor fixo', min: 0 },
   magicAtkDiff: { l: 'Dificuldade de ataque mágico', min: 3, max: 12 }, creatureAtkDiff: { l: 'Dificuldade de ataque de criatura', min: 3, max: 12 },
-  level: { l: 'Nível', min: 1 },
+  level: { l: 'Nível', min: 1, max: 50 },
   ictD_: { l: 'd20', min: 1, max: 20, ref: 'p.32 [1]' }, ictT_: { l: 'ICT', min: 0, max: 999 },
   mapCols: { l: 'Colunas', min: 5, max: 80 }, mapRows: { l: 'Linhas', min: 5, max: 80 },
   crAtqN: { l: 'Dados de ATQ', min: 10, max: 20, ref: 'p.346 [2]' }, crDefN: { l: 'Dados de DEF', min: 10, max: 20, ref: 'p.346 [2]' },
@@ -3933,6 +4081,7 @@ const ICONS = {
   mesa: '<path d="M3 12h18M12 3v18M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   personagens: '<circle cx="9" cy="8" r="3.2" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M18 14c2 .8 3 2.7 3 6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   criar: '<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.8"/>',
+  livre: '<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   criaturas: '<path d="M4 18c2-6 5-9 8-9s6 3 8 9M8 9 6 4M16 9l2-5" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   loja: '<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 0 1 8 0v2" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   testes: '<rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" fill="none" stroke-width="1.6"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/>',
@@ -3945,25 +4094,25 @@ const ICONS = {
   jogador: '<circle cx="12" cy="8" r="3.6" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
 };
-const NAV = [['mesa', 'Mesa de combate'], ['fluxo', 'Fluxograma de combate'], ['personagens', 'Personagens'], ['criar', 'Criar personagem'], ['criaturas', 'Criaturas'], ['loja', 'Loja e inventário'], ['testes', 'Testes e dados'], ['auto', 'Automações e testes'], ['livro', 'Livro e regras'], ['inicio', 'Links do mestre e jogadores'], ['app', 'Instalar aplicativo'], ['config', 'Mesa e backup']];
+const NAV = [['mesa', 'Mesa de combate'], ['fluxo', 'Fluxograma de combate'], ['personagens', 'Personagens'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['criaturas', 'Criaturas'], ['loja', 'Loja e inventário'], ['testes', 'Testes e dados'], ['auto', 'Automações e testes'], ['livro', 'Livro e regras'], ['inicio', 'Links do mestre e jogadores'], ['app', 'Instalar aplicativo'], ['config', 'Mesa e backup']];
 function paintRail() {
   const C = S.combat;
   $('rail').innerHTML = `<div class="brand"><span class="mk">${BRAND_SVG}</span><span><b>NETHERY</b><small>${PLAYER ? 'Modo jogador' : 'Mesa do mestre'} · The Legend of Hero</small></span></div>
-  <div class="navs">${PLAYER ? `<div class="navlbl">Jogador</div><nav class="nav">${PNAV.slice(0, 2).map(navA).join('')}</nav><div class="navlbl">Consulta</div><nav class="nav">${PNAV.slice(2).map(navA).join('')}</nav></div>` : `<div class="navlbl">Sessão</div>
+  <div class="navs">${PLAYER ? `<div class="navlbl">Jogador</div><nav class="nav">${PNAV.slice(0, 3).map(navA).join('')}</nav><div class="navlbl">Consulta</div><nav class="nav">${PNAV.slice(3).map(navA).join('')}</nav></div>` : `<div class="navlbl">Sessão</div>
   <nav class="nav">${NAV.slice(0, 2).map(navA).join('')}</nav>
   <div class="navlbl">Cadastros</div>
-  <nav class="nav">${NAV.slice(2, 6).map(navA).join('')}</nav>
+  <nav class="nav">${NAV.slice(2, 7).map(navA).join('')}</nav>
   <div class="navlbl">Ferramentas</div>
-  <nav class="nav">${NAV.slice(6).map(navA).join('')}</nav></div>`}
+  <nav class="nav">${NAV.slice(7).map(navA).join('')}</nav></div>`}
   <div class="railbox">${PLAYER ? `<b>Modo jogador</b>${pcs().length} ficha(s) neste aparelho<br>` : `<b>${esc(S.campaign.name)}</b>${pcs().length} herói(s) · ${foes().length} criatura(s)<br><span class="dot ${C ? 'on' : ''}"></span>${C ? `Combate ativo · rodada ${C.round}` : 'Sem combate ativo'}<br>`}<span id="storeMsg">${esc(storeMsg)}</span></div><div class="railtheme"><span>Skin de cores</span>${themeSeg()}</div>`;
   paintMobile();
 }
 /* casca de app para celular (iPhone/Android): barra superior + barra de abas inferior */
 const MTAB_M = [['mesa', 'Mesa'], ['personagens', 'Heróis'], ['criar', 'Criar'], ['criaturas', 'Criaturas']];
 const MTAB_P = [['jogador', 'Fichas'], ['criar', 'Criar'], ['testes', 'Testes'], ['fluxo', 'Fluxo']];
-const MORE_M = [['inicio', 'Links do mestre e dos jogadores'], ['app', 'Instalar no celular (Android e iPhone)'], ['fluxo', 'Etapas do livro e gatilhos de todos os poderes'], ['loja', 'Itens, compras e inventário'], ['testes', 'Testes d12, dados e conhecimentos'], ['auto', 'Como cada automação funciona e se está correta'], ['livro', 'Consulta de regras e poderes'], ['config', 'Campanha, backup, ajustes e diagnóstico']];
+const MORE_M = [['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links do mestre e dos jogadores'], ['app', 'Instalar no celular (Android e iPhone)'], ['fluxo', 'Etapas do livro e gatilhos de todos os poderes'], ['loja', 'Itens, compras e inventário'], ['testes', 'Testes d12, dados e conhecimentos'], ['auto', 'Como cada automação funciona e se está correta'], ['livro', 'Consulta de regras e poderes'], ['config', 'Campanha, backup, ajustes e diagnóstico']];
 const LH_PATH = 'M4.6 5.2v13.6h6.1M13.4 5.2v13.6M19.4 5.2v13.6M13.4 12h6';
-const MORE_P = [['inicio', 'Links de acesso (mestre e jogador)'], ['app', 'Instalar no celular (Android e iPhone)'], ['livro', 'Consulta de regras e poderes'], ['config', 'Skins de cor, cópia de segurança e modo de uso']];
+const MORE_P = [['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links de acesso (mestre e jogador)'], ['app', 'Instalar no celular (Android e iPhone)'], ['livro', 'Consulta de regras e poderes'], ['config', 'Skins de cor, cópia de segurança e modo de uso']];
 const BRAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="${LH_PATH}"/></svg>`;
 /* ícone da aba (favicon) "LH" nas cores da skin atual */
 function setFavicon() {
@@ -4057,7 +4206,7 @@ function bars(c, compact) {
   return `<div class="bars">${r.join('')}</div>`;
 }
 function statusTags(c) { if (!c.cs) return ''; return c.cs.status.map(s => `<span class="tag w" title="${esc(E.STATUS[s.type].d)}">${s.type}${s.kind === 'combat' ? '' : ' ' + s.n + (s.kind === 'turn' ? 't' : 'r')}</span>`).join(' ') + Object.entries(c.cs.counters || {}).map(([k, v]) => `<span class="tag f">[${esc(k)}] ×${v}</span>`).join(' '); }
-function who(c) { if (!c) return ''; if (E.isCreature(c)) return `${esc(c.ctype)} ${esc(c.clevel || '')}${c.cclass ? ' · ' + c.cclass : ''}${c.boss ? ' · BOSS' : ''}`; return `${c.npc ? (c.side === 'inimigos' ? 'NPC inimigo · ' : 'NPC aliado · ') : ''}${esc((ND.RACES[c.race] || {}).name || '')} ${esc(c.lineage)} · ${esc(c.category)} · ${esc(c.cls)} · Nv ${c.level}`; }
+function who(c) { if (!c) return ''; if (E.isCreature(c)) return `${esc(c.ctype)} ${esc(c.clevel || '')}${c.cclass ? ' · ' + c.cclass : ''}${c.boss ? ' · BOSS' : ''}`; return `${c.free ? 'LIVRE · ' : ''}${c.npc ? (c.side === 'inimigos' ? 'NPC inimigo · ' : 'NPC aliado · ') : ''}${[[(ND.RACES[c.race] || {}).name, c.lineage].filter(Boolean).join(' '), c.category, c.cls + (c.discipline ? ' (' + c.discipline + ')' : '')].filter(Boolean).map(esc).concat('Nv ' + c.level).join(' · ')}`; }
 function diceView(r, diff) { return `<div class="dice">${r.rolls.map(x => `<span class="${x === 1 ? 'o' : x >= r.diff ? 's' : ''}">${x}</span>`).join('')}</div>`; }
 function testResult(r) {
   if (!r) return ''; if (r.blocked) return `<div class="note w">${esc(r.note)}</div>`;
@@ -4498,7 +4647,7 @@ function combatView() {
     <div class="row"><button class="btn" data-a="saveTurn" title="Salva um ponto de restauração da mesa neste momento (ferramenta da mesa, não é regra)">Salvar ponto da mesa</button><button class="btn" data-a="cpList">Pontos salvos${ncp ? ` (${ncp})` : ''}</button><button class="btn" data-a="gmTools">Ferramentas do mestre</button><button class="btn d" data-a="endCombatAsk">Encerrar combate</button></div></div>
   ${mesaFlow(C)}
   <div class="nextbar"><span class="mute small">Próxima etapa</span><button class="btn p" data-a="flowNext">${esc(nextLabel(C))} ›</button></div>
-  <div class="mesa"><div class="ladder"><div class="lh"><span>Ordem de iniciativa</span><span class="mute tiny">ICT</span></div>${order.map(card).join('')}${others.filter(c => !c.dead).map(card).join('')}</div>
+  <div class="mesa"><div class="ladw"><div class="ladder"><div class="lh"><span>Ordem de iniciativa</span><span class="mute tiny">ICT</span></div>${order.map(card).join('')}${others.filter(c => !c.dead).map(card).join('')}</div></div>
   <div class="grid">${C.phase === 'turnos' || C.phase === 'abdicar' || C.phase === 'iniciativa' ? center + mapCard(E.combatants(S), { allowView: true }) : mapCard(E.combatants(S), { allowView: true }) + center}${sel ? selPanel(sel) : ''}</div>
   <div class="card logcol"><h3>Registro da mesa</h3><div class="log chat">${chatLines(S.log.slice(-160))}</div>${diceBar()}</div></div>`;
 }
@@ -5087,7 +5236,7 @@ VIEWS.ficha = () => {
   const c = S.chars[UI.charId];
   const tabs = E.isCreature(c) ? [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['notas', 'Notas']] : [['ficha', 'Ficha'], ['poderes', 'Poderes'], ['equip', 'Equipamento e inventário'], ['evo', 'Evolução e conquistas']].concat(PLAYER ? [] : [['mapa', 'Mapa e visão']]).concat([['notas', 'Notas']]);
   const body = { ficha: fichaMain, poderes: fichaPowers, equip: fichaEquip, evo: fichaEvo, notas: fichaNotes, mapa: fichaMap }[UI.tab] || fichaMain;
-  return `<div class="top"><div class="row" style="flex-wrap:nowrap;gap:14px">${token(c, 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row">${!PLAYER && !E.isCreature(c) ? `<button class="btn" data-a="gmEdit" data-id="${c.id}">Editar ficha (mestre)</button>` : ''}<a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
+  return `<div class="top"><div class="row" style="flex-wrap:nowrap;gap:14px">${token(c, 'lg')}<div><h1>${esc(c.name)}</h1><p>${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</p></div></div><div class="row">${!PLAYER && !E.isCreature(c) ? `<button class="btn" data-a="gmEdit" data-id="${c.id}">Editar ficha (mestre)</button>` : ''}${!E.isCreature(c) ? `<button class="btn" data-a="frEdit" data-id="${c.id}">Editar tudo (criação livre)</button>` : ''}<a class="btn" href="#personagens">‹ Personagens</a><label class="btn filebtn">${safeImg(c.avatar) ? 'Trocar foto' : 'Foto do avatar'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="charAvatar" data-id="${c.id}" aria-label="Foto do avatar de ${esc(c.name)}"></label>${safeImg(c.avatar) ? `<button class="btn q" data-a="charAvatarDel" data-id="${c.id}">Remover foto</button>` : ''}${E.isCreature(c) ? (ND.CRE_TYPES[c.ctype] && c.clevel !== 'LS' && c.kind === 'creature' ? `<button class="btn" data-a="evolveAsk" data-id="${c.id}">Evoluir para ${c.clevel === 'LB' ? 'LA' : 'LS'}</button>` : '') : lvButton(c)}<button class="btn" data-a="restAsk" data-id="${c.id}">Descansar</button></div></div>
   <div class="row" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="btn ${UI.tab === k ? 'p' : ''}" data-a="tab" data-t="${k}">${l}${k === 'evo' && ((c.pending || []).length || c.attrReserve || Object.keys(c.achSug || {}).length) ? ' •' : ''}</button>`).join('')}</div>${body(c)}`;
 };
 H.tab = d => { UI.tab = d.t; render(); };
@@ -5120,8 +5269,8 @@ function fichaMain(c) {
   <div class="card"><h3>Conhecimentos ${c.knowReserve ? `<span class="tag m">${c.knowReserve} ponto(s) reservado(s)</span>` : ''}</h3>
   <div class="scroll"><table><tr><th>Conhecimento</th><th class="n">Nível</th><th class="n">Mod.</th><th></th></tr>${ND.KNOWS.map(k => { const lv = c.know[k] || 0, md = E.knowMod(c, k); if (!lv && !md && !c.knowReserve) return ''; return `<tr><td>${ND.KNOW_NAMES[k]} <span class="mute">${k}</span></td><td class="n">${lv}</td><td class="n">${md || ''}</td><td>${c.knowReserve ? `<button class="btn s" data-a="spK" data-k="${k}">+1 (${E.knowStepCost(c, lv + 1)} pt)</button>` : ''}</td></tr>`; }).join('')}</table></div>
   <p class="tiny mute">Custo 1 ponto por nível até 5 e 2 do 6 ao 10${E.hasPower(c, 'book-102-genialidade') ? ' (Genialidade: 1 ponto também do 6 ao 10, p.102)' : ''}; nunca acima de INT (p.16).</p></div>
-  <div class="card"><h3>Nature</h3><p class="small"><b>${esc(r.name)}:</b> ${esc(r.nature)}</p><p class="small"><b>${esc(l.name)}:</b> ${esc(l.nature)}</p></div>
-  <div class="card"><h3>${esc(cat.name)} Soul</h3>${powerCard(cat.soul, c)}${c.premiumGem ? `<p class="small" style="margin-top:8px"><b>Gemstone Premium:</b> ${esc(c.premiumGem)} ${c.premiumGemFree ? '<span class="tag w">ainda não atribuída a um equipamento</span>' : ''}</p>` : ''}</div></div>`;
+  <div class="card"><h3>Nature</h3>${r ? `<p class="small"><b>${esc(r.name)}:</b> ${esc(r.nature)}</p>` : '<p class="small mute">Sem raça definida (ficha livre).</p>'}${l ? `<p class="small"><b>${esc(l.name)}:</b> ${esc(l.nature)}</p>` : ''}</div>
+  <div class="card"><h3>${cat ? esc(cat.name) + ' Soul' : 'Soul de categoria'}</h3>${cat ? powerCard(cat.soul, c) : '<p class="small mute">Sem categoria definida (ficha livre).</p>'}${c.premiumGem ? `<p class="small" style="margin-top:8px"><b>Gemstone Premium:</b> ${esc(c.premiumGem)} ${c.premiumGemFree ? '<span class="tag w">ainda não atribuída a um equipamento</span>' : ''}</p>` : ''}</div></div>`;
 }
 H.gmResOut = d => H.gmRes(d);
 H.spA = d => act(E.spendAttr(S, S.chars[UI.charId], d.a2));
@@ -5315,6 +5464,8 @@ function stepState(d, v) {
     v.ok && evoOk(d),
   ];
 }
+const modeSeg = () => `<div class="cmode" role="group" aria-label="Tipo de criação"><button class="${UI.view !== 'livre' ? 'on' : ''}" data-a="cMode" data-v="book" aria-pressed="${UI.view !== 'livre'}"><b>Pelo livro</b><small>regras conferidas, nível 1 a 50</small></button><button class="${UI.view === 'livre' ? 'on' : ''}" data-a="cMode" data-v="free" aria-pressed="${UI.view === 'livre'}"><b>Criação livre</b><small>todos os campos editáveis</small></button></div>`;
+H.cMode = d => { location.hash = d.v === 'free' ? 'livre' : 'criar'; };
 VIEWS.criar = () => {
   const d = UI.draft || (UI.draft = newDraft());
   if (!d.attrs) d.attrs = newDraft().attrs; if (!d.know) d.know = {};
@@ -5323,6 +5474,7 @@ VIEWS.criar = () => {
   const body = [stRace, stAttrs, stCat, stClass, stKnow, stGem, stEvo, stReview][step](d, v);
   return `<div class="top"><div><h1>Criar personagem</h1><p>Fluxograma de criação do livro (p.340–341). Cada escolha já aplica na ficha ao lado os bônus de raça, linhagem, categoria e classe, e o motor confere todas as regras.</p></div>
   <div class="row"><button class="btn" data-a="draftRandom" title="Monta um personagem válido com escolhas aleatórias">Personagem aleatório</button><button class="btn q" data-a="draftReset">Recomeçar</button></div></div>
+  ${modeSeg()}
   <div class="steps wz" role="tablist">${STEPS.map(([s, p], i) => `<span class="${i === step ? 'on' : ''} ${ss[i] ? 'done' : ''}" data-a="stepGo" data-i="${i}" role="tab" tabindex="0" aria-selected="${i === step}"><b>${ss[i] ? '✓' : i + 1}</b>${s}<small>${p}</small></span>`).join('')}</div>
   ${wzMini(d, v)}
   <div class="hero"><div class="card">${body}<div class="row" style="margin-top:18px;justify-content:space-between">${step ? `<button class="btn" data-a="stepGo" data-i="${step - 1}">‹ Voltar</button>` : '<span></span>'}${step < STEPS.length - 1 ? `<button class="btn p" data-a="stepGo" data-i="${step + 1}">Avançar ›</button>` : `<button class="btn g" data-a="createChar" ${v.ok && evoOk(d) ? '' : 'disabled'}>Criar personagem</button>`}</div></div>
@@ -5451,15 +5603,15 @@ function stGem(d) {
   <div class="sub" style="margin-top:12px"><b>Passo 4.2 · Itens iniciais (p.340 [3])</b><div class="row" style="margin-top:6px">${E.STARTING_ITEMS.map(([n, q]) => `<span class="tag">${q}× ${n}</span>`).join('')}</div><p class="small" style="margin-top:8px"><b>Passo 4.3 · Gold$ iniciais:</b> ${E.STARTING_GOLD.toLocaleString('pt-BR')} (p.340 [4]).</p></div>`;
 }
 H.dGem = d => { UI.draft.premiumGem = d.k; render(); };
-H.dField = (d, el) => { if (d.k === 'level') { const [v, err] = checkNum(el, FV.level, el.value); if (err) { el.value = UI.draft.level || 1; throw fieldErr(null, err); } UI.draft.level = v; } else UI.draft[d.k] = String(el.value).slice(0, d.k === 'notes' ? 2000 : 60); render(); };
+H.dField = (d, el) => { if (d.k === 'level') { const [v, err] = checkNum(el, FV.level, el.value); if (err) { el.value = UI.draft.level || 1; throw fieldErr(null, err); } UI.draft.level = v; if (UI.draft.tot) E.planFromTotals(UI.draft, S.settings, UI.draft.tot); UI.evoKey = null; } else UI.draft[d.k] = String(el.value).slice(0, d.k === 'notes' ? 2000 : 60); render(); };
 /* ---------- passo "Nível e evolução": criar já em qualquer nível, escolhendo tudo nível a nível ---------- */
 function evoSim(d) { if (!d || (d.level || 1) <= 1) return null; const k = JSON.stringify([d, S.settings.races, S.settings.lineages]); if (UI.evoKey !== k) { UI.evoKey = k; UI.evoSim = E.simulatePlan(E.clone(d), S.settings); } return UI.evoSim; }
 function evoOk(d) { if ((d.level || 1) <= 1) return true; const s = evoSim(d); return !!(s && s.ok); }
 function stEvo(d, v) {
   const L = d.level || 1; const R = ND.RACES[d.race];
-  const quick = [1, 2, 5, 10, 15, 20].map(n => `<button class="btn s ${L === n ? 'p' : ''}" data-a="evLv" data-v="${n}">${n}</button>`).join('');
+  const quick = [1, 5, 10, 20, 30, 40, 50].map(n => `<button class="btn s ${L === n ? 'p' : ''}" data-a="evLv" data-v="${n}">${n}</button>`).join('');
   const head = `${stepHead('Narrador', 'Nível inicial e evolução', 'Crie o personagem já em qualquer nível. A mesa aplica o fluxograma de evolução nível a nível (VIT, Mana, Stamina, FDV, pontos e poderes) e você faz aqui as escolhas de cada nível, sem precisar usar Subir de nível depois.', 'p.296–297 · p.47–48')}
-  <div class="evtop"><label>Nível inicial<input type="number" id="level" min="1" max="100" value="${L}" data-c="dField" data-k="level"></label><div class="row evq" role="group" aria-label="Níveis rápidos">${quick}</div></div>`;
+  <div class="evtop"><label>Nível inicial (1 a 50)<input type="number" id="level" min="1" max="50" value="${L}" data-c="dField" data-k="level"></label><div class="row evq" role="group" aria-label="Níveis rápidos">${quick}</div></div>`;
   if (L <= 1) return head + `<div class="note" style="margin-top:12px">Nível 1: o personagem nasce com o primeiro poder de raça e nada mais a escolher aqui. Aumente o nível para planejar a evolução.</div>`;
   if (!v.ok) return head + `<div class="note w" style="margin-top:12px">Conclua os passos anteriores (raça, atributos, categoria, classe, conhecimentos e gemstone) para planejar a evolução até o nível ${L}.</div>`;
   const sim = evoSim(d); const c = sim.c; const RN = { vit: 'VIT', mana: 'Mana', sta: 'Stamina', fdv: 'FDV' };
@@ -5483,8 +5635,38 @@ function stEvo(d, v) {
     <p class="small"><b>No nível ${L}:</b> ${rp.length} poder(es) de raça · ${cp.length} de classe${c.catPower ? ' · categoria: ' + esc(nm(c.catPower)) : ''} · atributos ${ND.ATTRS.map(a => `${a} ${c.attrs[a]}`).join(' · ')}</p>
     <div class="row"><button class="btn p s" data-a="evAuto">Completar escolhas automaticamente</button><button class="btn s q" data-a="evClear">Limpar escolhas</button>${sim.ok ? '<span class="tag s">evolução completa</span>' : `<span class="tag v">${sim.err.length} pendência(s)</span>`}</div>
     <p class="tiny mute">Classe: qualquer ordem, um poder por nível par; ULTIMATE só a partir do nível 10 (p.48 [3]). Raça: sequência do livro nos níveis ímpares. Categoria: um dos 3 poderes no nível 5. Cada nível dá +1 atributo (+2 a partir de cada dezena) e +1 conhecimento (+3 nas dezenas), que pode ser guardado.</p></div>`;
-  return head + sum + `<div class="evlist">${rows}</div>`;
+  return head + totalsEditor(d, sim) + sum + `<details class="evdet" ${UI.evoDetail ? 'open' : ''}><summary data-a="evDetail">Ver e ajustar nível a nível (${sim.levels.length} níveis)</summary><div class="evlist">${rows}</div></details>`;
 }
+/* editor por totais: atributos e conhecimentos somados, lista de poderes — vira o plano nível a nível */
+function totalsEditor(d, sim) {
+  const T = d.tot || (d.tot = { attrs: {}, know: {}, cls: [], cat: '', race: [] }); const P = E.levelPools(d, S.settings);
+  const R = ND.RACES[d.race] || {}; const K = ND.CLASSES[d.cls] || { powers: [] }; const G = ND.CATS[d.category] || { powers: [] };
+  const usedA = ND.ATTRS.reduce((s, a) => s + (T.attrs[a] | 0), 0); const leftA = P.ap - usedA;
+  const c0 = E.previewCharacter(Object.assign(E.clone(d), { level: 1, plan: undefined })).c;
+  const kCost = k => { let s = 0; for (let v = (c0.know[k] || 0) + 1; v <= (T.know[k] != null ? T.know[k] : c0.know[k] || 0); v++) s += E.knowStepCostAt(v); return s; };
+  const usedK = ND.KNOWS.reduce((s, k) => s + kCost(k), 0); const leftK = P.kp + (c0.knowReserve || 0) - usedK;
+  const finA = a => c0.attrs[a] + (T.attrs[a] | 0);
+  const aRow = a => `<div class="gmr"><span><b>${a}</b><small>${esc(ND.ATTR_NAMES[a])} · ${c0.attrs[a]} + ${T.attrs[a] | 0}</small></span><div class="mctl"><button class="btn s" data-a="totA" data-k="${a}" data-s="-1" aria-label="Tirar ponto de ${a}" ${(T.attrs[a] | 0) <= 0 ? 'disabled' : ''}>−</button><input type="number" value="${finA(a)}" readonly aria-label="${a} final"><button class="btn s" data-a="totA" data-k="${a}" data-s="1" aria-label="Pôr ponto em ${a}" ${leftA <= 0 ? 'disabled' : ''}>+</button></div></div>`;
+  const kRow = k => { const cur = T.know[k] != null ? T.know[k] : c0.know[k] || 0; const lim = Math.min(10, finA('INT')); return `<div class="gmr"><span><b>${k}</b><small>${esc(ND.KNOW_NAMES[k])} · criação ${c0.know[k] || 0}</small></span><div class="mctl"><button class="btn s" data-a="totK" data-k="${k}" data-s="-1" aria-label="Diminuir ${k}" ${cur <= (c0.know[k] || 0) ? 'disabled' : ''}>−</button><input type="number" value="${cur}" readonly aria-label="${k} final"><button class="btn s" data-a="totK" data-k="${k}" data-s="1" aria-label="Aumentar ${k}" ${cur >= lim || leftK < E.knowStepCostAt(cur + 1) ? 'disabled' : ''}>+</button></div></div>`; };
+  const nm = id => (ND.ABIL[id] || {}).name || id;
+  const pw = (id, kind) => { const on = kind === 'cat' ? T.cat === id : T[kind].includes(id); const ult = (ND.ABIL[id] || {}).ultimate; const disc = (ND.ABIL[id] || {}).discipline; const usedD = new Set([d.discipline, ...T.cls.map(x => (ND.ABIL[x] || {}).discipline)].filter(Boolean)); const full = kind === 'cls' && !on && (T.cls.length >= P.classSlots.length || (ult && T.cls.filter(x => ND.ABIL[x].ultimate).length >= P.ultSlots) || (d.cls === 'MAGO' && disc && usedD.size >= 3 && !usedD.has(disc))); return `<button class="pwchip ${on ? 'on' : ''}" data-a="totP" data-k="${kind}" data-v="${id}" aria-pressed="${on}" ${full ? 'disabled' : ''}>${esc(nm(id))}${ult ? ' <em>ULTIMATE</em>' : ''}</button>`; };
+  const raceAuto = R.mech && R.mech.raceChoice ? '' : `<p class="tiny mute">Raça: ${(R.powers || []).slice(0, Math.ceil(d.level / 2)).map(nm).map(esc).join(' → ')} (automático, na sequência do livro).</p>`;
+  return `<div class="totals"><div class="tothd"><b>Distribuição por totais</b><span class="tiny mute">o gatilho de evolução roda sozinho do nível 1 ao ${d.level}; aqui você só define os totais</span></div>
+    <div class="totpools"><span class="${leftA ? 'warn' : 'okp'}">Atributo: <b>${leftA}</b> de ${P.ap} a distribuir</span><span>Conhecimento: <b>${leftK}</b> ponto(s) livres (sobra fica guardada)</span><span>Classe: <b>${T.cls.length}/${P.classSlots.length}</b>${P.ultSlots ? ` · ULTIMATE até ${P.ultSlots}` : ''}</span>${P.catLevel ? `<span>Categoria: <b>${T.cat ? 1 : 0}/1</b></span>` : ''}</div>
+    <h4>Atributos (pontos dos níveis)</h4><div class="gmgrid">${ND.ATTRS.map(aRow).join('')}</div>
+    <h4>Conhecimentos (valor final · até 10 e até a INT · acima de 5 custa 2)</h4><div class="gmgrid">${ND.KNOWS.map(kRow).join('')}</div>
+    ${P.classSlots.length ? `<h4>Poderes de classe (escolha ${P.classSlots.length}, em qualquer ordem${d.cls === 'MAGO' ? ' · Mago: até 3 disciplinas, p.245' : ''})</h4><div class="pwchips">${K.powers.map(id => pw(id, 'cls')).join('')}</div>` : ''}
+    ${P.catLevel ? `<h4>Poder de categoria (nível 5 · escolha 1)</h4><div class="pwchips">${G.powers.map(id => pw(id, 'cat')).join('')}</div>` : ''}
+    ${P.raceChoice.length ? `<h4>Poderes de raça (Devil escolhe ${P.raceChoice.length})</h4><div class="pwchips">${(R.powers || []).map(id => pw(id, 'race')).join('')}</div>` : raceAuto}
+    <div class="row"><button class="btn s" data-a="totAuto">Distribuir o restante automaticamente</button><button class="btn s q" data-a="totClear">Zerar totais</button></div></div>`;
+}
+const totApply = () => { const d = UI.draft; E.planFromTotals(d, S.settings, d.tot); UI.evoKey = null; render(); };
+H.totA = x => { const T = UI.draft.tot; T.attrs[x.k] = Math.max(0, (T.attrs[x.k] | 0) + (+x.s)); totApply(); };
+H.totK = x => { const d = UI.draft, T = d.tot; const c0 = E.previewCharacter(Object.assign(E.clone(d), { level: 1, plan: undefined })).c; const cur = T.know[x.k] != null ? T.know[x.k] : c0.know[x.k] || 0; const nv = Math.max(c0.know[x.k] || 0, Math.min(10, cur + (+x.s))); if (nv === (c0.know[x.k] || 0)) delete T.know[x.k]; else T.know[x.k] = nv; totApply(); };
+H.totP = x => { const T = UI.draft.tot; if (x.k === 'cat') T.cat = T.cat === x.v ? '' : x.v; else { const L = T[x.k]; const i = L.indexOf(x.v); if (i >= 0) L.splice(i, 1); else L.push(x.v); } totApply(); };
+H.totClear = () => { UI.draft.tot = { attrs: {}, know: {}, cls: [], cat: '', race: [] }; UI.draft.plan = {}; totApply(); };
+H.totAuto = () => { const d = UI.draft; d.tot = E.autoTotals(d, S.settings, d.tot); totApply(); toast('Totais completos com escolhas válidas — confira e troque o que quiser.'); };
+H.evDetail = () => { UI.evoDetail = !UI.evoDetail; };
 const evoP = (L) => { const d = UI.draft; d.plan = d.plan || {}; return d.plan[L] = d.plan[L] || {}; };
 H.evA = (d, el) => { const P = evoP(d.l); P.a = P.a || []; P.a[+d.i] = el.value || null; render(); };
 H.evK = (d, el) => { const P = evoP(d.l); P.k = P.k || []; P.k[+d.i] = el.value || 'RES'; render(); };
@@ -5496,7 +5678,72 @@ H.evP = (d, el) => { const P = evoP(d.l); P.p = P.p || {}; const old = P.p[d.t] 
   render(); };
 H.evAuto = () => { const r = E.autoPlan(UI.draft, S.settings); render(); toast(r.ok ? `Evolução até o nível ${UI.draft.level} completa — revise e troque o que quiser.` : 'Algumas escolhas não puderam ser completadas.', !r.ok); };
 H.evClear = () => { UI.draft.plan = {}; render(); };
-H.evLv = d => { UI.draft.level = +d.v; render(); };
+H.evLv = d => { UI.draft.level = +d.v; if (UI.draft.tot) E.planFromTotals(UI.draft, S.settings, UI.draft.tot); UI.evoKey = null; render(); };
+/* ---------- criação LIVRE: sem as amarras do livro (mestre e jogador) ---------- */
+const FR_BLANK = () => ({ name: '', player: '', race: '', lineage: '', category: '', cls: '', discipline: '', level: 1, attrs: Object.fromEntries(ND.ATTRS.map(a => [a, 0])), know: {}, powers: [], catPower: '', base: { vit: 0, mana: 0, sta: 0, fdv: 0 }, gold: E.STARTING_GOLD, premiumGem: '', notes: '', avatar: '' });
+function freeDraft() {
+  if (UI.free) return UI.free;
+  const S0 = E.newState(); const d = E.randomDraft(S0.settings); const c = E.buildCharacter(null, d);
+  return UI.free = { name: '', player: '', race: c.race, lineage: c.lineage, category: c.category, cls: c.cls, discipline: c.discipline, level: 1, attrs: E.clone(c.attrs), know: E.clone(c.know), powers: c.powers.slice(), catPower: '', base: { vit: c.base.vit, mana: c.base.mana, sta: c.base.sta, fdv: c.base.fdv }, gold: c.gold, premiumGem: c.premiumGem || '', notes: '', avatar: '' };
+}
+VIEWS.livre = () => freeCreate();
+function freeCreate() {
+  const f = freeDraft(); const nm = id => (ND.ABIL[id] || {}).name || id; const ed = f.editId && S.chars[f.editId];
+  if (f.editId && !ed) delete f.editId;
+  const opt = (obj, cur, lab) => `<option value="">— ${lab} —</option>` + Object.keys(obj).map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc((obj[k] && obj[k].name) || k)}</option>`).join('');
+  const num = (k, sub, v, lo, hi, lbl) => `<div class="gmr"><span><b>${lbl || sub}</b>${k === 'attrs' ? `<small>${esc(ND.ATTR_NAMES[sub])}</small>` : k === 'know' ? `<small>${esc(ND.KNOW_NAMES[sub])}</small>` : ''}</span><div class="mctl"><button class="btn s" data-a="frStep" data-k="${k}" data-sub="${sub}" data-s="-1" aria-label="Diminuir ${lbl || sub}">−</button><input type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${v}" data-c="frSet" data-k="${k}" data-sub="${sub}" aria-label="${lbl || sub}"><button class="btn s" data-a="frStep" data-k="${k}" data-sub="${sub}" data-s="1" aria-label="Aumentar ${lbl || sub}">+</button></div></div>`;
+  const has = id => f.powers.includes(id) || f.catPower === id;
+  const chip = (id, kind) => { const A = ND.ABIL[id] || {}; const on = has(id); return `<button class="pwchip ${on ? 'on' : ''}" data-a="frChip" data-k="${kind}" data-v="${id}" aria-pressed="${on}">${esc(nm(id))}${A.ultimate ? ' <em>ULTIMATE</em>' : ''}${kind === 'cls' && A.discipline ? ` <em>${esc(A.discipline)}</em>` : ''}${kind === 'cat' && f.catPower === id ? ' <em>principal</em>' : ''}</button>`; };
+  const R = ND.RACES[f.race], K = ND.CLASSES[f.cls], G = ND.CATS[f.category];
+  const others = f.powers.filter(id => !((R && R.powers.includes(id)) || (K && K.powers.includes(id)) || (G && G.powers.includes(id))));
+  const allOpt = Object.values(ND.ABIL).filter(p => p.kind !== 'Criatura' && !has(p.id)).sort((a, b) => (a.kind + a.name).localeCompare(b.kind + b.name));
+  const copyList = Object.values(S.chars).filter(c => !E.isCreature(c) && c.id !== f.editId);
+  const total = f.powers.length + (f.catPower && !f.powers.includes(f.catPower) ? 1 : 0);
+  return `<div class="top"><div><h1>${ed ? 'Editar ficha · ' + esc(ed.name) : 'Criação livre'}</h1><p>Todos os campos livres e editáveis, do jeito que você quiser: atributos, VIT, Mana, Stamina, FDV, conhecimentos e poderes de classe, raça e categoria (até de outras raças e classes). Nível de 1 a 50. A ficha fica marcada como <b>LIVRE</b>: a mesa não confere as regras de criação, mas o combate funciona normalmente.</p></div>
+  <div class="row frtop">${ed ? `<button class="btn q" data-a="frCancel">Cancelar edição</button>` : `<button class="btn" data-a="frBlank">Começar do zero</button><button class="btn" data-a="frRandom">Partir de um personagem do livro</button>${copyList.length ? `<label class="frcopy"><span class="sr">Copiar de uma ficha</span><select data-c="frCopy" aria-label="Copiar de uma ficha existente"><option value="">Copiar de uma ficha…</option>${copyList.map(c => `<option value="${c.id}">${esc(c.name)} · nv ${c.level}</option>`).join('')}</select></label>` : ''}`}</div></div>
+  ${ed ? (ed.free ? '' : `<div class="note w" style="margin-bottom:12px">Esta ficha foi criada pelo livro. Ao salvar, ela passa a ser <b>LIVRE</b> (a mesa deixa de conferir as regras de criação dela). Vida, Mana, Stamina e FDV atuais acompanham a mudança do máximo.</div>`) : modeSeg()}
+  <div class="grid g2 frgrid">
+    <div class="card"><h3>Identidade</h3>${avatarCtl({ id: '', name: f.name || '?', side: 'herois', avatar: f.avatar }, 'fr')}<div class="grid g2" style="margin-top:10px"><label>Nome<input value="${esc(f.name)}" data-c="frText" data-k="name" maxlength="60" placeholder="Nome do personagem"></label><label>Jogador<input value="${esc(f.player)}" data-c="frText" data-k="player" maxlength="60"></label>
+      <label>Raça<select data-c="frText" data-k="race">${opt(ND.RACES, f.race, 'raça')}</select></label><label>Linhagem<select data-c="frText" data-k="lineage">${opt(Object.fromEntries(Object.entries(ND.LINEAGES).filter(([k, l]) => !f.race || l.race === f.race)), f.lineage, 'linhagem')}</select></label>
+      <label>Categoria<select data-c="frText" data-k="category">${opt(ND.CATS, f.category, 'categoria')}</select></label><label>Classe<select data-c="frText" data-k="cls">${opt(ND.CLASSES, f.cls, 'classe')}</select></label>
+      ${f.cls === 'MAGO' ? `<label>Disciplina do Mago<select data-c="frText" data-k="discipline"><option value="">— disciplina —</option>${Object.keys(ND.CLASSES.MAGO.discInfo || {}).map(k => `<option value="${k}" ${k === f.discipline ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>` : ''}
+      <label>Gemstone premium<select data-c="frText" data-k="premiumGem"><option value="">— nenhuma —</option>${ND.PREMIUM_GEMS.map(g => `<option ${g === f.premiumGem ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+      <label>Nível (1 a 50)<input type="number" inputmode="numeric" min="1" max="50" value="${f.level}" data-c="frSet" data-k="level" data-sub=""></label><label>Gold$<input type="number" inputmode="numeric" min="0" value="${f.gold}" data-c="frSet" data-k="gold" data-sub=""></label></div></div>
+    <div class="card"><h3>Recursos (máximos)</h3><p class="tiny mute">${ed ? 'Os valores atuais acompanham a mudança do máximo.' : 'Digite os máximos; a ficha nasce com tudo cheio.'}</p><div class="gmgrid">${num('base', 'vit', f.base.vit, 0, 999999, 'VIT')}${num('base', 'mana', f.base.mana, 0, 999999, 'Mana')}${num('base', 'sta', f.base.sta, 0, 999999, 'Stamina')}${num('base', 'fdv', f.base.fdv, 0, 999999, 'FDV')}</div></div>
+    <div class="card"><h3>Atributos (0 a 99)</h3><div class="gmgrid">${ND.ATTRS.map(a => num('attrs', a, f.attrs[a] | 0, 0, 99)).join('')}</div></div>
+    <div class="card"><h3>Conhecimentos (0 a 10)</h3><div class="gmgrid">${ND.KNOWS.map(k => num('know', k, f.know[k] || 0, 0, 10)).join('')}</div></div>
+    <div class="card frpow"><h3>Poderes (${total})</h3><p class="tiny mute">Toque para ligar ou desligar. Sem limite de quantidade nem de nível.</p>
+      ${R ? `<h4>Raça · ${esc(R.name)}</h4><div class="pwchips">${R.powers.map(id => chip(id, 'race')).join('')}</div>` : '<p class="tiny mute">Escolha uma raça para ver os poderes de raça.</p>'}
+      ${K ? `<h4>Classe · ${esc(K.name)}</h4><div class="pwchips">${K.powers.map(id => chip(id, 'cls')).join('')}</div>` : '<p class="tiny mute">Escolha uma classe para ver os poderes de classe.</p>'}
+      ${G ? `<h4>Categoria · ${esc(G.name || f.category)}</h4><div class="pwchips">${G.powers.map(id => chip(id, 'cat')).join('')}</div>` : '<p class="tiny mute">Escolha uma categoria para ver os poderes de categoria.</p>'}
+      <h4>Outros poderes do livro</h4>${others.length ? `<div class="gmpw">${others.map(id => `<span class="tag">${esc(nm(id))} · ${esc(ND.ABIL[id].kind)}<button class="gmx" data-a="frPRem" data-v="${id}" aria-label="Remover ${esc(nm(id))}">×</button></span>`).join('')}</div>` : ''}
+      <div class="gmadd"><label>Adicionar qualquer poder<select data-c="frPAdd" aria-label="Adicionar qualquer poder do livro"><option value="">+ escolher entre todos</option>${allOpt.map(p => `<option value="${p.id}">${esc(p.kind)} · ${esc(p.name)}</option>`).join('')}</select></label></div></div>
+    <div class="card"><h3>Notas</h3><textarea rows="4" data-c="frText" data-k="notes" maxlength="4000">${esc(f.notes)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn g" data-a="frCreate">${ed ? 'Salvar alterações' : 'Criar ficha livre'}</button>${PLAYER || ed ? '' : `<label class="chk" style="margin:0"><input type="checkbox" data-c="frNpc" ${f.npcSide ? 'checked' : ''}><span>NPC inimigo</span></label>`}</div></div>
+  </div>`;
+}
+const frClamp = (k, sub, v) => { const lim = k === 'attrs' ? [0, 99] : k === 'know' ? [0, 10] : k === 'level' ? [1, 50] : k === 'gold' ? [0, 99999999] : [0, 999999]; v = Math.round(+v); if (!Number.isFinite(v)) v = lim[0]; return Math.max(lim[0], Math.min(lim[1], v)); };
+H.frSet = (d, el) => { const f = UI.free; const v = frClamp(d.sub ? d.k : d.k, d.sub, el.value); if (d.sub) { f[d.k][d.sub] = v; if (d.k === 'know' && !v) delete f.know[d.sub]; } else f[d.k] = v; render(); };
+H.frStep = d => { const f = UI.free; const cur = (f[d.k] || {})[d.sub] || 0; f[d.k][d.sub] = frClamp(d.k, d.sub, cur + (+d.s)); if (d.k === 'know' && !f.know[d.sub]) delete f.know[d.sub]; render(); };
+H.frText = (d, el) => { const f = UI.free; f[d.k] = String(el.value).slice(0, d.k === 'notes' ? 4000 : 60); if (d.k === 'race') f.lineage = ''; if (d.k === 'cls' && f.cls !== 'MAGO') f.discipline = ''; if (d.k === 'category' && f.catPower && !(ND.CATS[f.category] || { powers: [] }).powers.includes(f.catPower)) { f.powers.push(f.catPower); f.catPower = ''; } render(); };
+H.frChip = d => { const f = UI.free; const id = d.v;
+  if (f.catPower === id) { f.catPower = ''; const j = f.powers.indexOf(id); if (j >= 0) f.powers.splice(j, 1); const nx = f.powers.find(x => (ND.CATS[f.category] || { powers: [] }).powers.includes(x)); if (nx) { f.catPower = nx; f.powers = f.powers.filter(x => x !== nx); } return render(); }
+  const i = f.powers.indexOf(id); if (i >= 0) f.powers.splice(i, 1); else if (d.k === 'cat' && !f.catPower) f.catPower = id; else f.powers.push(id);
+  render(); };
+H.frPAdd = (d, el) => { if (el.value && !UI.free.powers.includes(el.value) && UI.free.catPower !== el.value) UI.free.powers.push(el.value); render(); };
+H.frPCat = (d, el) => { if (el.value) UI.free.catPower = el.value; render(); };
+H.frPRem = d => { const f = UI.free; if (f.catPower === d.v) f.catPower = ''; f.powers = f.powers.filter(x => x !== d.v); render(); };
+H.frNpc = (d, el) => { UI.free.npcSide = el.checked ? 'inimigos' : ''; };
+H.frRandom = () => { UI.free = null; render(); toast('Personagem do livro sorteado: agora edite o que quiser.'); };
+H.frBlank = () => { UI.free = FR_BLANK(); render(); toast('Ficha em branco: tudo zerado para você montar do zero.'); };
+H.frCopy = (d, el) => { const c = S.chars[el.value]; if (!c) return; UI.free = Object.assign(E.freeOf(c), { name: c.name + ' (cópia)', avatar: c.avatar || '' }); render(); toast(`Copiado de ${c.name}: edite e crie a nova ficha.`); };
+H.frAvatar = (d, el) => { const f = el.files[0]; if (!f) return; asyncH(processImage(f, AVATAR).then(src => { UI.free.avatar = src; render(); })); };
+H.frAvatarDel = () => { UI.free.avatar = ''; render(); };
+H.frEdit = d => { const c = S.chars[d.id]; if (!c || E.isCreature(c)) return; UI.free = Object.assign(E.freeOf(c), { editId: c.id, avatar: c.avatar || '' }); if (UI.view === 'livre') render(); else location.hash = 'livre'; window.scrollTo(0, 0); };
+H.frCancel = () => { const id = UI.free && UI.free.editId; UI.free = null; if (id && S.chars[id]) H.openFicha({ id }); else render(); };
+H.frCreate = () => { const f = UI.free; if (!f.name.trim()) return toast('Dê um nome ao personagem.', true);
+  if (f.editId && S.chars[f.editId]) { const c = S.chars[f.editId]; try { E.updateFree(S, c, f); } catch (e) { return toast(e.message, true); } c.avatar = f.avatar || ''; UI.free = null; save(); toast(`${c.name}: alterações salvas (ficha LIVRE).`); H.openFicha({ id: c.id }); window.scrollTo(0, 0); return; }
+  const c = E.buildFree(S, f); if (f.avatar) c.avatar = f.avatar; if (!PLAYER && f.npcSide) E.makeNpc(c, f.npcSide); UI.free = null; save(); toast(`${c.name} criado em modo livre.`); if (PLAYER) location.hash = 'jogador'; else { H.openFicha({ id: c.id }); window.scrollTo(0, 0); } };
 function stReview(d, v) {
   const led = E.creationLedger(d, v);
   return `${stepHead('Conferência', 'Identidade e revisão', 'Defina nome, jogador e foto. Abaixo, todos os bônus aplicados na ordem do fluxograma do livro.', 'p.340–341')}
@@ -5817,7 +6064,7 @@ H.flowMine = (d, el) => { UI.flowMine = !!el.checked; render(); };
 H.flowGo = d => { const n = document.getElementById('fn-' + d.v); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
 /* ===================== Modo jogador + fichas enviadas ao mestre ===================== */
-const PNAV = [['jogador', 'Minhas fichas'], ['criar', 'Criar personagem'], ['testes', 'Testes e dados'], ['fluxo', 'Fluxograma de combate'], ['livro', 'Livro e regras'], ['inicio', 'Links de acesso'], ['app', 'Instalar aplicativo'], ['config', 'Ajustes']];
+const PNAV = [['jogador', 'Minhas fichas'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['testes', 'Testes e dados'], ['fluxo', 'Fluxograma de combate'], ['livro', 'Livro e regras'], ['inicio', 'Links de acesso'], ['app', 'Instalar aplicativo'], ['config', 'Ajustes']];
 const fmtDate = t => { try { return new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
 const sumTxt = c => `${(ND.RACES[c.race] || {}).name || c.race} ${(ND.LINEAGES[c.lineage] || {}).name || ''} · ${(ND.CATS[c.category] || {}).name || c.category} · ${(ND.CLASSES[c.cls] || {}).name || c.cls} · Nv ${c.level}`;
 function loadState(key) { let s = E.newState(); s.map = newMap(); try { const raw = localStorage.getItem(key); if (raw) s = migrate(JSON.parse(raw)); } catch (e) { } if (!s.map) s.map = newMap(); return s; }
@@ -5945,8 +6192,10 @@ const AUTO_DOCS = [
     how: ['A parada de dados é atributo + conhecimento, com o atributo limitado ao conhecimento (p.25 [1]).', 'Cada d12 igual ou acima da dificuldade é sucesso; cada 1 é erro crítico; dificuldade nunca abaixo de 3; acima de 12 vira 12 com sucessos obrigatórios (p.28).', 'FDV: 2 pontos garantem +1 sucesso e 3 pontos anulam a falha crítica (p.26).'] },
   { t: 'Criação de personagem', pg: 'p.13–16, 59–341', g: ['Conhecimentos', 'Criação — raças', 'Criação — categoria'], where: 'Criar personagem (assistente em passos)',
     how: ['Segue o fluxograma da criação 1.1 → 4.3: raça, linhagem, prioridade, atributos, conhecimentos, categoria, classe, gemstone e itens.', 'Bônus de raça, linhagem, categoria e classe entram sozinhos; a linhagem soma antes da compra de conhecimentos e a classe dá +1 sem gastar pontos.', 'Cada campo é validado: distribuição exata por raça, custo e limite de conhecimentos, disciplina do Mago, Gemstone Premium obrigatória, 15000 Gold$ iniciais.', 'O botão aleatório gera fichas válidas (300 fichas testadas).'] },
+  { t: 'Criação por totais e criação livre', pg: 'p.296–297 · regra da mesa', g: ['Criação por totais'], where: 'Criar personagem (passo Nível e evolução) · aba Criação livre · Ficha: Editar tudo (criação livre)',
+    how: ['Pelo livro: escolha o nível (1 a 50) e o gatilho de evolução roda sozinho do nível 1 ao escolhido; você distribui só os totais de atributo, os valores finais de conhecimento e marca os poderes (classe em qualquer ordem, ULTIMATE a partir do 10, categoria no 5, raça na sequência). A mesa converte em plano nível a nível e confere tudo.', 'Aba Criação livre (mestre e jogador, menu lateral ou Mais): todos os campos editáveis — raça, linhagem, categoria, classe, disciplina, gemstone, nível 1–50, atributos 0–99, VIT, Mana, Stamina, FDV, conhecimentos 0–10 e poderes de classe, raça e categoria em botões de liga/desliga, mais qualquer outro poder do livro. Começa do zero, de um personagem do livro ou copiando uma ficha. A ficha fica marcada como LIVRE e viaja pelo link do jogador igual.', 'Editar tudo (criação livre), na ficha: reabre a mesma ficha com todos os campos para trocar o que quiser; mantém o personagem na mesa, e VIT, Mana, Stamina e FDV atuais acompanham a mudança do máximo (o que já foi gasto continua gasto). Ficha do livro editada assim passa a ser LIVRE (a mesa avisa antes).', 'Ambas funcionam no combate normalmente.'] },
   { t: 'Criação em qualquer nível', pg: 'p.296–297, p.47–48', g: ['Criação em qualquer nível'], where: 'Criar personagem · passo Nível e evolução',
-    how: ['Escolha o nível inicial (1 a 100): a mesa aplica o fluxograma de evolução nível a nível, com os ganhos de VIT, Mana, Stamina e FDV de cada nível.', 'Em cada nível você escolhe o ponto de atributo (obrigatório), o ponto de conhecimento (ou guarda), o poder de classe nos pares (qualquer ordem; ULTIMATE só a partir do 10) e o de categoria no 5; o de raça entra sozinho na sequência do livro (Devil escolhe).', 'O botão "Completar escolhas automaticamente" preenche o que faltar com escolhas válidas; a ficha só é criada com tudo completo e nasce sem pendências.', 'O resultado é idêntico a criar no nível 1 e subir nível a nível com as mesmas escolhas.'] },
+    how: ['Escolha o nível inicial (1 a 50): a mesa aplica o fluxograma de evolução nível a nível, com os ganhos de VIT, Mana, Stamina e FDV de cada nível.', 'Em cada nível você escolhe o ponto de atributo (obrigatório), o ponto de conhecimento (ou guarda), o poder de classe nos pares (qualquer ordem; ULTIMATE só a partir do 10) e o de categoria no 5; o de raça entra sozinho na sequência do livro (Devil escolhe).', 'O botão "Completar escolhas automaticamente" preenche o que faltar com escolhas válidas; a ficha só é criada com tudo completo e nasce sem pendências.', 'O resultado é idêntico a criar no nível 1 e subir nível a nível com as mesmas escolhas.'] },
   { t: 'Experiência e subir de nível', pg: 'p.285–297', g: ['Experiência'], where: 'Ficha do personagem · botão Subir de nível',
     how: ['XP acumula até a meta (10 no nível 1, +5 por nível); o botão Subir de nível só libera com XP suficiente.', 'Cada nível soma VIT, Mana, Stamina e FDV pelas fórmulas da categoria/raça, +1 atributo e +1 conhecimento, e recupera tudo.', 'Poderes: raça na sequência do livro, classe em qualquer ordem, categoria no nível 5 e ULTIMATE a partir do nível 10.'] },
   { t: 'Poderes de raça em sequência', pg: 'p.47–48', g: ['Poderes de raça'], where: 'Ficha · subir de nível',
