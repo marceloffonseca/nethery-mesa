@@ -74,3 +74,7 @@ Na mesma tela há **Convide os jogadores**: copia ou compartilha (WhatsApp, Disc
 ## Cópia de segurança
 
 Os dados ficam no navegador de cada aparelho. Use **Mesa e backup › Exportar** (mestre) ou **Ajustes › Baixar cópia** (jogador) de vez em quando.
+
+### Modelos de raça e linhagem
+
+Os 29 pares de modelos do *Compêndio de Raças e Linhagens de Nethery* (masculino e feminino, Padrão de cada raça e cada linhagem) aparecem na criação (raça, linhagem, categoria e classe), na criação livre, na ficha com os espaços de equipamento, na lista de Personagens e em Minhas fichas. Devil usa a figura desenhada pela descrição do livro.
