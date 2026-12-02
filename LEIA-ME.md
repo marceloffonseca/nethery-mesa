@@ -77,4 +77,4 @@ Os dados ficam no navegador de cada aparelho. Use **Mesa e backup › Exportar**
 
 ### Modelos de raça e linhagem
 
-Os 29 pares de modelos (masculino e feminino, Padrão de cada raça e cada linhagem, das imagens de referência do mestre, em alta resolução de 1080 px de altura, na pasta `figs/` — suba a pasta junto com o `index.html`) aparecem na criação (raça, linhagem, categoria e classe), na criação livre, na ficha com os espaços de equipamento, na lista de Personagens e em Minhas fichas. Devil usa a figura desenhada pela descrição do livro.
+Os 29 pares de modelos (masculino e feminino, Padrão de cada raça e cada linhagem, das imagens de referência do mestre, em alta resolução de 1080 px de altura, nas pastas `figs/` (1080 px) e `figs4k/` (2160 px, 4K, visualizador em tela cheia) — suba as duas pastas junto com o `index.html`) aparecem na criação (raça, linhagem, categoria e classe), na criação livre, na ficha com os espaços de equipamento, na lista de Personagens e em Minhas fichas. Devil usa a figura desenhada pela descrição do livro.
