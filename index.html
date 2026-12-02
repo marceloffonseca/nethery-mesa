@@ -1192,6 +1192,11 @@ html .card.acard>h3{flex-wrap:nowrap;align-items:flex-start;line-height:1.35}htm
 .vdet{margin:6px 0 10px}.vdet summary{cursor:pointer;font-size:13px;color:var(--ink2)}
 #tipbox{position:fixed;z-index:9999;max-width:min(340px,92vw);padding:10px 12px;border-radius:10px;background:rgba(18,14,10,.97);border:1px solid rgba(var(--a1),.55);box-shadow:0 12px 30px rgba(0,0,0,.55);color:var(--ink);font-size:12.5px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s;display:grid;gap:4px}
 #tipbox.on{opacity:1;transform:none}#tipbox b{font-size:13px;color:var(--acc2,#e2b468)}#tipbox span{color:var(--ink2)}
+.syncban{display:grid;gap:2px;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.syncban.on{border-color:rgba(47,209,138,.5);background:rgba(47,209,138,.08)}.syncban b{font-size:14px}.syncban span{font-size:13px;color:var(--ink2)}
+.note.ok{border-color:rgba(47,209,138,.45);background:rgba(47,209,138,.08)}
+.synccard{margin-bottom:14px}.synccard .linkrow{margin-top:8px}.synclist{display:grid;gap:8px;margin-top:10px}
+.tag.e{border-color:rgba(255,77,109,.5);color:#ffb0bf;background:rgba(255,77,109,.1)}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -4245,6 +4250,7 @@ function snapshot() { const s = E.clone(S); s.log = s.log.slice(-300); return s;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { storeMsg = 'Armazenamento local indisponível — exporte o backup.'; }
   clearTimeout(saveTimer); saveTimer = setTimeout(saveDb, 1500);
+  if (PLAYER && typeof syncSchedulePush === 'function') syncSchedulePush();
 }
 async function saveDb() {
   if (!DB || !UID) return;
@@ -5494,14 +5500,14 @@ VIEWS.personagens = () => {
     <div style="margin:10px 0">${bars(c)}</div>
     <div class="row"><button class="btn s p" data-a="openFicha" data-id="${c.id}">Abrir ficha</button><button class="btn s" data-a="dupChar" data-id="${c.id}">Duplicar</button><button class="btn s d" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div>`;
   return `<div class="top"><div><h1>Personagens</h1><p>Fichas calculadas pelo motor: recursos, iniciativa, tenacidade, penalidades, poderes e evolução seguem o livro.</p></div><div class="row"><a class="btn p" href="#criar">+ Novo personagem</a><a class="btn" href="#criaturas">+ Criatura</a></div></div>
-  ${playersCard()}
+  ${syncCard()}${playersCard()}
   ${sheetsOverview()}
   <h2 style="margin:6px 0 10px">Heróis</h2><div class="grid g3">${pcs().map(card).join('') || '<div class="empty">Nenhum herói ainda.</div>'}</div>
   <h2 style="margin:20px 0 10px">Oposição: NPCs inimigos, criaturas e invocações</h2><div class="grid g3">${foes().map(card).join('') || '<div class="empty">Nenhuma criatura.</div>'}</div>`;
 };
 H.dupChar = d => { const c = E.clone(S.chars[d.id]); c.id = E.uid(); c.name += ' (cópia)'; c.cs = null; S.chars[c.id] = c; S.order.push(c.id); act(); };
 H.delAsk = d => confirmBox(`Excluir ${S.chars[d.id].name}? Isso não pode ser desfeito.`, 'delChar', d.id);
-H.delChar = d => { if (S.combat && S.combat.ids.includes(d.id)) { closeModal(); return toast('Remova do combate primeiro (encerre o combate).', true); } delete S.chars[d.id]; S.order = S.order.filter(x => x !== d.id); closeModal(); act(); };
+H.delChar = d => { if (S.combat && S.combat.ids.includes(d.id)) { closeModal(); return toast('Remova do combate primeiro (encerre o combate).', true); } const sk = S.chars[d.id] && S.chars[d.id].fromPlayer; if (sk && S.sync && S.sync[sk]) S.sync[sk].removed = true; delete S.chars[d.id]; S.order = S.order.filter(x => x !== d.id); closeModal(); act(); };
 
 VIEWS.ficha = () => {
   const c = S.chars[UI.charId];
@@ -6514,14 +6520,14 @@ const sumTxt = c => `${(ND.RACES[c.race] || {}).name || c.race} ${(ND.LINEAGES[c
 function loadState(key) { let s = E.newState(); s.map = newMap(); try { const raw = localStorage.getItem(key); if (raw) s = migrate(JSON.parse(raw)); } catch (e) { } if (!s.map) s.map = newMap(); return s; }
 function enterPlayer(fromLink) {
   PLAYER = true; try { localStorage.setItem(MODE_KEY, 'jogador'); localStorage.setItem('nethery-home-seen', '1'); } catch (e) { }
-  KEY = 'nethery-jogador-v1'; CP = 'j_'; lastSaved = {}; S = loadState(KEY);
+  KEY = 'nethery-jogador-v1'; CP = 'j_'; lastSaved = {}; S = loadState(KEY); syncStop(); if (syncOn()) syncSchedulePush();
   if (location.hash !== '#jogador') { try { history.replaceState(null, '', location.pathname + location.search + '#jogador'); } catch (e) { } }
   UI.view = 'jogador'; render(); if (fromLink) toast('Modo jogador: crie sua ficha e envie ao mestre.');
 }
 H.leavePlayer = () => {
   if (DB && !ROLE.edit) return toast('Nesta mesa compartilhada você participa como jogador.', true);
   PLAYER = false; try { localStorage.removeItem(MODE_KEY); } catch (e) { }
-  KEY = 'nethery-mesa-v1'; CP = ''; lastSaved = {}; S = loadState(KEY); location.hash = 'mesa';
+  KEY = 'nethery-mesa-v1'; CP = ''; lastSaved = {}; S = loadState(KEY); location.hash = 'mesa'; if (syncOn()) syncListen();
 };
 H.enterPlayerAsk = () => confirmBox('Abrir o modo jogador neste aparelho? A mesa do mestre fica guardada e volta quando você sair do modo jogador.', 'enterPlayerDo');
 H.enterPlayerDo = () => { closeModal(); enterPlayer(true); };
@@ -6568,6 +6574,106 @@ H.sendSub = async d => {
     UI.mySub = UI.mySub || {}; UI.mySub[c.id] = { t }; render(); toast('Ficha enviada ao mestre.');
   } catch (e) { const m = String((e && (e.message || e.code)) || e); toast(/permiss|denied|forbidden|not.?allowed/i.test(m) ? 'Sem permissão para enviar: peça ao mestre acesso para interagir com a mesa, ou use "Copiar código".' : 'Não foi possível enviar agora. Use "Copiar código".', true); }
 };
+/* =====================================================================
+   MESA ONLINE (Firebase Realtime Database pela API REST, sem bibliotecas externas)
+   O jogador abre o link da sala; cada ficha criada ou alterada vai sozinha para a sala.
+   O mestre, com a mesma sala aberta, recebe as fichas na hora: a mesa reconstrói cada uma pelas
+   regras do livro e a insere em Heróis como se tivesse sido criada ali (atualizações substituem a ficha,
+   mantendo a VIT/Mana/Stamina/FDV atuais e o estado de combate).
+   ===================================================================== */
+const FB_DEFAULT = 'https://nethery-mesa-default-rtdb.firebaseio.com'; // projeto Firebase do mestre (Realtime Database)
+const SYNC = { db: '', room: '', status: 'off', es: null, poll: null, pt: null, sent: {}, err: '' };
+const syncHost = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^https?:\/\//.test(s)) s = 'https://' + s; try { const x = new URL(s); return /^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i.test(x.origin) ? x.origin : ''; } catch (e) { return ''; } };
+const syncRoomOk = r => /^[a-z0-9]{16,40}$/.test(String(r || ''));
+function syncLoad() {
+  try { const c = JSON.parse(localStorage.getItem('nethery-sync') || '{}'); SYNC.db = syncHost(c.db) || ''; SYNC.room = syncRoomOk(c.room) ? c.room : ''; SYNC.sent = c.sent || {}; } catch (e) { }
+  try { const q = new URLSearchParams(location.search); const r = q.get('sala'), d = q.get('db'); if (syncRoomOk(r)) SYNC.room = r; if (d && syncHost(d)) SYNC.db = syncHost(d); } catch (e) { }
+  if (!SYNC.db && FB_DEFAULT) SYNC.db = FB_DEFAULT; syncSave();
+}
+function syncSave() { try { localStorage.setItem('nethery-sync', JSON.stringify({ db: SYNC.db, room: SYNC.room, sent: SYNC.sent })); } catch (e) { } }
+const syncOn = () => !!(SYNC.db && SYNC.room && HOSTED_OR_LOCAL);
+const HOSTED_OR_LOCAL = HOSTED; // no artefato do Claude a mesa usa o envio pela conta (outro caminho)
+const fbUrl = p => `${SYNC.db}/mesas/${SYNC.room}/${p}.json`;
+async function fbReq(method, p, body) { const r = await fetch(fbUrl(p), { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'sem permissão no banco (confira as regras do Firebase)' : 'HTTP ' + r.status); return r.json(); }
+const syncNewRoom = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4); };
+const syncPid = () => { let p = ''; try { p = localStorage.getItem('nethery-pid') || ''; if (!/^[a-z0-9]{10,}$/.test(p)) { p = syncNewRoom().slice(0, 12); localStorage.setItem('nethery-pid', p); } } catch (e) { p = 'anon' + Date.now().toString(36); } return p; };
+const syncLinkFor = role => { const q = new URLSearchParams(); q.set('sala', SYNC.room); if (SYNC.db && SYNC.db !== FB_DEFAULT) q.set('db', SYNC.db); return `${location.origin}${location.pathname}?${q}#${role}`; };
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + ':' + s.length; };
+/* ---- jogador: envio automático ---- */
+function syncSchedulePush() { if (!PLAYER || !syncOn()) return; clearTimeout(SYNC.pt); SYNC.pt = setTimeout(syncPush, 1200); }
+async function syncPush() {
+  if (!PLAYER || !syncOn()) return; const pid = syncPid(); let n = 0;
+  for (const c of pcs()) {
+    let pk; try { pk = E.packFicha(c); } catch (e) { continue; }
+    const av = avatarForShare(c.avatar); if (av) pk.avatar = av;
+    const payload = JSON.stringify(pk); const h = hashStr(payload); if (SYNC.sent[c.id] && SYNC.sent[c.id].h === h) continue;
+    try { const t = Date.now(); await fbReq('PUT', `fichas/${pid}_${c.id}`, { name: c.name, sum: sumTxt(c), player: c.player || '', t, payload }); SYNC.sent[c.id] = { h, t }; n++; SYNC.status = 'online'; SYNC.err = ''; }
+    catch (e) { SYNC.status = 'erro'; SYNC.err = e.message; }
+  }
+  syncSave(); if (n) { if (UI.view === 'jogador') render(); toast(n > 1 ? `${n} fichas enviadas à mesa do mestre.` : 'Ficha enviada à mesa do mestre.'); }
+  else if (SYNC.status === 'erro' && UI.view === 'jogador') render();
+}
+/* ---- mestre: recebe e insere ---- */
+function syncListen() {
+  if (PLAYER || !syncOn()) return; syncStop(); SYNC.status = 'conectando';
+  const pullAll = () => fbReq('GET', 'fichas').then(d => { SYNC.status = 'online'; SYNC.err = ''; for (const k in d || {}) syncReceive(k, d[k]); paintSync(); }).catch(e => { SYNC.status = 'erro'; SYNC.err = e.message; paintSync(); });
+  try {
+    const es = new EventSource(fbUrl('fichas')); SYNC.es = es;
+    es.addEventListener('put', ev => { SYNC.status = 'online'; SYNC.err = ''; syncEvent(JSON.parse(ev.data)); });
+    es.addEventListener('patch', ev => { SYNC.status = 'online'; const m = JSON.parse(ev.data); for (const k in m.data || {}) syncEvent({ path: (m.path === '/' ? '' : m.path) + '/' + k, data: m.data[k] }); });
+    es.addEventListener('cancel', () => { SYNC.status = 'erro'; SYNC.err = 'o banco recusou a leitura (regras do Firebase)'; paintSync(); });
+    es.onerror = () => { if (SYNC.status !== 'erro') { SYNC.status = 'reconectando'; paintSync(); } };
+  } catch (e) { SYNC.es = null; }
+  pullAll(); SYNC.poll = setInterval(() => { if (!SYNC.es || SYNC.es.readyState !== 1) pullAll(); }, 20000);
+}
+function syncStop() { try { SYNC.es && SYNC.es.close(); } catch (e) { } SYNC.es = null; clearInterval(SYNC.poll); SYNC.poll = null; }
+function syncEvent(m) { const parts = String(m.path || '/').split('/').filter(Boolean); if (!parts.length) { for (const k in m.data || {}) syncReceive(k, m.data[k]); } else if (parts.length === 1) syncReceive(parts[0], m.data); else fbReq('GET', 'fichas/' + parts[0]).then(v => syncReceive(parts[0], v)).catch(() => { }); paintSync(); }
+function syncReceive(key, e) {
+  if (!e || typeof e !== 'object' || !e.payload || !/^[a-z0-9]+_[\w-]+$/i.test(key)) return;
+  S.sync = S.sync || {}; const rec = S.sync[key] || {}; const t = +e.t || 0;
+  if (rec.t && rec.t >= t) return;
+  rec.name = String(e.name || 'Ficha').slice(0, 60); rec.player = String(e.player || '').slice(0, 60); rec.sum = String(e.sum || '').slice(0, 140);
+  if (rec.removed) { rec.pend = t; S.sync[key] = rec; save(); return; }
+  let obj; try { obj = JSON.parse(e.payload); } catch (er) { return; }
+  try {
+    const ex = rec.id && S.chars[rec.id];
+    if (ex) { syncUpdate(ex, obj); toast(`${ex.name}: ficha atualizada pelo jogador.`); }
+    else { const c = E.unpackFicha(S, obj); const av = safeImg(obj.avatar); if (av) c.avatar = av; c.fromPlayer = key; rec.id = c.id; E.log(S, `Mesa online: ${c.name}${rec.player ? ' (jogador ' + rec.player + ')' : ''} entrou em Heróis com a ficha conferida pelo livro.`); toast(`${c.name} chegou do jogador e entrou em Heróis.`); }
+    rec.t = t; rec.err = ''; S.sync[key] = rec;
+  } catch (er) { rec.t = t; rec.err = er.message; S.sync[key] = rec; E.log(S, `Mesa online: a ficha ${rec.name} foi recusada — ${er.message}`); }
+  save(); render();
+}
+function syncUpdate(c, obj) {
+  const T = E.newState(); const n = E.unpackFicha(T, obj); const keep = { id: c.id, side: c.side, cs: c.cs, cur: Object.assign({}, c.cur), base: Object.assign({}, c.base), fromPlayer: c.fromPlayer, avatar: c.avatar, npc: c.npc };
+  for (const k of Object.keys(c)) delete c[k];
+  Object.assign(c, n, { id: keep.id, side: keep.side, cs: keep.cs, fromPlayer: keep.fromPlayer, npc: keep.npc });
+  c.avatar = safeImg(obj.avatar) || keep.avatar || '';
+  for (const k of ['vit', 'mana', 'sta', 'fdv']) { const d = (n.base[k] || 0) - (keep.base[k] || 0); const cur = (keep.cur[k] == null ? n.base[k] : keep.cur[k]) + d; c.cur[k] = Math.min(E.maxRes(c, k), cur); }
+  E.log(S, `Mesa online: ${c.name} atualizada pelo jogador (nível ${c.level}); VIT/Mana/Stamina/FDV atuais e o combate foram mantidos.`);
+}
+function paintSync() { const el = $('syncPill'); if (el) el.outerHTML = syncPill(); }
+const syncPill = () => `<span id="syncPill" class="tag ${SYNC.status === 'online' ? 's' : SYNC.status === 'erro' ? 'e' : 'm'}">${{ online: 'online', conectando: 'conectando…', reconectando: 'reconectando…', erro: 'erro', off: 'desligada' }[SYNC.status] || SYNC.status}</span>`;
+function syncCard() {
+  if (!HOSTED_OR_LOCAL) return '';
+  if (PLAYER) return '';
+  const list = Object.entries(S.sync || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  return `<div class="card synccard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mesa online</h3>${syncOn() ? syncPill() : ''}</div>
+    <p class="small mute">Com a mesa online, cada ficha que o jogador cria ou altera pelo link chega sozinha aqui e entra em <b>Heróis</b>, conferida pelas regras do livro.</p>
+    ${!SYNC.db ? `<label>Endereço do banco Firebase<input id="syncDb" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" value=""></label><div class="row" style="margin-top:8px"><button class="btn p" data-a="syncSetDb">Salvar banco</button></div>`
+      : !SYNC.room ? `<p class="small">Banco: <code>${esc(SYNC.db)}</code></p><div class="row"><button class="btn p" data-a="syncNewRoom">Criar a sala da mesa</button><button class="btn s q" data-a="syncClearDb">Trocar banco</button></div>`
+      : `<div class="linkrow"><span class="small mute">Link dos jogadores (criam a ficha e ela chega aqui):</span><code>${esc(syncLinkFor('jogador'))}</code><button class="btn s p" data-a="syncCopy" data-r="jogador">Copiar</button></div>
+         <div class="linkrow"><span class="small mute">Link do mestre (abrir esta sala em outro aparelho):</span><code>${esc(syncLinkFor('mestre'))}</code><button class="btn s" data-a="syncCopy" data-r="mestre">Copiar</button></div>
+         ${SYNC.err ? `<p class="small" style="color:var(--bad)">${esc(SYNC.err)}</p>` : ''}
+         ${list.length ? `<div class="synclist">${list.map(([k, r]) => `<div class="subrow"><div><b>${esc(r.name)}</b><small>${esc([r.player && 'jogador ' + r.player, r.sum, r.t && 'atualizada ' + fmtDate(r.t)].filter(Boolean).join(' · '))}</small>${r.err ? `<small style="color:var(--bad)">Recusada: ${esc(r.err)}</small>` : ''}</div>${r.removed ? `<button class="btn s" data-a="syncReinsert" data-k="${esc(k)}">Reinserir</button>` : r.err ? '<span class="tag e">recusada</span>' : r.id && S.chars[r.id] ? `<button class="btn s" data-a="openFicha" data-id="${r.id}">Em Heróis</button>` : ''}</div>`).join('')}</div>` : '<p class="small mute">Nenhuma ficha recebida ainda. Mande o link dos jogadores.</p>'}
+         <div class="row" style="margin-top:8px"><button class="btn s q" data-a="syncLeave">Sair da sala</button></div>`}</div>`;
+}
+H.syncSetDb = () => { const v = syncHost(val('syncDb')); if (!v) return toast('Endereço inválido: use o do Realtime Database (…firebaseio.com ou …firebasedatabase.app).', true); SYNC.db = v; syncSave(); render(); };
+H.syncClearDb = () => { SYNC.db = ''; SYNC.room = ''; syncStop(); syncSave(); render(); };
+H.syncNewRoom = async () => { SYNC.room = syncNewRoom(); syncSave(); try { await fbReq('PUT', 'info', { criada: Date.now(), app: 'nethery' }); } catch (e) { SYNC.err = e.message; } syncListen(); render(); toast('Sala criada: copie o link dos jogadores.'); };
+H.syncCopy = d => copyText(syncLinkFor(d.r), d.r === 'jogador' ? 'Link dos jogadores copiado.' : 'Link do mestre copiado.');
+H.syncLeave = () => confirmBox('Sair da sala online? As fichas já recebidas continuam na mesa.', 'syncLeaveDo');
+H.syncLeaveDo = () => { closeModal(); syncStop(); SYNC.room = ''; SYNC.status = 'off'; syncSave(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } render(); };
+H.syncReinsert = async d => { const rec = (S.sync || {})[d.k]; if (!rec) return; delete rec.removed; rec.t = 0; delete rec.id; try { const v = await fbReq('GET', 'fichas/' + d.k); syncReceive(d.k, v); } catch (e) { toast(e.message, true); } };
 /* ---------- mestre: fichas recebidas ---------- */
 let SUBS = null;
 function watchSubs() {
@@ -6579,7 +6685,7 @@ function watchSubs() {
 }
 const subKey = s => `${s.uid}:${s.id}:${s.t}`;
 function playersCard() {
-  const link = HOSTED ? `<div class="linkrow"><span class="small mute">Link para os jogadores criarem as fichas:</span><code>${esc(playerLink())}</code><button class="btn s" data-a="copyPlayerLink">Copiar link</button></div>`
+  const link = syncOn() ? '<p class="small mute">Com a mesa online ligada (acima), as fichas chegam sozinhas. Aqui ficam o código e o arquivo, para quem não usar o link da sala.</p>' : HOSTED ? `<div class="linkrow"><span class="small mute">Link para os jogadores criarem as fichas:</span><code>${esc(playerLink())}</code><button class="btn s" data-a="copyPlayerLink">Copiar link</button></div>`
     : DB ? '<p class="small">Compartilhe esta mesa com os jogadores com permissão para <b>interagir</b>: ao abrir, cada um entra no modo jogador e envia a ficha para cá.</p>'
       : '<p class="small mute">Para ter um link de jogador, hospede a mesa num site (veja o pacote de hospedagem). Enquanto isso, os jogadores podem mandar o código ou o arquivo da ficha.</p>';
   const list = (SUBS || []).map((s, i) => { const done = S.importedSubs && S.importedSubs[subKey(s)]; return `<div class="subrow"><div><b>${esc(s.name)}</b><small>${esc(s.sum)} · enviada ${esc(fmtDate(s.t))}</small></div>${done ? '<span class="tag s">na mesa</span>' : `<button class="btn s p" data-a="subImport" data-i="${i}">Conferir e importar</button>`}</div>`; }).join('');
@@ -6615,10 +6721,11 @@ VIEWS.jogador = () => {
   const mine = pcs(); const direct = !!(DB && UID);
   const big = mine.length === 1;
   const card = c => { const sub = (UI.mySub || {})[c.id]; return `<div class="card pcard ${big ? 'big' : ''}"><div class="phero">${token(c, 'hero')}<div class="phinfo"><h3>${esc(c.name)}</h3><div class="small mute">${who(c)}${c.player ? ' · jogador ' + esc(c.player) : ''}</div><div class="phstats">${ND.ATTRS.map(a => `<span><small>${a}</small><b>${c.attrs[a]}</b></span>`).join('')}</div><div class="phbars">${bars(c)}</div>
-    ${sub ? `<div class="note">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
+    ${syncOn() ? (SYNC.sent[c.id] ? `<div class="note ok">Na mesa do mestre ✓ · atualizada ${esc(fmtDate(SYNC.sent[c.id].t))}</div>` : `<div class="note">${SYNC.status === 'erro' ? 'Não foi possível enviar agora (' + esc(SYNC.err) + '); a mesa tenta de novo na próxima alteração.' : 'Enviando para a mesa do mestre…'}</div>`) : sub ? `<div class="note">Enviada ao mestre em ${esc(fmtDate(sub.t))}.</div>` : ''}
     ${c.creation ? `<div class="row">${direct ? `<button class="btn s p" data-a="sendSub" data-id="${c.id}">${sub ? 'Reenviar ao mestre' : 'Enviar ao mestre'}</button>` : ''}<button class="btn s ${direct ? '' : 'p'}" data-a="copyCode" data-id="${c.id}">Copiar código</button>${HOSTED ? `<button class="btn s" data-a="copyLink" data-id="${c.id}">Copiar link</button>` : ''}<button class="btn s" data-a="dlFicha" data-id="${c.id}">Baixar arquivo</button></div>` : '<p class="small mute">Ficha sem as escolhas de criação: crie de novo para poder enviar.</p>'}
     <div class="row"><button class="btn s" data-a="openFicha" data-id="${c.id}">Abrir ficha</button>${lvButton(c).replace('class="btn ', 'class="btn s ')}<button class="btn s q" data-a="delAsk" data-id="${c.id}">Excluir</button></div></div></div></div>`; };
-  return `<div class="top"><div><h1>Minhas fichas</h1><p>Modo jogador: você vê e edita só o seu personagem. Crie pelo livro (todos os bônus aplicados e conferidos) ou na criação livre, e envie ao mestre.</p></div><div class="row"><a class="btn p" href="#criar">+ Criar personagem</a></div></div>
+  return `<div class="top"><div><h1>Minhas fichas</h1><p>Modo jogador: você vê e edita só o seu personagem. Crie pelo livro (todos os bônus aplicados e conferidos) ou na criação livre.</p></div><div class="row"><a class="btn p" href="#criar">+ Criar personagem</a></div></div>
+    ${syncOn() ? `<div class="syncban on"><b>Conectado à mesa do mestre</b><span>Cada ficha que você criar ou alterar vai sozinha para a mesa dele.</span></div>` : HOSTED_OR_LOCAL ? `<div class="syncban"><b>Mesa do mestre não conectada</b><span>Abra o link da sala que o mestre mandar para sua ficha ir sozinha para a mesa dele. Enquanto isso, use Copiar código ou Baixar arquivo.</span></div>` : ''}
     <div class="pcards ${big ? 'one' : ''}">${mine.map(card).join('') || '<div class="empty">Você ainda não criou nenhum personagem. <a href="#criar">Criar agora</a></div>'}</div>
     <div class="card" style="margin-top:14px"><h3>Como enviar ao mestre</h3><ol class="howto">${direct ? '<li><b>Enviar ao mestre</b>: a ficha vai direto para a mesa dele.</li>' : ''}<li><b>Copiar código</b> e mandar por mensagem (WhatsApp, Discord…); o mestre cola em "Importar ficha".</li>${HOSTED ? '<li><b>Copiar link</b>: o mestre só precisa abrir.</li>' : ''}<li><b>Baixar arquivo</b> (.json, leva também o avatar) e mandar ao mestre.</li></ol><p class="small mute">A mesa do mestre reconstrói a ficha a partir das suas escolhas e confere tudo pelas regras do livro.</p></div>`;
 };
@@ -6633,6 +6740,8 @@ function playerConfig() {
    AUTOMAÇÕES E TESTES — como cada automação funciona + bateria analítica e semântica ao vivo
    ===================================================================== */
 const AUTO_DOCS = [
+  { t: 'Mesa online: ficha do jogador entra sozinha na mesa do mestre', pg: 'p.10–17, p.296', g: ['Envio de ficha', 'Criação'], where: 'Personagens › Mesa online (mestre) · Minhas fichas (jogador)',
+    how: ['O mestre cria a sala uma vez (Personagens › Mesa online › Criar a sala da mesa) e manda o link dos jogadores; o banco é o Firebase Realtime Database do projeto nethery-mesa.', 'O jogador abre o link: a tela mostra "Conectado à mesa do mestre" e cada ficha criada ou alterada (criação pelo livro, criação livre, edição, subida de nível, compras e equipamento) é enviada sozinha em cerca de 1 segundo.', 'A mesa do mestre recebe na hora, reconstrói a ficha pelas regras do livro e a insere em Heróis como se tivesse sido criada ali; ficha adulterada é recusada e aparece na lista da sala com o motivo.', 'Atualizações do jogador substituem a ficha mantendo a VIT, Mana, Stamina e FDV atuais (acompanhando a mudança do máximo), o lado e o estado de combate. Ficha excluída pelo mestre não volta sozinha: aparece com o botão Reinserir.', 'Segurança: só quem tem o código da sala (20 caracteres) lê ou escreve nela; a lista de salas não pode ser lida.'] },
   { t: 'Dicas ao parar o cursor e quadro de vitalidade', pg: 'p.21–24, p.32–43', g: ['Recursos, penalidades', 'Testes de dados'], where: 'Em toda a mesa (dica) · Ficha › Recursos e Mesa › personagem selecionado (quadro)',
     how: ['Parar o mouse 2 segundos sobre uma informação mostra o básico dela: atributos, conhecimentos, VIT, Mana, Stamina, FDV, barreira, ICT, tipos de dano [DF] [DM] [DV] [DC], gatilhos (START-R, TURN-UP, RESOLVE, CLOSE-R, ONCE), status, raças, linhagens, categorias, classes, poderes, itens e os principais botões. No celular, segure o dedo sobre a informação.', 'Quadro de vitalidade do livro: 100%–76% sem penalidade, 75%–51% +1, 50%–26% +2, 25%–11% +3, 10%–6% +4, 5%–0% +5 nas dificuldades; 0 ou menos incapacitado; −2 × VIG morte. A faixa atual fica destacada e mostra quando a penalidade está sendo ignorada (2 FDV, Anesthesia Capsule, MORPHINE ou Nature Devil).'] },
   { t: 'Loja e boneco de equipamento', pg: 'p.302–338', g: ['Criação — categoria, classe, gemstone', 'Criação por totais'], where: 'Loja e equipamentos (mestre e jogador) · Ficha › Equipamento e inventário',
@@ -6923,9 +7032,11 @@ if (HOSTED) {
 }
 if (!S.map) S.map = newMap();
 setFavicon();
+syncLoad();
 route();
 initCloud();
 initAssets();
+if (syncOn()) { if (PLAYER) syncSchedulePush(); else syncListen(); }
 window.NETHERY_DOLL = c => dollFigure(c);
 
 /* =====================================================================

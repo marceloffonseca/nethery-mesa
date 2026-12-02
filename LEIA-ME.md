@@ -30,6 +30,18 @@ O link de jogador também aparece em **Personagens › Fichas dos jogadores › 
 
 ## Como as fichas chegam ao mestre
 
+### Mesa online (automático)
+
+1. O mestre abre **Personagens › Mesa online › Criar a sala da mesa** e copia o **link dos jogadores**.
+2. Cada jogador abre esse link: a tela mostra **Conectado à mesa do mestre**.
+3. Toda ficha que o jogador cria ou altera (pelo livro, criação livre, edição, subida de nível, loja) vai sozinha para a sala.
+4. A mesa do mestre recebe na hora, confere pelas regras do livro e insere o personagem em **Heróis**.
+5. Para abrir a mesma sala em outro aparelho do mestre, use o **link do mestre**.
+
+O banco é o Firebase Realtime Database do projeto `nethery-mesa` (conta Google do mestre). Só quem tem o código da sala lê ou escreve nela.
+
+### Sem internet ou sem sala (manual)
+
 1. O jogador abre o link `#jogador`, cria o personagem e toca em **Copiar link** (ou **Copiar código** / **Baixar arquivo**).
 2. Manda para o mestre por WhatsApp, Discord, e-mail…
 3. O mestre abre o link (ou cola o código em **Personagens › Importar por código ou arquivo**).
