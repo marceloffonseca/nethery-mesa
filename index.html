@@ -1332,6 +1332,8 @@ body.figv-on{overflow:hidden}
 .cphead b{display:block;font-family:var(--disp);font-size:18px}
 .cphead small{color:var(--mute)}
 .cpres .bkgrid{margin-top:0}
+.eqcard .eqsub{color:var(--mute);font-size:13px;margin-bottom:.4em}
+.eqprice{color:var(--k-or,#f39c3d);font-family:var(--mono)}
 </style>
 
 </head><body>
@@ -7390,10 +7392,63 @@ function bookResultsHTML() {
 /* ---- compêndio separado por tipo: escolha a raça, a categoria ou a classe e veja só os poderes dela ---- */
 const CP_KINDS = [['Raça', 'Raças', ['Raça']], ['Categoria', 'Categorias', ['Soul', 'Categoria']], ['Classe', 'Classes', ['Classe']], ['Criatura', 'Criaturas', ['Criatura']], ['Equipamento', 'Equipamentos', ['Equipamento']]];
 const cpKindOf = k => CP_KINDS.find(x => x[0] === k) || CP_KINDS[2];
-const cpOwnName = (kind, o) => kind === 'Raça' ? ((ND.RACES[o] || {}).name || o) : kind === 'Classe' ? ((ND.CLASSES[o] || {}).name || o) : kind === 'Categoria' ? (((ND.CATS[o] || {}).name || o) + ' Soul') : kind === 'Equipamento' ? 'Gemas e itens' : o.charAt(0) + o.slice(1).toLowerCase();
-function cpOwners(kind) { const ks = cpKindOf(kind)[2]; const m = new Map(); for (const a of Object.values(ND.ABIL)) if (ks.includes(a.kind)) { const o = m.get(a.owner) || { n: 0, p: 1e9, z: 0 }; o.n++; o.p = Math.min(o.p, a.page); o.z = Math.max(o.z, a.page); m.set(a.owner, o); } return [...m.entries()].sort((x, y) => x[1].p - y[1].p); }
+const cpOwnName = (kind, o) => kind === 'Raça' ? ((ND.RACES[o] || {}).name || o) : kind === 'Classe' ? ((ND.CLASSES[o] || {}).name || o) : kind === 'Categoria' ? (((ND.CATS[o] || {}).name || o) + ' Soul') : kind === 'Equipamento' ? ((EQ_GROUPS.find(g => g[0] === o) || [0, o])[1]) : o.charAt(0) + o.slice(1).toLowerCase();
+function cpOwners(kind) { if (kind === 'Equipamento') return EQ_GROUPS.map(g => { const r = eqItems(g); return [g[0], { n: r.items.length + r.abil.length, p: g[2], z: g[2] }]; });
+  const ks = cpKindOf(kind)[2]; const m = new Map(); for (const a of Object.values(ND.ABIL)) if (ks.includes(a.kind)) { const o = m.get(a.owner) || { n: 0, p: 1e9, z: 0 }; o.n++; o.p = Math.min(o.p, a.page); o.z = Math.max(o.z, a.page); m.set(a.owner, o); } return [...m.entries()].sort((x, y) => x[1].p - y[1].p); }
+/* ---- Equipamentos separados como no livro (p.299–340): armas, armaduras, escudos, estandartes, munições, consumíveis, acessórios, gemstones ---- */
+const EQ_GEMSEC = (() => { const m = {}; for (const g of ND.GEMS || []) m[g.id] = g.section; return m; })();
+const EQ_GROUPS = [
+  ['ARMAS', 'Armas', 315, { cat: i => i.group === 'Armas' }],
+  ['ARMADURAS', 'Armaduras', 317, { cat: i => i.group === 'Armaduras' }],
+  ['ESCUDOS', 'Escudos (defesas)', 318, { cat: i => i.group === 'Defesas' }],
+  ['ESTANDARTES', 'Estandartes', 319, { cat: i => i.group === 'Estandartes' }],
+  ['MUNICOES', 'Munições', 312, { cat: i => i.group === 'Munições', ab: a => a.page === 313 || a.page === 314 }],
+  ['POCOES', 'Poções', 332, { cat: i => i.subtype === 'Poção' }],
+  ['CAPSULAS', 'Cápsulas', 333, { cat: i => i.subtype === 'Cápsula' }],
+  ['RUNAS', 'Runas', 334, { cat: i => i.subtype === 'Runa' }],
+  ['LIVROS', 'Livros', 336, { cat: i => i.subtype === 'Livro' }],
+  ['CABECA', 'Cabeça', 336, { cat: i => i.subtype === 'Cabeça' }],
+  ['LUVAS', 'Luvas', 336, { cat: i => i.subtype === 'Luvas' }],
+  ['BOTAS', 'Botas', 337, { cat: i => i.subtype === 'Botas' }],
+  ['ARTEFATOS', 'Artefatos', 337, { cat: i => i.subtype === 'Artefato' }],
+  ['GEM_GERAL', 'Gemstones de equipamento', 304, { ab: a => a.page >= 304 && a.page <= 312 && EQ_GEMSEC[a.id] === 'Geral' }],
+  ['GEM_ARMA', 'Gemstones de arma', 305, { ab: a => a.page >= 304 && a.page <= 312 && EQ_GEMSEC[a.id] === 'Arma' }],
+  ['GEM_ARMADURA', 'Gemstones de armadura', 307, { ab: a => a.page >= 304 && a.page <= 312 && EQ_GEMSEC[a.id] === 'Armadura' }],
+  ['GEM_DEFESA', 'Gemstones de defesa', 308, { ab: a => a.page >= 304 && a.page <= 312 && EQ_GEMSEC[a.id] === 'Defesa' }],
+  ['GEM_ESTANDARTE', 'Gemstones de estandarte', 310, { ab: a => a.page >= 304 && a.page <= 312 && EQ_GEMSEC[a.id] === 'Estandarte' }],
+  ['GEM_PREMIUM', 'Gemstones premium', 339, { ab: a => a.page === 339 || a.page === 340 }],
+  ['ESPECIAIS', 'Efeitos especiais', 338, { ab: a => a.page === 338 }]];
+const eqAbil = () => Object.values(ND.ABIL).filter(a => a.kind === 'Equipamento');
+function eqItems(g) { const f = g[3]; return { items: f.cat ? ND.CATALOG.filter(f.cat) : [], abil: f.ab ? eqAbil().filter(f.ab).sort((x, y) => x.page - y.page) : [] }; }
+const eqNorm = i => i._n || (i._n = lvNorm([i.name, i.group, i.kind, i.type, i.subtype, i.effect, i.attribute, i.knowledge, i.modifier, i.specialEffect, i.ammoType, (i.prp || []).join(' ')].filter(Boolean).join(' ')));
+const eqPrice = v => v ? Number(v).toLocaleString('pt-BR') + ' G' : '';
+function eqItemCard(i, terms) {
+  const H = t => lvHi(esc(t), terms); const row = (k, v) => v ? `<p><span class="k-lb">${k}:</span> ${H(String(v))}</p>` : '';
+  const sub = [i.type, i.subtype && i.subtype !== i.name ? i.subtype : '', i.hands].filter(Boolean).join(' · ');
+  return `<article class="bkpage bkcard eqcard"><h4 class="bkh">${H(i.name)}</h4><div class="bkbody">
+  ${sub ? `<p class="eqsub">${H(sub)}</p>` : ''}
+  ${(i.prp || []).length ? `<p><span class="k-lb">PRP:</span> ${i.prp.map(x => `<span class="k-tg">[${H(x)}]</span>`).join(' ')}</p>` : ''}
+  ${i.dif1m != null || i.dif2m != null ? `<p><span class="k-lb">DIF:</span> ${i.dif1m ? '1M ' + i.dif1m : ''}${i.dif1m && i.dif2m ? ' · ' : ''}${i.dif2m ? '2M ' + i.dif2m : ''}</p>` : ''}
+  ${row('Munição', i.ammoType)}${row('Atributo', i.attribute)}${row('Conhecimento', i.knowledge)}${row('Modificador', i.modifier)}${row('Efeito especial', i.specialEffect)}${row('Raridade', i.rarity)}${i.crg ? row('CRG', i.crg) : ''}
+  ${i.effect ? `<p>${H(i.effect)}</p>` : ''}</div>
+  <footer class="bkmeta"><span>${esc(i.group)}${i.price ? ' · <b class="eqprice">' + eqPrice(i.price) + '</b>' : ''}</span>${i.page ? `<button class="btn s" data-a="page" data-p="${i.page}">Página ${i.page}</button>` : ''}</footer></article>`;
+}
+function eqResultsHTML() {
+  const C = UI.comp; const own = C.own || ''; const cq = lvNorm((C.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = C.n || 40;
+  const groups = own ? EQ_GROUPS.filter(g => g[0] === own) : (ct.join('').length >= 2 ? EQ_GROUPS : []);
+  if (!groups.length) return `<div class="empty">Escolha um grupo acima — armas, armaduras, escudos, poções, acessórios ou gemstones — para ver só os itens dele, ou digite para buscar em todos os equipamentos.</div>`;
+  const okI = i => !ct.length || ct.every(t => eqNorm(i).includes(t)); const okA = a => !ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.type} ${a.efp} ${a.efa} ${a.obs}`))).includes(t));
+  let cards = [], tot = 0; const seen = new Set();
+  for (const g of groups) { const { items, abil } = eqItems(g); for (const i of items) if (okI(i) && !seen.has(i.id)) { seen.add(i.id); tot++; cards.push(() => eqItemCard(i, ct)); } for (const a of abil) if (okA(a) && !seen.has(a.id)) { seen.add(a.id); tot++; cards.push(() => bookPowerCard(a, ct)); } }
+  const g0 = own ? groups[0] : null; const n0 = g0 ? (eqItems(g0).items.length + eqItems(g0).abil.length) : 0;
+  const head = g0 ? `<div class="cphead"><div><b>${esc(g0[1])}</b><small>${n0} ${g0[3].cat ? 'item(ns)' : 'efeito(s)'}${g0[0] === 'MUNICOES' ? ' e efeitos de munição' : ''} · página ${g0[2]} do livro${ct.length ? ` · ${tot} com “${esc(C.q.trim())}”` : ''}</small></div><button class="btn s" data-a="page" data-p="${g0[2]}">Abrir no livro (p.${g0[2]})</button></div>`
+    : `<p class="tiny mute" style="margin:0">${tot} equipamento(s) e efeito(s) com “${esc(C.q.trim())}”</p>`;
+  return `${head}<div class="bkgrid">${cards.slice(0, lim).map(f => f()).join('') || '<div class="empty">Nada encontrado.</div>'}</div>
+  ${tot > lim ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="compMore">Mostrar mais ${Math.min(40, tot - lim)} (de ${tot})</button></div>` : ''}`;
+}
 function compResultsHTML() {
   const C = UI.comp; const kind = C.kind || 'Classe'; const ks = cpKindOf(kind)[2]; const own = C.own || '';
+  if (kind === 'Equipamento') return eqResultsHTML();
   const cq = lvNorm((C.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = C.n || 40;
   if (!own && ct.join('').length < 2) return `<div class="empty">Escolha ${kind === 'Raça' ? 'uma raça' : kind === 'Classe' ? 'uma classe' : kind === 'Categoria' ? 'uma categoria' : kind === 'Criatura' ? 'um tipo de criatura' : 'o grupo'} acima para ver só os poderes dela${kind === 'Equipamento' ? '' : ', ou digite para buscar em todas'}.</div>`;
   const all = Object.values(ND.ABIL).filter(a => ks.includes(a.kind) && (!own || a.owner === own) && (!ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.kind} ${a.type} ${a.efp} ${a.efa} ${a.obs} ${(a.tags || []).join(' ')}`))).includes(t)))).sort((x, y) => x.page - y.page);
