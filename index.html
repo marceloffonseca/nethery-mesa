@@ -1334,6 +1334,11 @@ body.figv-on{overflow:hidden}
 .cpres .bkgrid{margin-top:0}
 .eqcard .eqsub{color:var(--mute);font-size:13px;margin-bottom:.4em}
 .eqprice{color:var(--k-or,#f39c3d);font-family:var(--mono)}
+.chainl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chainl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2,var(--panel))}
+.chainl li.nx{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.chainl .cn{font:700 12px var(--mono);color:var(--acc)}
+.chainl .cr{margin-left:auto}
 </style>
 
 </head><body>
@@ -2555,7 +2560,7 @@ E.nextTurn = S => {
   C.mark = S.log.length; C.sub = 'acoes';
   E.receiveTurn(S, c);
 };
-E.toResolution = S => { const C = S.combat; const cur = E.current(S); if (!cur || C.sub === 'resolucao') return; C.markRes = S.log.length; E.endTurn(S, cur); C.sub = 'resolucao'; E.announceTriggers(S); };
+E.toResolution = S => { const C = S.combat; const cur = E.current(S); if (!cur || C.sub === 'resolucao') return; if (C.chain && C.chain.some(x => !x.done)) E.log(S, 'Ações declaradas sem resolução foram descartadas ao encerrar o turno.', 'turn'); C.chain = []; C.markRes = S.log.length; E.endTurn(S, cur); C.sub = 'resolucao'; E.announceTriggers(S); };
 
 E.receiveTurn = (S, c) => {
   c.cs.turnsTaken++; c.cs.act.spec += 1; // p.30 TURNO [1]
@@ -2629,6 +2634,22 @@ E.endRound = S => {
 };
 E.nextRound = S => E.beginRound(S);
 E.goInitiative = S => E.beginRound(S);
+
+/* ---- Cadeia de ações declaradas (p.31 [1][2]): respostas na ordem da iniciativa; resolução da última para a primeira ---- */
+E.CHAIN_KINDS = { atk: 'Ataque', pow: 'Poder', dodge: 'Esquiva', parry: 'Aparo', block: 'Bloqueio', throw: 'Arremesso', item: 'Item', test: 'Teste', other: 'Outra ação' };
+E.canDeclare = S => { const C = S.combat; if (!C) return 'Sem combate ativo.'; if (C.phase !== 'turnos') return 'Nenhuma ação pode ser declarada nesta etapa (p.32–34: iniciativa, início da rodada e final da rodada).'; if (C.sub === 'resolucao') return 'Nenhuma ação pode ser declarada na fase de resolução (p.34 [3]).'; return null; };
+E.chainDeclare = (S, byId, kind, text) => {
+  const er = E.canDeclare(S); if (er) return er; const C = S.combat; const c = S.chars[byId]; if (!c || !c.cs) return 'Personagem fora do combate.';
+  C.chain = C.chain || []; const open = C.chain.filter(x => !x.done);
+  if (!open.length && c !== E.current(S)) return `A primeira ação da cadeia é do personagem do turno (${E.current(S).name}); os demais respondem a ela (p.31 [1], p.44 [2]).`;
+  C.chain.push({ id: E.uid(), by: byId, kind: E.CHAIN_KINDS[kind] ? kind : 'other', text: String(text || '').slice(0, 140), done: false, n: open.length + 1 });
+  E.log(S, `Declarado (${open.length + 1}º na cadeia): ${c.name} — ${E.CHAIN_KINDS[kind] || 'Outra ação'}${text ? ': ' + String(text).slice(0, 140) : ''}.`, 'turn'); return null;
+};
+/* quem pode responder: todos os outros no combate, na ordem de iniciativa (p.31 [1], p.44 [2]) */
+E.chainResponders = S => { const C = S.combat; if (!C) return []; const cur = E.current(S); const o = C.order.map(id => S.chars[id]).filter(c => c && c.cs && !c.dead && !c.fled); return cur ? [cur].concat(o.filter(c => c !== cur)) : o; };
+E.chainNext = S => { const open = ((S.combat && S.combat.chain) || []).filter(x => !x.done); return open.length ? open[open.length - 1] : null; };
+E.chainResolve = S => { const it = E.chainNext(S); if (!it) return 'Nada a resolver.'; it.done = true; E.log(S, `Resolvido (${it.n}º declarado): ${S.chars[it.by] ? S.chars[it.by].name : '?'} — ${E.CHAIN_KINDS[it.kind]}${it.text ? ': ' + it.text : ''}.`, 'turn'); if (!E.chainNext(S)) S.combat.chain = []; return null; };
+E.chainClear = S => { if (S.combat) S.combat.chain = []; };
 
 E.endCombat = (S, winnerSide) => {
   const C = S.combat; if (!C) return;
@@ -4075,6 +4096,14 @@ E.selfTest = () => {
     T('Absorção maior que o dano: nenhum dano (p.34 [11])', () => { const { S, a, b } = fight(); const r = E.computeDamage(S, { attacker: a.id, type: 'DF', dice: { n: 0, die: 0 }, fixed: 0, fx: { statuses: [] }, extraDmg: 0, roll: null }, { id: b.id, block: false }); return yes(r.caused === 0 || r.total <= r.abs || r.caused === r.total - r.abs); });
     T('Fuga: só como primeira ação do turno, custa 5 XP (+2 por rodada) e sai do combate (p.40)', () => { const { S } = fight(); const cur = E.current(S); cur.xp = 20; const er = E.flee(S, cur); return yes(!er && cur.fled && cur.xp === 15 && !S.combat.ids.includes(cur.id), er); });
   }
+  G('Cadeia de ações — respostas e resolução (p.31 [1][2])'); {
+    const fight = () => { const S = E.newState(); const a = mk(S, { name: 'A' }), b = mk(S, { name: 'B' }), c = mk(S, { name: 'C' }); E.startCombat(S, [a.id, b.id, c.id]); return { S, a, b, c }; };
+    T('Nenhuma ação pode ser declarada na iniciativa, no início e no final da rodada (p.32–34)', () => { const { S, a } = fight(); E.beginRound(S); return yes(!!E.chainDeclare(S, a.id, 'atk', '')); });
+    T('A primeira ação é do personagem do turno; os outros respondem', () => { const { S } = fight(); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); const cur = E.current(S); const other = E.combatants(S).find(x => x !== cur); const e1 = E.chainDeclare(S, other.id, 'atk', ''); const e2 = E.chainDeclare(S, cur.id, 'atk', 'golpe'); const e3 = E.chainDeclare(S, other.id, 'dodge', ''); return yes(!!e1 && !e2 && !e3 && S.combat.chain.length === 2); });
+    T('Resolve da última declarada para a primeira (p.31 [2])', () => { const { S } = fight(); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); const cur = E.current(S); const [o1, o2] = E.combatants(S).filter(x => x !== cur); E.chainDeclare(S, cur.id, 'pow', '1'); E.chainDeclare(S, o1.id, 'pow', '2'); E.chainDeclare(S, o2.id, 'pow', '3'); const seq = []; while (E.chainNext(S)) { seq.push(E.chainNext(S).text); E.chainResolve(S); } return eq(seq.join(','), '3,2,1'); });
+    T('Ordem de resposta segue a iniciativa, começando pelo personagem do turno (p.44 [2])', () => { const { S } = fight(); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); const r = E.chainResponders(S); const rest = r.slice(1).map(c => c.cs.ict); return yes(r[0] === E.current(S) && rest.every((v, i) => i === 0 || rest[i - 1] >= v)); });
+    T('Na fase de resolução não se declara ação (p.34 [3])', () => { const { S } = fight(); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); E.toResolution(S); return yes(!!E.chainDeclare(S, E.current(S).id, 'atk', '')); });
+  }
     G('Status (p.53–57)');
     T('Tenacidade base 70% (p.53 [2])', () => { const S = E.newState(); const c = mk(S, { category: 'MYSTIC' }); c.cs = E.newCS(); return eq(E.tenacity(c), 70); });
     T('Status repetido mantém a maior duração (p.53 [1])', () => { const { S, a } = fight(); E.addStatus(S, a, 'SLOW', { kind: 'turn', n: 1, unresistable: true }); E.addStatus(S, a, 'SLOW', { kind: 'turn', n: 3, unresistable: true }); const s = a.cs.status.filter(x => x.type === 'SLOW'); eq([s.length, s[0].n], [1, 3]); });
@@ -5132,7 +5161,7 @@ function combatView() {
     <label>Condições do combate (narrador)<textarea id="cConds" placeholder="Ex.: terreno alagado, escuridão, emboscada…">${esc(C.conditions || '')}</textarea></label></div>`;
   else if (C.phase === 'abdicar' || C.phase === 'iniciativa') center = initPanel(C);
   else if (C.phase === 'início-rodada') center = `<div class="card"><h3>Passo 3 · Início da rodada ${C.round}</h3><p class="small mute">Todos os personagens recebem o turno na ordem da iniciativa e ganham 1 ação ofensiva e 1 defensiva; efeitos (START-R) e status são aplicados; nenhuma ação pode ser declarada (p.33, p.35 passo 3).</p><div class="log" style="max-height:340px;margin-top:8px">${logSlice(C.mark) || '<div>Nenhum efeito.</div>'}</div></div>`;
-  else if (C.phase === 'turnos' && cur) center = C.sub === 'resolucao' ? resolutionPanel(cur, C) : turnPanel(cur, C);
+  else if (C.phase === 'turnos' && cur) center = C.sub === 'resolucao' ? resolutionPanel(cur, C) : turnPanel(cur, C) + chainPanel(C, cur);
   else if (C.phase === 'final-rodada') center = `<div class="card"><h3>Passo 6 · Final da rodada ${C.round}</h3><p class="small mute">Tempos de recarga −1, efeitos "até o final da rodada" encerrados, ações acumuladas e ICT zeradas, efeitos (CLOSE-R); nenhuma ação pode ser declarada (p.34). Em seguida, nova rodada com nova fase de iniciativa.</p><div class="log" style="max-height:340px;margin-top:8px">${logSlice(C.mark) || '<div>Nenhum efeito adicional.</div>'}</div></div>`;
   if (['início-rodada', 'final-rodada', 'turnos'].includes(C.phase)) center += trigPanel();
   center += resPanel(C);
@@ -5189,6 +5218,21 @@ H.ictRerollAll = () => { for (const id of S.combat.order) { const c = S.chars[id
 function turnSteps(C, c) {
   return `<div class="tsteps"><span class="done">1 Recebe o turno</span><span class="${C.sub === 'acoes' ? 'on' : 'done'}">2 Ações</span><span class="${C.sub === 'resolucao' ? 'on' : ''}">3 Fase de resolução</span></div>`;
 }
+/* Cadeia de ações (p.31 [1][2]): declarar, responder na ordem da iniciativa e resolver da última para a primeira */
+function chainPanel(C, cur) {
+  const ch = C.chain || []; const open = ch.filter(x => !x.done); const resp = E.chainResponders(S); const nx = E.chainNext(S);
+  const defBy = open.length ? (resp.find(c => c !== cur) || cur).id : cur.id;
+  return `<div class="card chain"><h3>Ações declaradas e respostas <span class="tiny mute">p.31 [1][2]</span></h3>
+  <p class="small mute" style="margin:0 0 8px">Toda ação declarada pode ser respondida por qualquer personagem, na ordem da iniciativa. Quando ninguém mais responde, as ações são resolvidas da <b>última declarada para a primeira</b>.</p>
+  ${open.length ? `<ol class="chainl">${open.map((x, i) => `<li class="${x === nx ? 'nx' : ''}"><span class="cn">${x.n}º</span><b>${esc(S.chars[x.by] ? S.chars[x.by].name : '?')}</b><span class="tag">${esc(E.CHAIN_KINDS[x.kind])}</span>${x.text ? `<span class="small">${esc(x.text)}</span>` : ''}<span class="tiny mute cr">resolve em ${open.length - i}º</span></li>`).join('')}</ol>` : '<div class="small mute">Nenhuma ação na cadeia. O personagem do turno declara a primeira.</div>'}
+  <div class="row" style="margin-top:10px"><select id="chBy" aria-label="Quem declara">${resp.map(c => `<option value="${c.id}" ${c.id === defBy ? 'selected' : ''}>${esc(c.name)}${c === cur ? ' (turno)' : ` · ICT ${c.cs.ict ?? '—'}`}</option>`).join('')}</select>
+  <select id="chK" aria-label="Tipo de ação">${Object.entries(E.CHAIN_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+  <input id="chT" placeholder="o que foi declarado (opcional)" style="flex:1;min-width:160px" aria-label="Descrição da ação"><button class="btn" data-a="chainAdd">Declarar</button></div>
+  ${open.length ? `<p class="tiny mute" style="margin:8px 0 0">Ordem para responder: ${resp.map(c => esc(c.name)).join(' → ')}.</p><div class="row" style="margin-top:8px"><button class="btn p" data-a="chainRes">Resolver a última declarada (${nx.n}º · ${esc(S.chars[nx.by] ? S.chars[nx.by].name : '')})</button><button class="btn q" data-a="chainClr">Limpar cadeia</button></div>` : ''}</div>`;
+}
+H.chainAdd = () => { const e = E.chainDeclare(S, val('chBy'), val('chK'), val('chT')); if (e) return toast(e, true); save(); render(); };
+H.chainRes = () => { const e = E.chainResolve(S); if (e) toast(e, true); save(); render(); };
+H.chainClr = () => { E.chainClear(S); save(); render(); };
 function turnPanel(c, C) {
   const a = c.cs.act; const auto = E.isCreature(c) && S.settings.autoCreatures;
   const blocked = c.cs.autoPass || c.incap;
@@ -7642,7 +7686,7 @@ function glossary() {
   for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
   return GLOSS = G;
 }
-const ACTION_TIPS = { flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+const ACTION_TIPS = { chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
 function tipText(t) {
   if (!t || t === document.body || !t.closest) return null;
   if (t.closest('#tipbox')) return null;
@@ -7669,6 +7713,7 @@ const FIELD_TIPS = {
   level: 'Nível do personagem, de 1 a 50. A evolução até esse nível é aplicada automaticamente pelas regras do livro.', clevel: 'Nível da criatura (LB, LA ou LS).',
   name: 'Nome que aparece na ficha, no token e na mesa.', player: 'Nome do jogador dono da ficha.', gold: 'Gold$ disponível para comprar itens na loja.', notes: 'Anotações livres da ficha; salvam sozinhas enquanto você digita.',
   discipline: 'Disciplina da classe (quando a classe tem disciplinas, como o Mago).', element: 'Elemento usado pelo poder ou pela criatura.', tier: 'Raridade do item: Épico (S), Lendário (SS) ou Mítico (SSS) (p.303).',
+  chBy: 'Quem declara a ação. O primeiro é o personagem do turno; os outros respondem na ordem da iniciativa (p.31 [1]).', chK: 'Tipo da ação declarada: ataque, poder, esquiva, aparo, bloqueio, arremesso, item ou teste.', chT: 'Descrição curta do que foi declarado (aparece no registro da mesa).',
   bq: 'Busca em todas as 395 páginas do livro, com ou sem acento. Os resultados aparecem enquanto você digita ou ao tocar em Buscar.', bs: 'Limita a busca a uma seção do livro.',
   cq: 'Filtra os poderes ou itens do grupo escolhido por nome ou efeito, com ou sem acento.', bkGo: 'Digite o número da página do livro (1 a 395) para ir direto a ela.',
   xpN: 'Quantidade de XP a adicionar; ao completar o necessário o personagem pode subir de nível.', xpW: 'Motivo do XP (fica no histórico).', goldD: 'Valor de Gold$ a somar (positivo) ou descontar (negativo).',
