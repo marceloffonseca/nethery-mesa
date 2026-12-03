@@ -1267,54 +1267,55 @@ body.figv-on{overflow:hidden}
 .rc-bust.rc-pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:80px;height:108px;border:0;border-radius:10px;background:radial-gradient(ellipse at 50% 88%,rgba(var(--a1),.16),transparent 70%);object-fit:unset;overflow:visible}
 .rc-pair img{height:100%;width:auto;max-width:50%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 @media(max-width:560px){.figv-top{padding:10px 12px}.figv-z .btn{min-width:40px;min-height:40px}}
-/* ===== Livro diagramado (páginas e compêndio no estilo do livro: pergaminho verde, versalete, rótulos coloridos) ===== */
-.bkpage{--ink:#1b1712;position:relative;color:var(--ink);background:#e3f0d9;background-image:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(ellipse at 0 0,rgba(120,160,95,.25),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(120,160,95,.28),transparent 45%);border:1px solid #6f8a5c;border-radius:6px;box-shadow:inset 0 0 0 5px #e3f0d9,inset 0 0 0 6px #4a5e3c,inset 0 0 26px rgba(70,100,50,.35),0 8px 26px rgba(0,0,0,.35);padding:26px 32px 22px;font-family:'Palatino Linotype','Book Antiqua',Palatino,'URW Palladio L','TeX Gyre Pagella',Georgia,serif;font-size:15.5px;line-height:1.55;text-rendering:optimizeLegibility}
-.bkpage *{color:inherit}
-.bkpage mark{background:#ffe066;color:#1b1712;border-radius:2px;padding:0 1px}
-.bkhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:-6px 0 14px;padding-bottom:8px;border-bottom:1px solid rgba(60,80,45,.35);font-size:12px;letter-spacing:.06em;color:#4a5e3c!important}
-.bkhead b{font-family:'Cinzel','Trajan Pro','Palatino Linotype',serif;font-size:19px;letter-spacing:.32em;color:#1b1712!important;font-weight:900}
-.bkhead span:first-child{text-transform:uppercase;font-variant:small-caps}
-.bkhead span:last-child{text-align:right}
-.bkcols{column-count:2;column-gap:36px;column-rule:1px solid rgba(60,80,45,.18)}
-.bkpage p{margin:0 0 .5em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+/* ===== Livro: todas as páginas no layout do site (cores e fontes da skin escolhida), com a estrutura do livro ===== */
+.bkpage{--k-lb:#ef5350;--k-tg:var(--link,#6aa8ff);--k-or:#f39c3d;--k-ok:#3fbf7f;--k-hl:var(--acc);position:relative;color:var(--ink);background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:var(--r,12px);padding:20px 24px 16px;font:15px/1.62 var(--sans);box-shadow:var(--shadow)}
+.bkpage mark,.bkres mark{background:rgba(255,214,64,.35);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px rgba(255,214,64,.55)}
+.bkhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.bkhead b{font-family:var(--disp);font-size:15px;letter-spacing:.18em;color:var(--ink)}
+.bkhead span:first-child{display:inline-flex;align-items:center;gap:6px}
+.bkcols{column-count:2;column-gap:34px;column-rule:1px solid var(--line)}
+.bkpage p{margin:0 0 .6em;overflow-wrap:anywhere}
 .bkpage p.c{text-align:center}
-.bkpage .sc{font-variant:small-caps}
+.bkpage .sc{font-variant:normal}
 .bkpage .it{font-style:italic}
 .bkpage .bd{font-weight:700}
-.bkh{break-after:avoid;break-inside:avoid;text-align:center;font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;font-weight:700;font-size:23px;line-height:1.2;margin:.9em 0 .45em;color:#551585;letter-spacing:.02em}
-.bkh .sc{font-size:1em}
-.bkcols>.bkh:first-child,.bkcard>.bkh{margin-top:.1em}
-.bkq{break-inside:avoid;margin:.5em .8em 1em;padding:0;border:0;text-align:center;font-style:italic;font-size:14.5px;line-height:1.5;color:#2b261f}
-.bkic{float:left;width:54px;height:54px;margin:3px 11px 4px 0;border-radius:4px;background-image:var(--lvspr,none);background-repeat:no-repeat;background-color:rgba(85,21,133,.08)}
-.bkil{break-inside:avoid;margin:.6em 0 .9em;text-align:center;clear:both}
-.bkil img{max-width:100%;max-height:440px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
-.bkil.wide img{max-height:520px}
-.bkfoot{clear:both;margin:14px auto -4px;width:max-content;min-width:44px;text-align:center;padding:2px 12px;border:1px solid #4a5e3c;border-radius:3px;font-weight:700;font-size:14px;background:rgba(255,255,255,.35)}
+.bkpage .k-lb{color:var(--k-lb);font-weight:700}
+.bkpage .k-tg{color:var(--k-tg);font-weight:600}
+.bkpage .k-or{color:var(--k-or);font-weight:600}
+.bkpage .k-ok{color:var(--k-ok)}
+.bkpage .k-hl{color:var(--k-hl)}
+.bkh{break-after:avoid;break-inside:avoid;font-family:var(--disp);font-weight:700;font-size:19px;line-height:1.25;margin:1em 0 .5em;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink)}
+.bkh .k-hl,.bkh .k-lb,.bkh .k-tg,.bkh .k-or,.bkh .k-ok{color:var(--k-hl)}
+.bkh .sc{font-variant:normal}
+.bkh::first-letter{text-transform:uppercase}
+.bkcols>.bkh:first-child,.bkcard>.bkh{margin-top:0}
+.bkq{break-inside:avoid;margin:.4em 0 1em;padding:8px 12px;border-left:3px solid var(--acc);background:var(--accbg,rgba(127,127,127,.08));border-radius:0 8px 8px 0;font-style:italic;font-size:14px;color:var(--ink2,var(--ink))}
+.bkic{float:left;width:48px;height:48px;margin:2px 12px 4px 0;border-radius:8px;background-image:var(--lvspr,none);background-repeat:no-repeat;background-color:var(--bg2);box-shadow:0 0 0 1px var(--line)}
+.bkil{break-inside:avoid;margin:.6em 0 1em;text-align:center;clear:both}
+.bkil img{max-width:100%;max-height:420px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.bkfoot{clear:both;margin:12px auto -2px;width:max-content;min-width:40px;text-align:center;padding:2px 12px;border:1px solid var(--line);border-radius:999px;font:600 12px var(--mono);color:var(--mute)}
 .bkbody::after{content:'';display:block;clear:both}
 .bkreader{display:grid;gap:12px}
 .bkbar{position:sticky;top:-20px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 0;background:var(--panel)}
-.bkgo{display:flex;align-items:center;gap:6px;font-size:13px}
+.bkgo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .bkgo input{width:76px;text-align:center}
-.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:12px;align-items:start}
-.bkcard{padding:18px 20px 12px;font-size:14.5px}
-.bkcard p{text-align:left;hyphens:manual}
-.bkmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(60,80,45,.3);font-size:12px;color:#4a5e3c!important}
-.bkmeta .btn{color:var(--ink,#1b1712);background:rgba(255,255,255,.55);border-color:#6f8a5c}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px;align-items:start}
+.bkcard{padding:16px 18px 12px;font-size:14px}
+.bkmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .bkres{display:grid;gap:10px;margin-top:10px}
-.bkhit{display:grid;gap:6px;text-align:left;width:100%;cursor:pointer;color:#1b1712;background:#e3f0d9;border:1px solid #6f8a5c;border-radius:6px;padding:12px 14px;box-shadow:inset 0 0 0 3px #e3f0d9,inset 0 0 0 4px rgba(74,94,60,.55);font:inherit}
-.bkhit:hover,.bkhit:focus-visible{background:#ebf6e2;outline:2px solid var(--acc,#c8a040);outline-offset:1px}
+.bkhit{display:grid;gap:6px;text-align:left;width:100%;cursor:pointer;color:var(--ink);background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:var(--r,12px);padding:12px 14px;font:inherit}
+.bkhit:hover,.bkhit:focus-visible{border-color:var(--accln,var(--acc));background:var(--hover,var(--panel2))}
 .bkhit-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.bkhit-h b{font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;font-size:16px;color:#551585}
-.bkhit-h small{color:#4a5e3c;font-variant:small-caps;letter-spacing:.04em}
+.bkhit-h b{font-family:var(--disp);font-size:15px;color:var(--ink)}
+.bkhit-h small{color:var(--mute)}
 .bkhit-h .tag{margin-left:auto}
-.bkhit-t{font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;font-size:14px;line-height:1.5;color:#1b1712}
-.bkhit-t mark,.bkres mark{background:#ffe066;color:#1b1712}
+.bkhit-t{font-size:13.5px;line-height:1.55;color:var(--ink2,var(--ink))}
 .bksec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
-.bksecb{display:grid;gap:2px;text-align:left;cursor:pointer;padding:10px 12px;border-radius:6px;border:1px solid #6f8a5c;background:#e3f0d9;color:#1b1712;font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif}
-.bksecb b{font-size:15px;color:#551585}
-.bksecb small{color:#4a5e3c}
-.bksecb:hover,.bksecb:focus-visible{background:#ebf6e2}
-@media (max-width:760px){.bkcols{column-count:1}.bkpage{padding:18px 16px 16px;font-size:15px}.bkh{font-size:21px}.bkhead{grid-template-columns:1fr auto;}.bkhead span:first-child{display:none}.bkbar{top:-14px}}
+.bksecb{display:grid;gap:2px;text-align:left;cursor:pointer;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);font:inherit}
+.bksecb b{font-family:var(--disp);font-size:14px}
+.bksecb small{color:var(--mute)}
+.bksecb:hover,.bksecb:focus-visible{border-color:var(--accln,var(--acc))}
+@media (max-width:760px){.bkcols{column-count:1}.bkpage{padding:14px 14px 12px;font-size:14.5px}.bkh{font-size:18px}.bkhead span:first-child{display:none}.bkbar{top:-14px}}
 </style>
 
 </head><body>
@@ -7317,10 +7318,15 @@ function livroLoad() {
     .catch(e => { LIVRO_P = null; LIVRO_ERR = e.message || 'falha'; });
   return LIVRO_P;
 }
-const lvCol = i => { const h = LIVRO.pal[i] || '000000'; return h === '000000' ? '' : h === 'ffffff' ? '3b2f22' : h; };
-const lvHi = (h, terms) => { for (const t of terms || []) h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); return h; };
-const lvRuns = (r, terms) => r.map(([t, c, f]) => { const col = lvCol(c), fl = f || ''; const cls = [fl.includes('s') ? 'sc' : '', fl.includes('i') ? 'it' : '', fl.includes('b') ? 'bd' : ''].filter(Boolean).join(' ');
-  const h = lvHi(esc(t), terms); return col || cls ? `<span${cls ? ` class="${cls}"` : ''}${col ? ` style="color:#${col}"` : ''}>${h}</span>` : h; }).join('');
+const LV_ROLE = { 'ff0000': 'lb', 'c00000': 'lb', '0070c0': 'tg', '00b0f0': 'tg', '1f497d': 'tg', 'ff7900': 'or', 'e36c0a': 'or', 'f79646': 'or', '00b050': 'ok', '551585': 'hl', '7030a0': 'hl', '002060': 'hl', '03490b': 'ok' };
+const lvRole = i => { const h = (LIVRO.pal[i] || '000000'); return h === '000000' || h === 'ffffff' ? '' : (LV_ROLE[h] || 'hl'); };
+/* busca sem acento: "aceleracao" acha "Aceleração" */
+const lvNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const LV_ACC = { a: '[aáàâãä]', e: '[eéèêë]', i: '[iíìîï]', o: '[oóòôõö]', u: '[uúùûü]', c: '[cç]', n: '[nñ]' };
+const lvRx = t => lvNorm(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[aeiouc n]/g, ch => LV_ACC[ch] || ch);
+const lvHi = (h, terms) => { for (const t of terms || []) { if (!t) continue; h = h.replace(new RegExp('(' + lvRx(t) + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); } return h; };
+const lvRuns = (r, terms) => r.map(([t, c, f]) => { const role = lvRole(c), fl = f || ''; const cls = [fl.includes('s') ? 'sc' : '', fl.includes('i') ? 'it' : '', fl.includes('b') ? 'bd' : '', role ? 'k-' + role : ''].filter(Boolean).join(' ');
+  const h = lvHi(esc(t), terms); return cls ? `<span class="${cls}">${h}</span>` : h; }).join('');
 const lvImg = (kind, src, cls, alt) => { const u = `livro/${kind}/${src}.webp${FIG_Q}`; const b = FIG_BLOB.get(u);
   return FIG_HD ? `<img class="${cls}" src="${b || LV_BLANK}" ${b ? '' : `data-hdu="${esc(u)}"`} alt="${esc(alt || '')}" loading="lazy" decoding="async">` : ''; };
 function lvBlock(b, terms) {
@@ -7359,14 +7365,15 @@ VIEWS.livro = () => {
   let res = [];
   if (q.length >= 2) {
     const [a, z] = b.sec ? b.sec.split('-').map(Number) : [1, 999];
-    for (const p of ND.BOOK) { if (p.p < a || p.p > z || !p.t) continue; const low = p.t.toLowerCase(); let sc = 0, first = 1e9; for (const t of terms) { const i = low.indexOf(t); if (i < 0) { sc = -1; break; } sc += low.split(t).length - 1; first = Math.min(first, i); } if (sc > 0) res.push({ p, sc, first }); }
+    const nt = terms.map(lvNorm);
+    for (const p of ND.BOOK) { if (p.p < a || p.p > z || !p.t) continue; const low = p.n || (p.n = lvNorm(p.t)); let sc = 0, first = 1e9; for (const t of nt) { const i = low.indexOf(t); if (i < 0) { sc = -1; break; } sc += low.split(t).length - 1; first = Math.min(first, i); } if (sc > 0) res.push({ p, sc, first }); }
     res.sort((x, y) => y.sc - x.sc || x.p.p - y.p.p); res = res.slice(0, 30);
   }
   const snip = r => { const t = r.p.t; let s = Math.max(0, t.lastIndexOf('\n', r.first) + 1); if (r.first - s > 220) s = Math.max(0, t.lastIndexOf(' ', r.first - 120) + 1); let e = t.indexOf('\n', r.first + 40); if (e < 0 || e - s > 520) e = Math.min(t.length, s + 480);
     return lvHi(esc(t.slice(s, e).replace(/\s*\n+\s*/g, ' · ')), terms) + (e < t.length ? '…' : ''); };
-  const cq = (UI.comp.q || '').trim().toLowerCase();
-  const comp = cq.length >= 2 ? Object.values(ND.ABIL).filter(a => (!UI.comp.kind || a.kind === UI.comp.kind) && (`${a.name} ${a.owner} ${a.efp} ${a.efa} ${a.type}`).toLowerCase().includes(cq)).sort((x, y) => (x.page - y.page)).slice(0, 30) : [];
-  const ct = cq.split(/\s+/).filter(Boolean);
+  const cq = lvNorm((UI.comp.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = UI.comp.n || 30;
+  const compAll = (cq.length >= 2 || UI.comp.kind) ? Object.values(ND.ABIL).filter(a => (!UI.comp.kind || a.kind === UI.comp.kind) && (!ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.kind} ${a.type} ${a.efp} ${a.efa} ${a.obs} ${a.tags.join(' ')}`))).includes(t)))).sort((x, y) => (x.page - y.page)) : [];
+  const comp = compAll.slice(0, lim);
   const loading = !LIVRO ? `<p class="tiny mute">${LIVRO_ERR ? 'Não deu para carregar o livro diagramado (' + esc(LIVRO_ERR) + '); os resultados aparecem em texto simples.' : 'Carregando o livro diagramado…'}</p>` : '';
   return `<div class="top"><div><h1>Livro e regras</h1><p>Nethery: The Legend of Hero (395 páginas) diagramado como no livro — títulos, citações, rótulos e ícones dos poderes — para consulta durante a sessão, com o compêndio de ${Object.keys(ND.ABIL).length} poderes e efeitos.</p></div><div class="row"><button class="btn" data-a="page" data-p="${b.last || 1}">${b.last ? 'Continuar lendo (p.' + b.last + ')' : 'Ler o livro'}</button></div></div>
   <div class="card"><h3>Buscar no livro</h3><div class="row"><input id="bq" value="${esc(b.q)}" placeholder="ex.: bloqueio, tenacidade, linhagem nezumi" style="flex:2" aria-label="Buscar no livro"><select id="bs" style="flex:1" aria-label="Seção"><option value="">todo o livro</option>${ND.SECTIONS.map(([n, a, z]) => `<option value="${a}-${z}" ${b.sec === a + '-' + z ? 'selected' : ''}>${esc(n)} (p.${a}–${z})</option>`).join('')}</select><button class="btn p" data-a="bookQ">Buscar</button></div>
@@ -7374,15 +7381,22 @@ VIEWS.livro = () => {
   <div class="bkres">${q.length >= 2 ? (res.length ? res.map(r => `<button class="bkhit" data-a="page" data-p="${r.p.p}"><span class="bkhit-h"><b>Página ${r.p.p}</b><small>${esc(lvSection(r.p.p))}</small><span class="tag">${r.sc}×</span></span><span class="bkhit-t">${snip(r)}</span></button>`).join('') : '<div class="empty">Nada encontrado.</div>')
     : `<div class="bksec">${ND.SECTIONS.map(([n, a, z]) => `<button class="bksecb" data-a="page" data-p="${a}"><b>${esc(n)}</b><small>p. ${a}–${z}</small></button>`).join('')}</div>`}</div></div>
   <div class="card" style="margin-top:14px"><h3>Compêndio de poderes e efeitos</h3><div class="row"><input id="cq" value="${esc(UI.comp.q)}" placeholder="nome, raça, classe ou efeito" style="flex:2" aria-label="Buscar poder"><select id="ck" style="flex:1" aria-label="Tipo"><option value="">todos</option>${['Raça', 'Categoria', 'Soul', 'Classe', 'Criatura', 'Equipamento'].map(k => `<option ${UI.comp.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select><button class="btn p" data-a="compQ">Buscar</button></div>${loading}
-  ${cq.length >= 2 ? `<p class="tiny mute" style="margin:8px 0 0">${comp.length ? comp.length + (comp.length === 30 ? '+' : '') + ' poder(es), na ordem do livro' : ''}</p>` : ''}
-  <div class="bkgrid">${comp.map(a => bookPowerCard(a, ct)).join('') || `<div class="small mute">${cq.length >= 2 ? 'Nenhum poder encontrado.' : 'Digite ao menos 2 letras — ex.: aceleração, bardo, burn, tritão.'}</div>`}</div></div>
+  ${compAll.length ? `<p class="tiny mute" style="margin:8px 0 0">${compAll.length} poder(es)${UI.comp.kind ? ' de ' + esc(UI.comp.kind) : ''}, na ordem do livro${compAll.length > comp.length ? ' — mostrando ' + comp.length : ''}</p>` : ''}
+  <div class="bkgrid">${comp.map(a => bookPowerCard(a, ct)).join('') || `<div class="small mute">${cq.length >= 2 || UI.comp.kind ? 'Nenhum poder encontrado.' : 'Digite o nome, a raça, a classe ou o efeito (com ou sem acento) — ex.: aceleracao, bardo, burn, tritao — ou escolha um tipo para ver todos.'}</div>`}</div>
+  ${compAll.length > comp.length ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="compMore">Mostrar mais ${Math.min(30, compAll.length - comp.length)}</button></div>` : ''}</div>
   <div class="card" style="margin-top:14px"><h3>Status de combate (p.53–57)</h3><div class="grid g3">${Object.entries(E.STATUS).map(([k, s]) => `<div class="sub"><b>${k}</b> — ${s.n}<p class="small" style="margin:4px 0 0">${esc(s.d)}</p></div>`).join('')}</div></div>`;
 };
 H.bookQ = () => { UI.book.q = val('bq'); UI.book.sec = val('bs'); render(); };
-H.compQ = () => { UI.comp.q = val('cq'); UI.comp.kind = val('ck'); render(); };
+H.compQ = () => { UI.comp.q = val('cq'); UI.comp.kind = val('ck'); UI.comp.n = 30; render(); };
+H.compMore = () => { UI.comp.n = (UI.comp.n || 30) + 30; render(); };
+/* busca enquanto digita (sem precisar do botão) e o tipo do compêndio filtra na hora */
+let LV_T = 0;
+const lvLive = id => { clearTimeout(LV_T); LV_T = setTimeout(() => { const el = $(id); if (!el) return; const pos = el.selectionStart; if (id === 'bq') { UI.book.q = el.value; UI.book.sec = val('bs'); } else { UI.comp.q = el.value; UI.comp.kind = val('ck'); UI.comp.n = 30; } render(); const n = $(id); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (e) { } } }, 350); };
+document.addEventListener('input', e => { if (e.target.id === 'bq' || e.target.id === 'cq') lvLive(e.target.id); });
+document.addEventListener('change', e => { if (e.target.id === 'ck') { UI.comp.kind = e.target.value; UI.comp.q = val('cq'); UI.comp.n = 30; render(); } if (e.target.id === 'bs') { UI.book.sec = e.target.value; UI.book.q = val('bq'); render(); } });
 /* leitor de páginas */
 function livroPaint() {
-  const p = UI.bookPage; if (!p) return; const N = ND.BOOK.length; const terms = (UI.book.q || '').trim().toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+  const p = UI.bookPage; if (!p) return; const N = ND.BOOK.length; const terms = (UI.book.q || '').trim().split(/\s+/).filter(t => t.length >= 2);
   const body = LIVRO ? lvPageHTML(p, terms) : `<article class="bkpage"><p class="tiny mute">${LIVRO_ERR ? 'Livro diagramado indisponível; texto simples:' : 'Carregando a página diagramada…'}</p><div style="white-space:pre-wrap">${lvHi(esc(ND.BOOK[p - 1].t || ''), terms)}</div></article>`;
   const html = `<div class="bkbar"><button class="btn s" data-a="page" data-p="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="Página anterior">‹ Anterior</button>
     <label class="bkgo">Página <input type="number" id="bkGo" min="1" max="${N}" value="${p}" aria-label="Ir para a página"> de ${N}</label>
