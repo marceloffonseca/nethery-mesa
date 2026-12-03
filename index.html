@@ -1316,6 +1316,22 @@ body.figv-on{overflow:hidden}
 .bksecb small{color:var(--mute)}
 .bksecb:hover,.bksecb:focus-visible{border-color:var(--accln,var(--acc))}
 @media (max-width:760px){.bkcols{column-count:1}.bkpage{padding:14px 14px 12px;font-size:14.5px}.bkh{font-size:18px}.bkhead span:first-child{display:none}.bkbar{top:-14px}}
+.cpkinds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cpkinds{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.cpkinds button{flex:1 1 auto;min-height:38px;padding:6px 12px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 13.5px var(--sans);cursor:pointer}
+.cpkinds button:hover{color:var(--ink);background:var(--hover,rgba(127,127,127,.12))}
+.cpkinds button.on{background:var(--acc);color:var(--onacc,#fff);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cpowners{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cpown{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+.cpown small{font:600 11px var(--mono);color:var(--mute);background:var(--bg2);border-radius:999px;padding:1px 7px}
+.cpown:hover{border-color:var(--accln,var(--acc))}
+.cpown.on{background:var(--accbg);border-color:var(--acc);color:var(--ink);box-shadow:0 0 0 1px var(--acc) inset}
+.cpown.on small{color:var(--ink)}
+.cpres{display:grid;gap:10px;margin-top:12px}
+.cphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--panel2,var(--panel))}
+.cphead b{display:block;font-family:var(--disp);font-size:18px}
+.cphead small{color:var(--mute)}
+.cpres .bkgrid{margin-top:0}
 </style>
 
 </head><body>
@@ -7359,41 +7375,63 @@ function bookPowerCard(a, terms) {
   return `<article class="bkpage bkcard"><h4 class="bkh">${lvRuns(h.r, terms)}</h4><div class="bkbody">${icon ? lvBlock(icon) : ''}${rest.map(b => lvBlock(b, terms)).join('')}</div>
   <footer class="bkmeta"><span>${esc(a.kind)} · ${esc(a.owner)}${a.ultimate ? ' · ULTIMATE' : ''}</span><button class="btn s" data-a="page" data-p="${a.page}">Página ${a.page}</button></footer></article>`;
 }
+/* ---- busca no livro: resultados atualizados no lugar (o campo não é recriado, o teclado do celular não fecha) ---- */
+function bookResultsHTML() {
+  const b = UI.book; const q = (b.q || '').trim(); const terms = q.split(/\s+/).filter(Boolean);
+  if (lvNorm(q).length < 2) return `<div class="bksec">${ND.SECTIONS.map(([n, a, z]) => `<button class="bksecb" data-a="page" data-p="${a}"><b>${esc(n)}</b><small>p. ${a}–${z}</small></button>`).join('')}</div>`;
+  const [a, z] = b.sec ? b.sec.split('-').map(Number) : [1, 999]; const nt = terms.map(lvNorm); let res = [];
+  for (const p of ND.BOOK) { if (p.p < a || p.p > z || !p.t) continue; const low = p.n || (p.n = lvNorm(p.t)); let sc = 0, first = 1e9; for (const t of nt) { const i = low.indexOf(t); if (i < 0) { sc = -1; break; } sc += low.split(t).length - 1; first = Math.min(first, i); } if (sc > 0) res.push({ p, sc, first }); }
+  res.sort((x, y) => y.sc - x.sc || x.p.p - y.p.p); const tot = res.length; res = res.slice(0, 40);
+  const snip = r => { const t = r.p.t; let s0 = Math.max(0, t.lastIndexOf('\n', r.first) + 1); if (r.first - s0 > 220) s0 = Math.max(0, t.lastIndexOf(' ', r.first - 120) + 1); let e = t.indexOf('\n', r.first + 40); if (e < 0 || e - s0 > 520) e = Math.min(t.length, s0 + 480);
+    return lvHi(esc(t.slice(s0, e).replace(/\s*\n+\s*/g, ' · ')), terms) + (e < t.length ? '…' : ''); };
+  return `<p class="tiny mute" style="margin:0">${tot ? `${tot} página(s) com “${esc(q)}”${tot > res.length ? ' — mostrando as ' + res.length + ' com mais ocorrências' : ', das mais citadas para as menos'}` : ''}</p>
+  ${res.length ? res.map(r => `<button class="bkhit" data-a="page" data-p="${r.p.p}"><span class="bkhit-h"><b>Página ${r.p.p}</b><small>${esc(lvSection(r.p.p))}</small><span class="tag">${r.sc}×</span></span><span class="bkhit-t">${snip(r)}</span></button>`).join('') : `<div class="empty">Nada encontrado para “${esc(q)}”.</div>`}`;
+}
+/* ---- compêndio separado por tipo: escolha a raça, a categoria ou a classe e veja só os poderes dela ---- */
+const CP_KINDS = [['Raça', 'Raças', ['Raça']], ['Categoria', 'Categorias', ['Soul', 'Categoria']], ['Classe', 'Classes', ['Classe']], ['Criatura', 'Criaturas', ['Criatura']], ['Equipamento', 'Equipamentos', ['Equipamento']]];
+const cpKindOf = k => CP_KINDS.find(x => x[0] === k) || CP_KINDS[2];
+const cpOwnName = (kind, o) => kind === 'Raça' ? ((ND.RACES[o] || {}).name || o) : kind === 'Classe' ? ((ND.CLASSES[o] || {}).name || o) : kind === 'Categoria' ? (((ND.CATS[o] || {}).name || o) + ' Soul') : kind === 'Equipamento' ? 'Gemas e itens' : o.charAt(0) + o.slice(1).toLowerCase();
+function cpOwners(kind) { const ks = cpKindOf(kind)[2]; const m = new Map(); for (const a of Object.values(ND.ABIL)) if (ks.includes(a.kind)) { const o = m.get(a.owner) || { n: 0, p: 1e9, z: 0 }; o.n++; o.p = Math.min(o.p, a.page); o.z = Math.max(o.z, a.page); m.set(a.owner, o); } return [...m.entries()].sort((x, y) => x[1].p - y[1].p); }
+function compResultsHTML() {
+  const C = UI.comp; const kind = C.kind || 'Classe'; const ks = cpKindOf(kind)[2]; const own = C.own || '';
+  const cq = lvNorm((C.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = C.n || 40;
+  if (!own && ct.join('').length < 2) return `<div class="empty">Escolha ${kind === 'Raça' ? 'uma raça' : kind === 'Classe' ? 'uma classe' : kind === 'Categoria' ? 'uma categoria' : kind === 'Criatura' ? 'um tipo de criatura' : 'o grupo'} acima para ver só os poderes dela${kind === 'Equipamento' ? '' : ', ou digite para buscar em todas'}.</div>`;
+  const all = Object.values(ND.ABIL).filter(a => ks.includes(a.kind) && (!own || a.owner === own) && (!ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.kind} ${a.type} ${a.efp} ${a.efa} ${a.obs} ${(a.tags || []).join(' ')}`))).includes(t)))).sort((x, y) => x.page - y.page);
+  const list = all.slice(0, lim); const info = own ? cpOwners(kind).find(x => x[0] === own) : null;
+  const head = own ? `<div class="cphead"><div><b>${esc(cpOwnName(kind, own))}</b><small>${info ? `${info[1].n} poder(es) · páginas ${info[1].p}–${info[1].z} do livro` : ''}${ct.length ? ` · ${all.length} com “${esc(C.q.trim())}”` : ''}</small></div>${info ? `<button class="btn s" data-a="page" data-p="${info[1].p}">Abrir no livro (p.${info[1].p})</button>` : ''}</div>`
+    : `<p class="tiny mute" style="margin:0">${all.length} poder(es) de ${esc(cpKindOf(kind)[1].toLowerCase())} com “${esc(C.q.trim())}”, na ordem do livro</p>`;
+  return `${head}<div class="bkgrid">${list.map(a => bookPowerCard(a, ct)).join('') || '<div class="empty">Nenhum poder encontrado.</div>'}</div>
+  ${all.length > list.length ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="compMore">Mostrar mais ${Math.min(40, all.length - list.length)} (de ${all.length})</button></div>` : ''}`;
+}
+function compPickerHTML() {
+  const kind = UI.comp.kind || 'Classe'; const own = UI.comp.own || '';
+  return `<div class="seg cpkinds" role="tablist" aria-label="Tipo de poder">${CP_KINDS.map(([k, n]) => `<button role="tab" class="${k === kind ? 'on' : ''}" aria-selected="${k === kind}" data-a="cpKind" data-k="${k}">${n}</button>`).join('')}</div>
+  <div class="cpowners" role="group" aria-label="${esc(cpKindOf(kind)[1])}">${cpOwners(kind).map(([o, i]) => `<button class="cpown ${o === own ? 'on' : ''}" aria-pressed="${o === own}" data-a="cpOwn" data-o="${esc(o)}"><b>${esc(cpOwnName(kind, o))}</b><small>${i.n}</small></button>`).join('')}</div>`;
+}
+const lvPaint = id => { const el = $(id); if (!el) return false; el.innerHTML = id === 'bkResults' ? bookResultsHTML() : compResultsHTML(); return true; };
 VIEWS.livro = () => {
   livroLoad();
-  const b = UI.book; const q = (b.q || '').trim().toLowerCase(); const terms = q.split(/\s+/).filter(Boolean);
-  let res = [];
-  if (q.length >= 2) {
-    const [a, z] = b.sec ? b.sec.split('-').map(Number) : [1, 999];
-    const nt = terms.map(lvNorm);
-    for (const p of ND.BOOK) { if (p.p < a || p.p > z || !p.t) continue; const low = p.n || (p.n = lvNorm(p.t)); let sc = 0, first = 1e9; for (const t of nt) { const i = low.indexOf(t); if (i < 0) { sc = -1; break; } sc += low.split(t).length - 1; first = Math.min(first, i); } if (sc > 0) res.push({ p, sc, first }); }
-    res.sort((x, y) => y.sc - x.sc || x.p.p - y.p.p); res = res.slice(0, 30);
-  }
-  const snip = r => { const t = r.p.t; let s = Math.max(0, t.lastIndexOf('\n', r.first) + 1); if (r.first - s > 220) s = Math.max(0, t.lastIndexOf(' ', r.first - 120) + 1); let e = t.indexOf('\n', r.first + 40); if (e < 0 || e - s > 520) e = Math.min(t.length, s + 480);
-    return lvHi(esc(t.slice(s, e).replace(/\s*\n+\s*/g, ' · ')), terms) + (e < t.length ? '…' : ''); };
-  const cq = lvNorm((UI.comp.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = UI.comp.n || 30;
-  const compAll = (cq.length >= 2 || UI.comp.kind) ? Object.values(ND.ABIL).filter(a => (!UI.comp.kind || a.kind === UI.comp.kind) && (!ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.kind} ${a.type} ${a.efp} ${a.efa} ${a.obs} ${a.tags.join(' ')}`))).includes(t)))).sort((x, y) => (x.page - y.page)) : [];
-  const comp = compAll.slice(0, lim);
-  const loading = !LIVRO ? `<p class="tiny mute">${LIVRO_ERR ? 'Não deu para carregar o livro diagramado (' + esc(LIVRO_ERR) + '); os resultados aparecem em texto simples.' : 'Carregando o livro diagramado…'}</p>` : '';
-  return `<div class="top"><div><h1>Livro e regras</h1><p>Nethery: The Legend of Hero (395 páginas) diagramado como no livro — títulos, citações, rótulos e ícones dos poderes — para consulta durante a sessão, com o compêndio de ${Object.keys(ND.ABIL).length} poderes e efeitos.</p></div><div class="row"><button class="btn" data-a="page" data-p="${b.last || 1}">${b.last ? 'Continuar lendo (p.' + b.last + ')' : 'Ler o livro'}</button></div></div>
-  <div class="card"><h3>Buscar no livro</h3><div class="row"><input id="bq" value="${esc(b.q)}" placeholder="ex.: bloqueio, tenacidade, linhagem nezumi" style="flex:2" aria-label="Buscar no livro"><select id="bs" style="flex:1" aria-label="Seção"><option value="">todo o livro</option>${ND.SECTIONS.map(([n, a, z]) => `<option value="${a}-${z}" ${b.sec === a + '-' + z ? 'selected' : ''}>${esc(n)} (p.${a}–${z})</option>`).join('')}</select><button class="btn p" data-a="bookQ">Buscar</button></div>
-  ${q.length >= 2 ? `<p class="tiny mute" style="margin:8px 0 0">${res.length ? res.length + (res.length === 30 ? '+ páginas' : ' página(s)') + ' com “' + esc(b.q.trim()) + '”, das mais citadas para as menos' : ''}</p>` : ''}
-  <div class="bkres">${q.length >= 2 ? (res.length ? res.map(r => `<button class="bkhit" data-a="page" data-p="${r.p.p}"><span class="bkhit-h"><b>Página ${r.p.p}</b><small>${esc(lvSection(r.p.p))}</small><span class="tag">${r.sc}×</span></span><span class="bkhit-t">${snip(r)}</span></button>`).join('') : '<div class="empty">Nada encontrado.</div>')
-    : `<div class="bksec">${ND.SECTIONS.map(([n, a, z]) => `<button class="bksecb" data-a="page" data-p="${a}"><b>${esc(n)}</b><small>p. ${a}–${z}</small></button>`).join('')}</div>`}</div></div>
-  <div class="card" style="margin-top:14px"><h3>Compêndio de poderes e efeitos</h3><div class="row"><input id="cq" value="${esc(UI.comp.q)}" placeholder="nome, raça, classe ou efeito" style="flex:2" aria-label="Buscar poder"><select id="ck" style="flex:1" aria-label="Tipo"><option value="">todos</option>${['Raça', 'Categoria', 'Soul', 'Classe', 'Criatura', 'Equipamento'].map(k => `<option ${UI.comp.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select><button class="btn p" data-a="compQ">Buscar</button></div>${loading}
-  ${compAll.length ? `<p class="tiny mute" style="margin:8px 0 0">${compAll.length} poder(es)${UI.comp.kind ? ' de ' + esc(UI.comp.kind) : ''}, na ordem do livro${compAll.length > comp.length ? ' — mostrando ' + comp.length : ''}</p>` : ''}
-  <div class="bkgrid">${comp.map(a => bookPowerCard(a, ct)).join('') || `<div class="small mute">${cq.length >= 2 || UI.comp.kind ? 'Nenhum poder encontrado.' : 'Digite o nome, a raça, a classe ou o efeito (com ou sem acento) — ex.: aceleracao, bardo, burn, tritao — ou escolha um tipo para ver todos.'}</div>`}</div>
-  ${compAll.length > comp.length ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="compMore">Mostrar mais ${Math.min(30, compAll.length - comp.length)}</button></div>` : ''}</div>
+  const b = UI.book; UI.comp.kind = UI.comp.kind || 'Classe';
+  const loading = !LIVRO ? `<p class="tiny mute" style="margin:6px 0 0">${LIVRO_ERR ? 'Não deu para carregar o livro diagramado (' + esc(LIVRO_ERR) + '); os poderes aparecem em texto simples.' : 'Carregando o livro…'}</p>` : '';
+  return `<div class="top"><div><h1>Livro e regras</h1><p>Nethery: The Legend of Hero (395 páginas) no layout da mesa — títulos, citações, rótulos e ícones dos poderes — com o compêndio de ${Object.keys(ND.ABIL).length} poderes separado por raça, categoria e classe.</p></div><div class="row"><button class="btn" data-a="page" data-p="${b.last || 1}">${b.last ? 'Continuar lendo (p.' + b.last + ')' : 'Ler o livro'}</button></div></div>
+  <div class="card"><h3>Compêndio de poderes e efeitos</h3>${compPickerHTML()}
+  <form class="row lvform" data-f="comp" role="search" style="margin-top:10px"><input id="cq" type="search" enterkeyhint="search" value="${esc(UI.comp.q)}" placeholder="filtrar por nome ou efeito (com ou sem acento)" style="flex:2" aria-label="Filtrar poderes" autocomplete="off"><button class="btn p" type="submit">Buscar</button></form>${loading}
+  <div id="cpResults" class="cpres">${compResultsHTML()}</div></div>
+  <div class="card" style="margin-top:14px"><h3>Buscar no livro</h3><form class="row lvform" data-f="book" role="search"><input id="bq" type="search" enterkeyhint="search" value="${esc(b.q)}" placeholder="ex.: bloqueio, tenacidade, linhagem nezumi" style="flex:2" aria-label="Buscar no livro" autocomplete="off"><select id="bs" style="flex:1" aria-label="Seção"><option value="">todo o livro</option>${ND.SECTIONS.map(([n, a, z]) => `<option value="${a}-${z}" ${b.sec === a + '-' + z ? 'selected' : ''}>${esc(n)} (p.${a}–${z})</option>`).join('')}</select><button class="btn p" type="submit">Buscar</button></form>
+  <div id="bkResults" class="bkres">${bookResultsHTML()}</div></div>
   <div class="card" style="margin-top:14px"><h3>Status de combate (p.53–57)</h3><div class="grid g3">${Object.entries(E.STATUS).map(([k, s]) => `<div class="sub"><b>${k}</b> — ${s.n}<p class="small" style="margin:4px 0 0">${esc(s.d)}</p></div>`).join('')}</div></div>`;
 };
-H.bookQ = () => { UI.book.q = val('bq'); UI.book.sec = val('bs'); render(); };
-H.compQ = () => { UI.comp.q = val('cq'); UI.comp.kind = val('ck'); UI.comp.n = 30; render(); };
-H.compMore = () => { UI.comp.n = (UI.comp.n || 30) + 30; render(); };
-/* busca enquanto digita (sem precisar do botão) e o tipo do compêndio filtra na hora */
+const lvBook = () => { UI.book.q = val('bq'); UI.book.sec = val('bs'); if (!lvPaint('bkResults')) render(); };
+const lvComp = () => { UI.comp.q = val('cq'); UI.comp.n = 40; if (!lvPaint('cpResults')) render(); };
+H.bookQ = lvBook; H.compQ = lvComp;
+H.compMore = () => { UI.comp.n = (UI.comp.n || 40) + 40; lvPaint('cpResults'); };
+H.cpKind = d => { UI.comp.kind = d.k; UI.comp.own = ''; UI.comp.n = 40; render(); };
+H.cpOwn = d => { UI.comp.own = UI.comp.own === d.o ? '' : d.o; UI.comp.n = 40; for (const el of document.querySelectorAll('.cpown')) { const on = el.dataset.o === UI.comp.own; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); } lvPaint('cpResults'); const r = $('cpResults'); if (r && UI.comp.own && r.getBoundingClientRect().top > innerHeight * .7) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+/* Buscar (botão, Enter ou "Ir" do teclado do celular) e busca enquanto digita */
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('form.lvform'); if (!f) return; e.preventDefault(); if (f.dataset.f === 'book') lvBook(); else lvComp(); });
 let LV_T = 0;
-const lvLive = id => { clearTimeout(LV_T); LV_T = setTimeout(() => { const el = $(id); if (!el) return; const pos = el.selectionStart; if (id === 'bq') { UI.book.q = el.value; UI.book.sec = val('bs'); } else { UI.comp.q = el.value; UI.comp.kind = val('ck'); UI.comp.n = 30; } render(); const n = $(id); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (e) { } } }, 350); };
-document.addEventListener('input', e => { if (e.target.id === 'bq' || e.target.id === 'cq') lvLive(e.target.id); });
-document.addEventListener('change', e => { if (e.target.id === 'ck') { UI.comp.kind = e.target.value; UI.comp.q = val('cq'); UI.comp.n = 30; render(); } if (e.target.id === 'bs') { UI.book.sec = e.target.value; UI.book.q = val('bq'); render(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id !== 'bq' && id !== 'cq') return; clearTimeout(LV_T); LV_T = setTimeout(() => id === 'bq' ? lvBook() : lvComp(), 300); });
+document.addEventListener('change', e => { if (e.target.id === 'bs') lvBook(); });
 /* leitor de páginas */
 function livroPaint() {
   const p = UI.bookPage; if (!p) return; const N = ND.BOOK.length; const terms = (UI.book.q || '').trim().split(/\s+/).filter(t => t.length >= 2);
@@ -7406,7 +7444,6 @@ function livroPaint() {
 H.page = d => { const N = ND.BOOK.length; const p = Math.max(1, Math.min(N, +d.p || 1)); UI.bookPage = p; UI.book.last = p; livroLoad(); livroPaint(); };
 document.addEventListener('change', e => { if (e.target.id === 'bkGo') H.page({ p: e.target.value }); });
 document.addEventListener('keydown', e => { if (!UI.bookPage || !$('bkReader') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') H.page({ p: UI.bookPage + 1 }); if (e.key === 'ArrowLeft') H.page({ p: UI.bookPage - 1 }); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bq') H.bookQ(); if (e.key === 'Enter' && e.target.id === 'cq') H.compQ(); });
 
 /* =====================================================================
    VIEW: CONFIGURAÇÃO / BACKUP
