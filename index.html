@@ -3973,6 +3973,59 @@ E.buy = (S, c, catId, o) => {
   if (S) E.log(S, `${c.name} comprou ${q.qty > 1 ? q.qty + '× ' : ''}${cat.name} por ${q.total} Gold$.`);
   return null;
 };
+/* ITENS DIGITADOS: o mestre ou o jogador digita um item no mesmo formato dos itens do livro (p.302-338).
+   O item passa pelas mesmas regras: equipar (p.302), 1M/2M (p.315), dados de dano/absorção e raridade (p.303),
+   gemstones por raridade (p.303-304), anexar acessórios (p.334-337). */
+E.CUSTOM_KINDS = ['Arma', 'Armadura', 'Defesa', 'Estandarte', 'Cabeça', 'Luvas', 'Botas', 'Artefato'];
+E.customDef = d => {
+  d = d || {}; const n = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; }; const t = (v, m) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, m);
+  const kind = E.CUSTOM_KINDS.includes(d.kind) ? d.kind : '';
+  const r = { kind, name: t(d.name, 60), type: t(d.type, 30), dif1m: n(d.dif1m, 0, 12), dif2m: n(d.dif2m, 0, 12), ammoType: t(d.ammoType, 20), mnc: n(d.mnc, 0, 99),
+    dmg: n(d.dmg, -50, 200), abs: n(d.abs, -50, 200), ict: n(d.ict, -50, 50), crg: n(d.crg, 0, 50), gem: n(d.gem, 0, 2),
+    dmgN: n(d.dmgN, 0, 10), dmgDie: String([6, 8, 10, 12, 20].includes(+d.dmgDie) ? +d.dmgDie : 6), absN: n(d.absN, 0, 10), absDie: String([6, 8, 10, 12, 20].includes(+d.absDie) ? +d.absDie : 6),
+    vit: n(d.vit, 0, 999), mana: n(d.mana, 0, 999), sta: n(d.sta, 0, 999), special: ['COURAGE', 'FORTUNE', 'RECOVERY', 'CLEANSE', 'BOOST'].includes(d.special) ? d.special : '',
+    effect: t(d.effect, 300), price: n(d.price, 0, 9999999), rarity: ['S', 'SS', 'SSS'].includes(d.rarity) ? d.rarity : '',
+    gems: Array.isArray(d.gems) ? d.gems.filter(g => ND.GEMS.some(x => x.id === g && !x.premium)).slice(0, 4) : [] };
+  return r;
+};
+E.customCat = d => {
+  const acc = ['Cabeça', 'Luvas', 'Botas', 'Artefato'].includes(d.kind); const prp = [];
+  if (d.dmg) prp.push(`${d.dmg > 0 ? '+' : ''}${d.dmg} DMG`); if (d.abs) prp.push(`${d.abs > 0 ? '+' : ''}${d.abs} ABS`); if (d.ict) prp.push(`${d.ict > 0 ? '+' : ''}${d.ict} ICT`); if (d.crg) prp.push(`+${d.crg} CRG`);
+  if (d.kind === 'Arma' && d.ammoType) prp.push(`MNC máx. ${d.mnc || 0}`); if (d.gem) prp.push(d.gem > 1 ? `+${d.gem} Gemstone` : '+Gemstone');
+  const mod = [d.vit ? `+${d.vit} Vit` : '', d.mana ? `+${d.mana} Mana` : '', d.sta ? `+${d.sta} Sta` : ''].filter(Boolean).join(' ');
+  return { id: 'custom', group: acc ? 'Acessórios' : ({ Arma: 'Armas', Armadura: 'Armaduras', Defesa: 'Defesas', Estandarte: 'Estandartes' })[d.kind], kind: acc ? 'Acessório' : d.kind, subtype: acc ? d.kind : '', type: d.kind === 'Arma' ? d.type : '',
+    name: d.name, dif1m: d.kind === 'Arma' ? d.dif1m : 0, dif2m: d.kind === 'Arma' ? d.dif2m : 0, ammoType: d.kind === 'Arma' ? d.ammoType : '', prp, price: d.price,
+    effect: d.effect || (d.kind === 'Luvas' ? '-1 DIF ATK' : ''), specialEffect: acc ? d.special : '', modifier: mod,
+    p: { dmg: d.dmg, abs: d.abs, ict: d.ict, crg: d.kind === 'Estandarte' ? 0 : d.crg, mnc: d.kind === 'Arma' && d.ammoType ? d.mnc : null, gem: d.gem, notes: [] }, crg: d.kind === 'Estandarte' ? d.crg : 0 };
+};
+E.customOpts = d => { const o = { gems: d.gems }; if (d.kind === 'Arma' && d.dmgN) { o.dmgN = d.dmgN; o.dmgDie = d.dmgDie; } if ((d.kind === 'Armadura' || d.kind === 'Defesa') && d.absN) { o.absN = d.absN; o.absDie = d.absDie; } return o; };
+/* valida e cria; pay = cobra o preço pelo padrão do livro (preço base + dados + gemstones) */
+E.checkCustom = (c, raw) => {
+  const d = E.customDef(raw);
+  if (!d.kind) return { err: 'Escolha o tipo do item.' };
+  if (!d.name) return { err: 'Digite o nome do item.' };
+  if (d.kind === 'Arma' && !d.dif1m && !d.dif2m) return { err: 'Arma: informe a dificuldade 1M e/ou 2M (p.315).' };
+  if (d.kind === 'Arma' && d.ammoType && !d.mnc) return { err: 'Arma de munição: informe a MNC máxima (p.312).' };
+  const cat = E.customCat(d); const o = E.customOpts(d); const tmp = E.makeItem(cat, o);
+  if (d.rarity && !E.rarityOf(Object.assign({}, tmp, { rarity: '' }))) { tmp.rarity = d.rarity; if (['Arma', 'Armadura', 'Defesa'].includes(tmp.kind)) { tmp.crgMax = (tmp.crgMax || 0) + (ND.RARITY_CRG[d.rarity] || 0); tmp.crg = tmp.crgMax; } }
+  if (d.kind === 'Estandarte') tmp.rarity = d.rarity || 'S';
+  if (d.gems.length && !['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(d.kind)) return { err: 'Só armas, armaduras, defesas e estandartes recebem gemstones (p.303).' };
+  if (d.gems.length > E.gemSlots(tmp)) return { err: `Este equipamento comporta ${E.gemSlots(tmp)} gemstone(s) (RDD ${tmp.rarity || '—'}; p.303-304).` };
+  for (const g of d.gems) { const gm = ND.GEMS.find(x => x.id === g); const order = { S: 1, SS: 2, SSS: 3 }; if (order[gm.rarity] > (order[tmp.rarity] || 0)) return { err: `${gm.name} exige RDD ${gm.rarity} ou superior (p.303 [4]).` }; }
+  const q = E.quoteItem(c, cat, o); if (q.err) return { err: q.err };
+  return { d, cat, o, tmp, q };
+};
+E.addCustomItem = (S, c, raw, pay) => {
+  const r = E.checkCustom(c, raw); if (r.err) return r.err;
+  if (pay && c.gold < r.q.total) return `Gold insuficiente (${c.gold}/${r.q.total}).`;
+  if (pay) c.gold -= r.q.total;
+  const it = r.tmp; it.uid = E.uid(); it.catId = 'custom'; it.custom = r.d; it.prp = r.cat.prp.slice(); it.cost = pay ? r.q.total : 0; it.page = null;
+  if (r.d.gems.some(g => (ND.GEMS.find(x => x.id === g) || {}).name === 'OVERLOAD')) { /* já tratado em makeItem */ }
+  if (it.kind === 'Acessório') { const mods = {}; if (r.d.vit) mods.vit = r.d.vit; if (r.d.mana) mods.mana = r.d.mana; if (r.d.sta) mods.sta = r.d.sta; it.mods = mods; }
+  c.items.push(it);
+  if (S) E.log(S, `${c.name} recebeu o item digitado ${it.name} (${r.d.kind}${it.rarity ? ', ' + (ND.RARITY_NAMES[it.rarity] || it.rarity) : ''})${pay ? ` por ${r.q.total} Gold$` : ' sem custo'}.`);
+  return null;
+};
 /* opções de compra guardadas no item (para refazer a compra na mesa do mestre ao importar a ficha) */
 E.buyOpts = o => { o = o || {}; const n = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; }; const r = {};
   if (o.dmgN) { r.dmgN = n(o.dmgN, 0, 10); r.dmgDie = String([6, 8, 10, 12, 20].includes(+o.dmgDie) ? +o.dmgDie : 6); }
@@ -3983,17 +4036,17 @@ E.buyOpts = o => { o = o || {}; const n = (v, lo, hi) => { v = Math.round(+v); r
 /* compras e equipamento da ficha para enviar ao mestre: itens (com as opções de compra), consumíveis/munições,
    o que está equipado/anexado e o Gold$ atual */
 E.packShop = c => {
-  const items = (c.items || []).filter(it => ND.CATALOG.some(x => x.id === it.catId));
+  const items = (c.items || []).filter(it => it.custom || ND.CATALOG.some(x => x.id === it.catId));
   const idx = uid => items.findIndex(it => it.uid === uid); const e = c.equip || {};
   const prem = items.map((it, i) => (it.gems || []).some(g => (ND.GEMS.find(x => x.id === g) || {}).premium || (ND.GEMS.find(x => x.id === g) || {}).name === c.premiumGem && !c.premiumGemFree) ? i : -1).filter(i => i >= 0);
-  return { items: items.map(it => ({ catId: it.catId, o: E.buyOpts(it.buyO || {}) })), inv: Object.entries(c.invBought || {}).map(([id, n]) => ({ catId: id, qty: Math.min(n, (c.inventory || []).filter(i => i.catId === id).reduce((s, i) => s + (i.qty | 0), 0)) })).filter(x => x.qty > 0 && ND.CATALOG.some(y => y.id === x.catId)),
+  return { items: items.map(it => it.custom ? { custom: E.customDef(it.custom), paid: !!it.cost } : ({ catId: it.catId, o: E.buyOpts(it.buyO || {}) })), inv: Object.entries(c.invBought || {}).map(([id, n]) => ({ catId: id, qty: Math.min(n, (c.inventory || []).filter(i => i.catId === id).reduce((s, i) => s + (i.qty | 0), 0)) })).filter(x => x.qty > 0 && ND.CATALOG.some(y => y.id === x.catId)),
     eq: { w: (e.weapons || []).map(idx).filter(i => i >= 0), a: idx(e.armor), d: (e.defenses || []).map(idx).filter(i => i >= 0), s: idx(e.standard), acc: (c.accessories || []).map(idx).filter(i => i >= 0) }, prem, gold: c.gold | 0 };
 };
 /* refaz as compras na mesa do mestre com os preços e regras do livro; Gold$ nunca fica maior que o calculado (ficha do livro) */
 E.applyShop = (S, c, sh, free, goldExtra) => {
   if (!sh || typeof sh !== 'object') return [];
   const errs = []; const uids = []; const g0 = c.gold; if (free) c.gold = 1e12;
-  for (const x of (Array.isArray(sh.items) ? sh.items : []).slice(0, 60)) { const before = c.items.length; const er = E.buy(null, c, String(x.catId || ''), E.buyOpts(x.o)); if (er) { errs.push(`${(ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); uids.push(null); } else uids.push(c.items.length > before ? c.items[c.items.length - 1].uid : null); }
+  for (const x of (Array.isArray(sh.items) ? sh.items : []).slice(0, 60)) { const before = c.items.length; const er = x && x.custom ? E.addCustomItem(null, c, x.custom, !!x.paid) : E.buy(null, c, String(x.catId || ''), E.buyOpts(x.o)); if (er) { errs.push(`${x && x.custom ? x.custom.name : (ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); uids.push(null); } else uids.push(c.items.length > before ? c.items[c.items.length - 1].uid : null); }
   for (const x of (Array.isArray(sh.inv) ? sh.inv : []).slice(0, 40)) { const er = E.buy(null, c, String(x.catId || ''), { qty: Math.max(1, Math.min(99, x.qty | 0)) }); if (er) errs.push(`${(ND.CATALOG.find(y => y.id === x.catId) || {}).name || x.catId}: ${er}`); }
   for (const i of (Array.isArray(sh.prem) ? sh.prem : [])) { const it = uids[i] && E.itemByUid(c, uids[i]); const gm = ND.GEMS.find(x => x.name === c.premiumGem); if (it && gm && c.premiumGemFree) { it.gems.push(gm.id); if (gm.name === 'TRAMPLE') it.trample = true; c.premiumGemFree = false; } }
   const q = sh.eq || {}; const put = i => { const u = uids[i]; if (u) { const er = E.equip(null, c, u); if (er) errs.push(er); } };
@@ -4519,6 +4572,16 @@ E.selfTest = () => {
     G('Ficha — notas e bônus de criação registrados');
     T('Bônus de criação são recalculados das escolhas guardadas na ficha (aba Notas)', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); const d = E.sanitizeDraft(c.creation); const v = E.validateCreation(d, S.settings); yes(v.ok, 'escolhas guardadas inválidas'); const l = E.creationLedger(d, v); return yes(l.length > 3 && l.every(x => x.step && x.text), 'registro vazio'); });
     T('Notas ficam na ficha e sobrevivem a salvar e abrir o estado', () => { const S = E.newState(); const c = E.buildCharacter(S, E.randomDraft(S.settings)); c.notes = 'Pista: o mapa está no templo.'; const S2 = JSON.parse(JSON.stringify(S)); return eq(S2.chars[c.id].notes, 'Pista: o mapa está no templo.'); });
+    G('Itens digitados (mesmo formato dos itens do livro)');
+    T('Arma digitada: preço do livro (base + dados + gemstone), raridade pelo dado, equipa e soma DMG', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'CI', gold: 50000 }); const g0 = c.gold; const gem = ND.GEMS.find(g => !g.premium && g.page < 313 && g.rarity === 'S' && (g.section === 'Geral' || g.section === 'Arma'));
+      const er = E.addCustomItem(S, c, { kind: 'Arma', name: 'Espada do Eclipse', type: 'Espada', dif1m: 6, dmg: 8, dmgN: 2, dmgDie: 8, price: 1200, gems: [gem.id] }, true); if (er) return er;
+      const it = c.items[0]; const total = 1200 + 2 * ND.DMG_DICE_PRICE['8'] + gem.price; yes(it.custom && it.kind === 'Arma' && it.p.dmg === 8 && it.dmgDice.n === 2 && it.rarity === 'SS', 'item'); yes(g0 - c.gold === total, `cobrou ${g0 - c.gold} ≠ ${total}`); return eq(E.equip(S, c, it.uid), null); });
+    T('Item digitado segue as regras do livro: arma sem dificuldade, gemstone acima da raridade e 2ª luva são recusadas', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'CI2', gold: 99999 }); const ss = ND.GEMS.find(g => !g.premium && g.rarity === 'SSS' && g.page < 313);
+      yes(E.addCustomItem(S, c, { kind: 'Arma', name: 'X' }, false), 'arma sem dif aceita'); yes(E.addCustomItem(S, c, { kind: 'Armadura', name: 'Y', absN: 1, absDie: 6, gems: [ss.id] }, false), 'gem acima aceita');
+      E.addCustomItem(S, c, { kind: 'Luvas', name: 'Luva A' }, false); E.addCustomItem(S, c, { kind: 'Luvas', name: 'Luva B' }, false); const [a, b] = c.items.filter(i => i.sub === 'Luvas'); yes(!E.equip(S, c, a.uid), 'luva A'); return yes(E.equip(S, c, b.uid), 'segunda luva aceita'); });
+    T('Artefato digitado soma Vitalidade/Mana/Stamina máximas quando anexado; elmo soma ABS e botas ICT', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'CI3', base: { vit: 100, mana: 20, sta: 20, fdv: 5 } }); E.addCustomItem(S, c, { kind: 'Artefato', name: 'Anel', vit: 30, mana: 10 }, false); E.addCustomItem(S, c, { kind: 'Cabeça', name: 'Elmo', abs: 10 }, false); E.addCustomItem(S, c, { kind: 'Botas', name: 'Bota', ict: 5 }, false);
+      for (const it of c.items) E.equip(S, c, it.uid); const h = c.items.find(i => i.sub === 'Cabeça'), bt = c.items.find(i => i.sub === 'Botas'); yes(h.p.abs === 10 && bt.p.ict === 5, 'padrão elmo/botas'); return eq([E.maxRes(c, 'vit'), E.maxRes(c, 'mana')].join(','), '130,30'); });
+    T('Item digitado viaja com a ficha para o mestre (loja refeita)', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'CI4', gold: 10000 }); E.addCustomItem(S, c, { kind: 'Defesa', name: 'Escudo X', abs: 10, price: 500 }, true); E.equip(S, c, c.items[0].uid); const sh = JSON.parse(JSON.stringify(E.packShop(c))); const c2 = E.buildFree(E.newState(), { name: 'M', gold: 0 }); const errs = E.applyShop(null, c2, sh, true); return eq([errs.length, c2.items.length, c2.items[0].name, c2.equip.defenses.length].join(','), '0,1,Escudo X,1'); });
   } finally { E.rng = rng0; }
   return out;
 };
@@ -6432,12 +6495,13 @@ function paperDoll(c) {
 }
 const DOLL_FIT = { head: it => it.kind === 'Acessório' && it.sub === 'Cabeça', gloves: it => it.kind === 'Acessório' && it.sub === 'Luvas', boots: it => it.kind === 'Acessório' && it.sub === 'Botas', armor: it => it.kind === 'Armadura', acc: it => it.kind === 'Acessório' && ['Artefato', 'Runa'].includes(it.sub), w0: it => it.kind === 'Arma' || it.kind === 'Estandarte', w: it => it.kind === 'Arma', d: it => it.kind === 'Defesa' };
 const dollFit = k => DOLL_FIT[k] || DOLL_FIT[k.replace(/\d+$/, '')] || (k === 'w0' ? DOLL_FIT.w0 : null);
+const DOLL_CI = k => /^head/.test(k) ? 'Cabeça' : /^gloves/.test(k) ? 'Luvas' : /^boots/.test(k) ? 'Botas' : /^acc/.test(k) ? 'Artefato' : k === 'armor' ? 'Armadura' : /^w/.test(k) ? 'Arma' : 'Defesa';
 const DOLL_GROUP = k => /^(head|gloves|boots|acc)/.test(k) ? 'Acessórios' : k === 'armor' ? 'Armaduras' : /^w/.test(k) ? 'Armas' : 'Defesas';
 function itemDetail(it) {
   const gems = (it.gems || []).map(g => ND.GEMS.find(x => x.id === g)).filter(Boolean);
   const cat = ND.CATALOG.find(x => x.id === it.catId) || {};
-  return `<div class="idet"><div class="row" style="gap:6px"><span class="tag">${esc(it.kind)}${it.sub ? ' · ' + esc(it.sub) : ''}</span>${it.rarity ? `<span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}${it.page ? `<span class="tag">p.${it.page}</span>` : ''}</div>
-    <p class="small">${esc([it.dmgDice ? `Dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `Absorção ${it.absDice.n}d${it.absDice.die}` : '', ...((cat.prp) || []), it.dif1m ? `dificuldade ${it.dif1m} (1M)` : '', it.dif2m ? `dificuldade ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || 0} (${it.ammoType})` : ''].filter(Boolean).join(' · ') || '—')}</p>
+  return `<div class="idet"><div class="row" style="gap:6px"><span class="tag">${esc(it.kind)}${it.sub ? ' · ' + esc(it.sub) : ''}</span>${it.rarity ? `<span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}${it.page ? `<span class="tag">p.${it.page}</span>` : ''}${it.custom ? '<span class="tag w">digitado</span>' : ''}</div>
+    <p class="small">${esc([it.dmgDice ? `Dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `Absorção ${it.absDice.n}d${it.absDice.die}` : '', ...((cat.prp) || it.prp || []), it.dif1m ? `dificuldade ${it.dif1m} (1M)` : '', it.dif2m ? `dificuldade ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || 0} (${it.ammoType})` : ''].filter(Boolean).join(' · ') || '—')}</p>
     ${it.effect || cat.effect ? `<p class="small mute">${esc(it.effect || cat.effect)}</p>` : ''}
     ${gems.length ? `<p class="small"><b>Gemstones:</b> ${gems.map(g => `${esc(g.name)} <span class="tag f">${g.rarity}</span>`).join(' ')}</p>` : ''}</div>`;
 }
@@ -6446,7 +6510,7 @@ H.dollSlot = d => {
   if (s.item) return modal(`<h2>${esc(s.item.name)}</h2>${itemDetail(s.item)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="dollUneq" data-u="${s.item.uid}">Desequipar</button>${c.premiumGemFree && ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(s.item.kind) ? `<button class="btn" data-a="dollPrem" data-u="${s.item.uid}">Pôr ${esc(c.premiumGem)}</button>` : ''}<button class="btn q" data-a="dollDrop" data-u="${s.item.uid}">Descartar</button></div>`);
   const fit = dollFit(s.k); const bag = c.items.filter(it => fit && fit(it) && !E.isEquipped(c, it.uid) && !(c.accessories || []).includes(it.uid));
   modal(`<h2>${esc(s.label)}</h2>${bag.length ? `<p class="small mute">Itens da mochila que cabem neste espaço:</p><div class="dpick">${bag.map(it => `<div class="dpi">${slotIco(s.ico)}<div><b>${esc(it.name)}</b>${itemDetail(it)}</div><button class="btn s p" data-a="dollEq" data-u="${it.uid}">${it.kind === 'Acessório' ? 'Anexar' : 'Equipar'}</button></div>`).join('')}</div>` : '<p class="small mute">Nenhum item da mochila serve neste espaço.</p>'}
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn p" data-a="dollShop" data-g="${DOLL_GROUP(s.k)}">Comprar na loja (${DOLL_GROUP(s.k)})</button></div>`);
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="ciOpen" data-id="${c.id}" data-k="${DOLL_CI(s.k)}">Digitar item</button><button class="btn p" data-a="dollShop" data-g="${DOLL_GROUP(s.k)}">Comprar na loja (${DOLL_GROUP(s.k)})</button></div>`);
 };
 H.backEquip = d => { UI.charId = d.id; UI.view = 'ficha'; location.hash = 'ficha'; UI.tab = 'equip'; render(); };
 H.dollEq = d => { const c = S.chars[UI.charId]; const er = E.equip(S, c, d.u); if (er) return toast(er, true); closeModal(); act(); };
@@ -6456,11 +6520,11 @@ H.dollPrem = d => { closeModal(); H.premGem({ u: d.u }); };
 H.dollShop = d => { const c = S.chars[UI.charId]; closeModal(); UI.shop.char = c.id; UI.shop.group = d.g; UI.shop.cat = null; UI.shopQ = {}; UI.shopBack = c.id; location.hash = 'loja'; };
 function fichaEquip(c) {
   const eq = E.equippedItems(c); const acc = E.attachedAcc(c);
-  const itemRow = it => `<tr><td><b>${esc(it.name)}</b> <span class="tag">${esc(it.kind)}</span>${it.rarity ? ` <span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}<div class="tiny mute">${[it.dmgDice ? `dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `abs ${it.absDice.n}d${it.absDice.die}` : '', it.p && it.p.dmg ? `+${it.p.dmg} DMG` : '', it.p && it.p.abs ? `+${it.p.abs} ABS` : '', it.p && it.p.ict ? `${it.p.ict > 0 ? '+' : ''}${it.p.ict} ICT` : '', it.dif1m ? `dif ${it.dif1m} (1M)` : '', it.dif2m ? `dif ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || '?'} ${it.ammoType}` : '', (it.gems || []).map(g => (ND.GEMS.find(x => x.id === g) || { name: g }).name).join(', '), it.knowledge ? `livro de ${it.knowledge}` : '', it.special ? 'efeito ' + it.special : ''].filter(Boolean).map(esc).join(' · ')}</div></td>
+  const itemRow = it => `<tr><td><b>${esc(it.name)}</b> <span class="tag">${esc(it.kind)}${it.sub && it.kind === 'Acessório' ? ' · ' + esc(it.sub) : ''}</span>${it.custom ? ' <span class="tag w">digitado</span>' : ''}${it.rarity ? ` <span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}<div class="tiny mute">${[it.dmgDice ? `dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `abs ${it.absDice.n}d${it.absDice.die}` : '', it.p && it.p.dmg ? `+${it.p.dmg} DMG` : '', it.p && it.p.abs ? `+${it.p.abs} ABS` : '', it.p && it.p.ict ? `${it.p.ict > 0 ? '+' : ''}${it.p.ict} ICT` : '', it.dif1m ? `dif ${it.dif1m} (1M)` : '', it.dif2m ? `dif ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || '?'} ${it.ammoType}` : '', (it.gems || []).map(g => (ND.GEMS.find(x => x.id === g) || { name: g }).name).join(', '), it.knowledge ? `livro de ${it.knowledge}` : '', it.special ? 'efeito ' + it.special : ''].filter(Boolean).map(esc).join(' · ')}</div></td>
     <td class="n">${E.isEquipped(c, it.uid) || (c.accessories || []).includes(it.uid) ? `<button class="btn s" data-a="uneq" data-u="${it.uid}">Desequipar</button>` : it.kind !== 'Livro' ? `<button class="btn s p" data-a="eq" data-u="${it.uid}">${it.kind === 'Acessório' ? 'Anexar' : 'Equipar'}</button>` : '<span class="tiny mute">no inventário</span>'}
     ${c.premiumGemFree && ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(it.kind) ? `<button class="btn s" data-a="premGem" data-u="${it.uid}">Pôr ${esc(c.premiumGem)}</button>` : ''}<button class="btn s q" data-a="dropItem" data-u="${it.uid}">Descartar</button></td></tr>`;
   return `${paperDoll(c)}<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Mochila: equipamentos (${eq.length}/4 equipados) e acessórios (${acc.length}/8 anexados)</h3><p class="tiny mute">Até 2 armas (regras 1M/2M), 1 armadura, 2 defesas, 1 estandarte — máx. 4; estandarte não combina com arma (p.302, 315, 319). Em combate, trocar arma/defesa custa 1 ação e armadura/estandarte 2.</p>
-    <div class="scroll"><table>${c.items.map(itemRow).join('') || '<tr><td class="mute">Nenhum equipamento. Visite a loja.</td></tr>'}</table></div><a class="btn s" href="#loja" data-a="shopFor" data-id="${c.id}">Abrir loja</a></div>
+    <div class="scroll"><table>${c.items.map(itemRow).join('') || '<tr><td class="mute">Nenhum equipamento. Visite a loja.</td></tr>'}</table></div><div class="row"><a class="btn s" href="#loja" data-a="shopFor" data-id="${c.id}">Abrir loja</a><button class="btn s" data-a="ciOpen" data-id="${c.id}">Digitar item</button></div></div>
   <div class="card"><h3>Inventário (${E.invSlotsUsed(c)}/20 espaços) · ${c.gold} Gold$</h3><div class="scroll"><table>${c.inventory.map(i => `<tr><td><b>${esc(i.name)}</b><div class="tiny mute">${esc((ND.CATALOG.find(x => x.id === i.catId) || {}).effect || i.kind)}</div></td><td class="n">×${i.qty}</td><td class="n">${i.kind === 'Consumível' ? `<button class="btn s" data-a="useOut" data-i="${i.uid}">Usar</button>` : ''}<button class="btn s q" data-a="dropInv" data-i="${i.uid}">−1</button></td></tr>`).join('') || '<tr><td class="mute">Vazio.</td></tr>'}</table></div>
   ${PLAYER && !c.free ? '<p class="tiny mute" style="margin-top:8px">Recompensas em Gold$ são dadas pelo mestre na mesa dele.</p>' : `<div class="row" style="margin-top:8px"><label style="flex:1">Ajustar Gold$ (recompensa/gasto)<input id="goldD" type="number" value="0"></label><button class="btn s" data-a="goldAdd">Aplicar</button></div>`}
   ${E.hasMech(c, 'goldBonus') ? '<p class="tiny mute">Syren: recompensas de itens míticos ou superiores +30% e custos −30% (já aplicado na loja).</p>' : ''}</div></div>`;
@@ -6473,6 +6537,59 @@ H.useOut = d => act(E.useConsumable(S, S.chars[UI.charId], d.i, S.chars[UI.charI
 H.dropInv = d => { const c = S.chars[UI.charId]; const i = c.inventory.find(x => x.uid === d.i); i.qty--; if (i.qty <= 0) c.inventory = c.inventory.filter(x => x !== i); act(); };
 H.goldAdd = () => { const c = S.chars[UI.charId]; let v = num('goldD'); if (v === 0) throw fieldErr($('goldD'), 'Ajuste de Gold$: informe um valor diferente de 0.'); if (c.gold + v < 0) throw fieldErr($('goldD'), `Gold$ insuficiente: ${c.name} tem ${c.gold}.`); c.gold = c.gold + v; E.log(S, `${c.name}: Gold$ ${v >= 0 ? '+' : ''}${v}.`); if (!PLAYER) syncGrant(c, { gold: v, why: 'ajuste do mestre' }); act(); };
 H.shopFor = d => { UI.shop.char = d.id; location.hash = 'loja'; };
+
+/* ---------- Itens digitados (mesmo formato dos itens do livro) ---------- */
+const CI_LABEL = { Arma: 'Arma', Armadura: 'Armadura', Defesa: 'Defesa (escudo)', Estandarte: 'Estandarte', 'Cabeça': 'Acessório de cabeça (elmo)', Luvas: 'Luvas', Botas: 'Botas', Artefato: 'Artefato (acessório)' };
+const CI_BASE = { Arma: { price: 1000, dif1m: 6 }, Armadura: { price: 1000, abs: 5 }, Defesa: { price: 500, abs: 10 }, Estandarte: { price: 3000, ict: 10, crg: 4, rarity: 'S' }, 'Cabeça': { price: 1000, abs: 10 }, Luvas: { price: 3000 }, Botas: { price: 2000, ict: 5 }, Artefato: { price: 5000 } };
+function ciDraft(kind) { const k = E.CUSTOM_KINDS.includes(kind) ? kind : 'Arma'; return Object.assign({ kind: k, name: '', type: '', dif1m: 0, dif2m: 0, ammoType: '', mnc: 0, dmg: 0, abs: 0, ict: 0, crg: 0, gem: 0, dmgN: 0, dmgDie: '6', absN: 0, absDie: '6', vit: 0, mana: 0, sta: 0, special: '', effect: '', price: 0, rarity: '', gems: [] }, CI_BASE[k]); }
+function ciForm(c) {
+  const d = UI.ci; const k = d.kind; const acc = ['Cabeça', 'Luvas', 'Botas', 'Artefato'].includes(k); const gemable = ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(k);
+  const inp = (id, lbl, v, extra) => `<label>${lbl}<input id="ci_${id}" data-c="ciIn" ${extra || 'type="number"'} value="${esc(String(v == null ? '' : v))}"></label>`;
+  const die = (id, v, price) => `<select id="ci_${id}" data-c="ciIn">${['6', '8', '10', '12', '20'].map(x => `<option value="${x}" ${String(v) === x ? 'selected' : ''}>d${x} — ${price[x]}/dado</option>`).join('')}</select>`;
+  const types = [...new Set(ND.CATALOG.filter(x => x.group === 'Armas').map(x => x.type))];
+  const ammo = [...new Set(ND.CATALOG.filter(x => x.ammoType).map(x => x.ammoType))];
+  const secName = { Arma: 'Arma', Armadura: 'Armadura', Defesa: 'Defesa', Estandarte: 'Estandarte' }[k];
+  const gems = gemable ? ND.GEMS.filter(g => !g.premium && g.page < 313 && (g.section === 'Geral' || g.section === secName || g.section === k + 's')) : [];
+  const canPay = !PLAYER || !!c.free; const pay = PLAYER && !c.free ? true : d.pay !== false;
+  return `<h2>Digitar item</h2><p class="small mute">Preencha como nos itens do livro (p.302–338). O item segue as mesmas regras de equipar, raridade por dado, gemstones e acessórios.</p>
+  <div class="grid g2"><label>Tipo<select id="ci_kind" data-c="ciKind">${E.CUSTOM_KINDS.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${CI_LABEL[x]}</option>`).join('')}</select></label>${inp('name', 'Nome do item', d.name, 'type="text" maxlength="60" placeholder="ex.: Espada do Eclipse"')}</div>
+  ${k === 'Arma' ? `<div class="grid g3">${inp('type', 'Classe da arma', d.type, 'type="text" list="ciTypes" maxlength="30" placeholder="Espada, Arco…"')}<datalist id="ciTypes">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist>${inp('dif1m', 'Dificuldade 1M (0 = não)', d.dif1m)}${inp('dif2m', 'Dificuldade 2M (0 = não)', d.dif2m)}</div>
+    <div class="grid g3">${inp('ammoType', 'Munição (vazio = corpo a corpo)', d.ammoType, 'type="text" list="ciAmmo" maxlength="20"')}<datalist id="ciAmmo">${ammo.map(t => `<option value="${esc(t)}">`).join('')}</datalist>${inp('mnc', 'MNC máx.', d.mnc)}${inp('dmg', 'DMG fixo (+)', d.dmg)}</div>
+    <div class="grid g3"><label>Dados de dano<input id="ci_dmgN" data-c="ciIn" type="number" min="0" max="10" value="${d.dmgN}"></label><label>Tipo de dado${die('dmgDie', d.dmgDie, ND.DMG_DICE_PRICE)}</label>${inp('ict', 'ICT (+/−)', d.ict)}</div>` : ''}
+  ${k === 'Armadura' || k === 'Defesa' ? `<div class="grid g3">${inp('abs', 'ABS fixo (+)', d.abs)}<label>Dados de absorção<input id="ci_absN" data-c="ciIn" type="number" min="0" max="10" value="${d.absN}"></label><label>Tipo de dado${die('absDie', d.absDie, ND.ABS_DICE_PRICE)}</label></div><div class="grid g3">${inp('ict', 'ICT (+/−)', d.ict)}</div>` : ''}
+  ${k === 'Estandarte' ? `<div class="grid g3">${inp('ict', 'ICT (+)', d.ict)}${inp('crg', 'Carga (CRG)', d.crg)}</div>` : ''}
+  ${k === 'Cabeça' ? `<div class="grid g3">${inp('abs', 'ABS (livro: +10)', d.abs)}</div>` : ''}
+  ${k === 'Botas' ? `<div class="grid g3">${inp('ict', 'ICT (livro: +5)', d.ict)}</div>` : ''}
+  ${k === 'Luvas' ? '<p class="tiny mute">Luvas reduzem a dificuldade de ataque em 1 automaticamente (p.337).</p>' : ''}
+  ${acc ? `<div class="grid g3">${inp('vit', 'Modificador de Vitalidade (+)', d.vit)}${inp('mana', 'Modificador de Mana (+)', d.mana)}${inp('sta', 'Modificador de Stamina (+)', d.sta)}</div>
+    <label>Efeito especial (p.336–338)<select id="ci_special" data-c="ciIn"><option value="">nenhum</option>${['COURAGE', 'FORTUNE', 'RECOVERY', 'CLEANSE', 'BOOST'].map(x => `<option ${d.special === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
+  ${gemable && k !== 'Estandarte' ? `<div class="grid g3">${inp('crg', 'CRG extra (+)', d.crg)}${inp('gem', 'Espaços +Gemstone (0–2)', d.gem)}<label>Raridade (se não usar dados)<select id="ci_rarity" data-c="ciIn"><option value="">pelos dados</option>${['S', 'SS', 'SSS'].map(x => `<option value="${x}" ${d.rarity === x ? 'selected' : ''}>${ND.RARITY_NAMES[x]}</option>`).join('')}</select></label></div>` : ''}
+  ${k === 'Estandarte' ? `<label>Raridade<select id="ci_rarity" data-c="ciIn">${['S', 'SS', 'SSS'].map(x => `<option value="${x}" ${(d.rarity || 'S') === x ? 'selected' : ''}>${ND.RARITY_NAMES[x]}</option>`).join('')}</select></label>` : ''}
+  <label>Efeito / descrição (como no livro: EFA, EFP…)<input id="ci_effect" data-c="ciIn" type="text" maxlength="300" value="${esc(d.effect)}"></label>
+  ${gems.length ? `<details style="margin-top:8px"><summary>Gemstones (${d.gems.length} marcada(s))</summary><div style="max-height:220px;overflow:auto">${gems.map(g => `<label class="chk"><input type="checkbox" class="ciG" value="${g.id}" data-c="ciIn" ${d.gems.includes(g.id) ? 'checked' : ''}><span><b>${esc(g.name)}</b> <span class="tag f">${g.rarity}</span> ${g.price} · <span class="tiny mute">${esc(g.text.slice(0, 110))}</span></span></label>`).join('')}</div></details>` : ''}
+  <div class="grid g2" style="margin-top:8px">${inp('price', 'Preço base (Gold$)', d.price)}<label class="chk" style="align-self:end"><input type="checkbox" id="ci_pay" data-c="ciIn" ${pay ? 'checked' : ''} ${canPay ? '' : 'disabled'}><span>Cobrar do Gold$ de ${esc(c.name)} (${c.gold} Gold$)</span></label></div>
+  <div id="ciQuote" class="sub" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="closeModal">Cancelar</button><button class="btn p" data-a="ciSave">Adicionar à mochila</button></div>`;
+}
+function ciRead() {
+  const d = UI.ci; if (!$('ci_kind')) return d; const g = id => { const e = $('ci_' + id); return e ? e.value : undefined; };
+  for (const f of ['name', 'type', 'ammoType', 'effect', 'special', 'rarity', 'dmgDie', 'absDie']) { const v = g(f); if (v !== undefined) d[f] = v; }
+  for (const f of ['dif1m', 'dif2m', 'mnc', 'dmg', 'abs', 'ict', 'crg', 'gem', 'dmgN', 'absN', 'vit', 'mana', 'sta', 'price']) { const v = g(f); if (v !== undefined) d[f] = +v || 0; }
+  if ($('ci_kind')) d.gems = [...document.querySelectorAll('.ciG:checked')].map(x => x.value);
+  const p = $('ci_pay'); if (p) d.pay = p.checked; return d;
+}
+function ciQuote() {
+  const el = $('ciQuote'); if (!el) return; const c = S.chars[UI.ciChar]; if (!c) return; const d = ciRead(); const r = E.checkCustom(c, d);
+  if (r.err) { el.innerHTML = `<span class="err">${esc(r.err)}</span>`; return; }
+  const it = r.tmp; const pay = PLAYER && !c.free ? true : d.pay !== false;
+  el.innerHTML = `${r.q.lines.map(([l, v]) => `<div class="row" style="justify-content:space-between"><span>${esc(l || 'Preço base')}</span><span class="num">${v}</span></div>`).join('')}<hr><div class="row" style="justify-content:space-between"><b>Total${pay ? '' : ' (sem custo)'}</b><b class="num">${pay ? r.q.total : 0}</b></div>
+    <div class="tiny mute">${esc([it.kind + (it.sub ? ' · ' + it.sub : ''), ...r.cat.prp, it.dmgDice ? `dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `abs ${it.absDice.n}d${it.absDice.die}` : '', it.dif1m ? `dif ${it.dif1m} (1M)` : '', it.dif2m ? `dif ${it.dif2m} (2M)` : '', `raridade ${ND.RARITY_NAMES[it.rarity] || '—'}`, ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(it.kind) ? `gemstones: ${E.gemSlots(it)} espaço(s)` : '', it.crgMax ? `carga ${it.crgMax}` : ''].filter(Boolean).join(' · '))}</div>${pay && c.gold < r.q.total ? `<div class="err">Gold insuficiente (${c.gold}/${r.q.total}).</div>` : ''}`;
+}
+H.ciOpen = d => { const c = S.chars[d.id || UI.charId]; if (!c) return; UI.ciChar = c.id; UI.ci = ciDraft(d.k); UI.ci.pay = !!PLAYER; modal(ciForm(c), true); ciQuote(); };
+H.ciKind = (d, el) => { const c = S.chars[UI.ciChar]; const old = ciRead(); UI.ci = Object.assign(ciDraft(el.value), { name: old.name, effect: old.effect, pay: old.pay }); modal(ciForm(c), true); ciQuote(); };
+H.ciIn = () => ciQuote();
+H.ciSave = () => { const c = S.chars[UI.ciChar]; if (!c) return; const d = ciRead(); const pay = PLAYER && !c.free ? true : d.pay !== false; const er = E.addCustomItem(S, c, d, pay); if (er) return toast(er, true); closeModal(); act(); toast(`${E.customDef(d).name} adicionado à mochila de ${c.name}. Equipe pela mochila ou pelo boneco.`); };
+document.addEventListener('input', e => { if (e.target && e.target.dataset && e.target.dataset.c === 'ciIn' && e.target.type !== 'checkbox') ciQuote(); });
 
 function fichaEvo(c) {
   const sug = c.achSug || {}; const ready = E.levelsReady(c);
@@ -8047,7 +8164,7 @@ function glossary() {
   for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
   return GLOSS = G;
 }
-const ACTION_TIPS = { tokInfoX: 'Fecha o painel do personagem (Esc também fecha).', tokInfoSel: 'Seleciona este personagem no painel de combate.', tokInfoSheet: 'Abre a ficha completa deste personagem.', mcNext: 'Conclui este passo do fluxograma do livro e vai para o seguinte.', mcBack: 'Volta um passo (não desfaz valores já aplicados).', mcDmgOpen: 'Abre o cálculo de dano passo a passo (0.1 a 0.15, p.37).', mcDmgApply: 'Aplica o dano causado: primeiro na barreira, depois na vitalidade ([DC] ignora a barreira).', mcAct: 'Ajusta à mão o número de ações deste personagem.', mcStart: 'Inicia o combate manual no Passo 1.1.', mcRound: 'Começa uma nova rodada a partir do Passo 2.1 (iniciativa).', mcEndC: 'Encerra o combate (Passo 7): barreiras zeradas e status removidos.', mcRollD20: 'Opcional: rola o d20 só para quem ainda não tem valor.', manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+const ACTION_TIPS = { ciOpen: 'Digita um item (arma, armadura, defesa, estandarte, elmo, luvas, botas ou artefato) no mesmo formato dos itens do livro.', ciSave: 'Coloca o item digitado na mochila; depois equipe ou anexe normalmente.', tokInfoX: 'Fecha o painel do personagem (Esc também fecha).', tokInfoSel: 'Seleciona este personagem no painel de combate.', tokInfoSheet: 'Abre a ficha completa deste personagem.', mcNext: 'Conclui este passo do fluxograma do livro e vai para o seguinte.', mcBack: 'Volta um passo (não desfaz valores já aplicados).', mcDmgOpen: 'Abre o cálculo de dano passo a passo (0.1 a 0.15, p.37).', mcDmgApply: 'Aplica o dano causado: primeiro na barreira, depois na vitalidade ([DC] ignora a barreira).', mcAct: 'Ajusta à mão o número de ações deste personagem.', mcStart: 'Inicia o combate manual no Passo 1.1.', mcRound: 'Começa uma nova rodada a partir do Passo 2.1 (iniciativa).', mcEndC: 'Encerra o combate (Passo 7): barreiras zeradas e status removidos.', mcRollD20: 'Opcional: rola o d20 só para quem ainda não tem valor.', manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
 function tipText(t) {
   if (!t || t === document.body || !t.closest) return null;
   if (t.closest('#tipbox')) return null;
@@ -8068,6 +8185,10 @@ function tipText(t) {
 }
 /* ---- todo campo, botão, link e escolha mostra o que é depois de 1 s com o mouse em cima ---- */
 const FIELD_TIPS = {
+  ci_kind: 'Tipo do item: define o espaço do boneco e as regras de equipar (p.302, 334–337).', ci_dif1m: 'Dificuldade do ataque usando a arma com 1 mão (1M); 0 = não pode ser usada com 1 mão (p.315).', ci_dif2m: 'Dificuldade do ataque com 2 mãos (2M); arma só 2M deve ser a única arma equipada (p.315 [4]).',
+  ci_dmgN: 'Dados de dano da arma (até 10). O tipo de dado define a raridade: d6 Épico, d8/d10 Lendário, d12/d20 Mítico (p.303).', ci_absN: 'Dados de absorção (até 10); o tipo de dado define a raridade (p.303).', ci_gem: '+Gemstone: espaços de gemstone além dos dados pela raridade (p.303–304).',
+  ci_mnc: 'Munição máxima carregada na arma (MNC, p.312).', ci_ammoType: 'Tipo de munição que a arma usa; vazio para arma corpo a corpo.', ci_price: 'Preço base do item; dados de dano/absorção e gemstones somam pelo preço do livro.', ci_pay: 'Desconta o total do Gold$ do personagem; desmarcado (só mestre ou ficha livre) entra sem custo.',
+  ci_special: 'Efeito especial de acessório do livro (COURAGE, FORTUNE, RECOVERY, CLEANSE, BOOST; p.336–338).', ci_rarity: 'Raridade do item quando não usa dados (Épico, Lendário, Mítico).',
   race: 'Raça do personagem (p.59–155). Define os poderes de raça, que seguem a sequência do livro, e as linhagens disponíveis.',
   lineage: 'Linhagem da raça: dá a Nature e os bônus de linhagem do livro.', category: 'Categoria de combate (Berserk, Mystic ou Trickster) com a Soul e os poderes no padrão do livro (p.156–166).',
   cls: 'Classe de Unlimiter (p.167–284). Os poderes de classe podem ser escolhidos na ordem que você quiser.', cclass: 'Classe da criatura (p.342–395).', ctype: 'Tipo da criatura (p.342–395).',
