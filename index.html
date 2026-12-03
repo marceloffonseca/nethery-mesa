@@ -7460,7 +7460,7 @@ function compResultsHTML() {
 }
 function compPickerHTML() {
   const kind = UI.comp.kind || 'Classe'; const own = UI.comp.own || '';
-  return `<div class="seg cpkinds" role="tablist" aria-label="Tipo de poder">${CP_KINDS.map(([k, n]) => `<button role="tab" class="${k === kind ? 'on' : ''}" aria-selected="${k === kind}" data-a="cpKind" data-k="${k}">${n}</button>`).join('')}</div>
+  return `<div class="seg cpkinds" role="tablist" aria-label="Tipo de poder">${CP_KINDS.map(([k, n]) => `<button role="tab" class="${k === kind ? 'on' : ''}" aria-selected="${k === kind}" data-a="cpKind" data-k="${k}" data-tip="Lista ${n.toLowerCase()} do livro; escolha uma para ver só os ${k === 'Equipamento' ? 'itens' : 'poderes'} dela." data-tip-title="${n}">${n}</button>`).join('')}</div>
   <div class="cpowners" role="group" aria-label="${esc(cpKindOf(kind)[1])}">${cpOwners(kind).map(([o, i]) => `<button class="cpown ${o === own ? 'on' : ''}" aria-pressed="${o === own}" data-a="cpOwn" data-o="${esc(o)}"><b>${esc(cpOwnName(kind, o))}</b><small>${i.n}</small></button>`).join('')}</div>`;
 }
 const lvPaint = id => { const el = $(id); if (!el) return false; el.innerHTML = id === 'bkResults' ? bookResultsHTML() : compResultsHTML(); return true; };
@@ -7640,6 +7640,50 @@ function tipText(t) {
     }
     const a = el.dataset && el.dataset.a; if (a && ACTION_TIPS[a]) return [(raw || txt).replace(/\s*\+$/, '').slice(0, 60), ACTION_TIPS[a], el];
   }
+  return fieldTip(t);
+}
+/* ---- todo campo, botão, link e escolha mostra o que é depois de 2 s com o mouse em cima ---- */
+const FIELD_TIPS = {
+  race: 'Raça do personagem (p.59–155). Define os poderes de raça, que seguem a sequência do livro, e as linhagens disponíveis.',
+  lineage: 'Linhagem da raça: dá a Nature e os bônus de linhagem do livro.', category: 'Categoria de combate (Berserk, Mystic ou Trickster) com a Soul e os poderes no padrão do livro (p.156–166).',
+  cls: 'Classe de Unlimiter (p.167–284). Os poderes de classe podem ser escolhidos na ordem que você quiser.', cclass: 'Classe da criatura (p.342–395).', ctype: 'Tipo da criatura (p.342–395).',
+  level: 'Nível do personagem, de 1 a 50. A evolução até esse nível é aplicada automaticamente pelas regras do livro.', clevel: 'Nível da criatura (LB, LA ou LS).',
+  name: 'Nome que aparece na ficha, no token e na mesa.', player: 'Nome do jogador dono da ficha.', gold: 'Gold$ disponível para comprar itens na loja.', notes: 'Anotações livres da ficha; salvam sozinhas enquanto você digita.',
+  discipline: 'Disciplina da classe (quando a classe tem disciplinas, como o Mago).', element: 'Elemento usado pelo poder ou pela criatura.', tier: 'Raridade do item: Épico (S), Lendário (SS) ou Mítico (SSS) (p.303).',
+  bq: 'Busca em todas as 395 páginas do livro, com ou sem acento. Os resultados aparecem enquanto você digita ou ao tocar em Buscar.', bs: 'Limita a busca a uma seção do livro.',
+  cq: 'Filtra os poderes ou itens do grupo escolhido por nome ou efeito, com ou sem acento.', bkGo: 'Digite o número da página do livro (1 a 395) para ir direto a ela.',
+  xpN: 'Quantidade de XP a adicionar; ao completar o necessário o personagem pode subir de nível.', xpW: 'Motivo do XP (fica no histórico).', goldD: 'Valor de Gold$ a somar (positivo) ou descontar (negativo).',
+  notesIn: 'Anotações livres da ficha; salvam sozinhas enquanto você digita.', npcLv: 'Nível do NPC que será criado com a ficha completa pelas regras de criação.', ictD20: 'Resultado do d20 da iniciativa (somado à ICT base AGI + RAC, p.32).',
+  mapBg: 'Imagem de fundo do minimapa de combate.', charAvatar: 'Foto do avatar que aparece no token do personagem.', themeSel: 'Skin de cores do site (só muda o visual neste aparelho).', shopQ: 'Busca um item da loja pelo nome.', shopChar: 'Personagem que vai comprar e receber os itens.',
+  tChar: 'Personagem que fará o teste.', encSel: 'Marca quem entra no próximo combate.', impCode: 'Cole aqui o código ou link da ficha enviada pelo jogador.', cName: 'Nome da campanha.', cNotes: 'Notas do narrador sobre a campanha.'
+};
+const fieldLabel = el => {
+  const lab = el.closest('label') || (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`));
+  let t = el.getAttribute('aria-label') || (lab ? [...lab.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(n.tagName))).map(n => n.textContent).join(' ') : '') || el.getAttribute('placeholder') || el.getAttribute('title') || '';
+  return t.replace(/\s+/g, ' ').trim().slice(0, 80);
+};
+function fieldTip(t) {
+  const el = t.closest('input, select, textarea, button, a[href], [role=tab], summary, .cpown, .bkhit, .bksecb, [data-a]'); if (!el || el.closest('#tipbox')) return null;
+  const tag = el.tagName; const key = el.id || el.dataset.k || el.dataset.c || ''; const known = FIELD_TIPS[el.id] || FIELD_TIPS[el.dataset.k] || FIELD_TIPS[el.dataset.c] || '';
+  if (/INPUT|SELECT|TEXTAREA/.test(tag)) {
+    const lbl = fieldLabel(el) || 'Campo'; const G = glossary(); const g = G[lbl.toUpperCase()] || G[(lbl.split(/[\s(—–-]+/)[0] || '').toUpperCase()];
+    const ty = (el.type || '').toLowerCase(); let how = '', cur = '';
+    if (tag === 'SELECT') { const o = el.options[el.selectedIndex]; how = `Escolha entre ${el.options.length} opção(ões).`; cur = o ? `Selecionado: ${o.text.trim().slice(0, 60)}.` : ''; }
+    else if (ty === 'checkbox' || ty === 'radio') { how = 'Marque ou desmarque.'; cur = el.checked ? 'Marcado.' : 'Desmarcado.'; }
+    else if (ty === 'number' || ty === 'range') { const mn = el.getAttribute('min'), mx = el.getAttribute('max'); how = `Número${mn != null && mx != null ? ` de ${mn} a ${mx}` : mn != null ? ` a partir de ${mn}` : mx != null ? ` até ${mx}` : ''}.`; cur = el.value !== '' ? `Valor atual: ${el.value}.` : ''; }
+    else if (ty === 'file') how = 'Toque para escolher um arquivo do aparelho.';
+    else if (tag === 'TEXTAREA') { how = 'Texto livre.'; cur = el.value ? `${el.value.length} caractere(s).` : 'Vazio.'; }
+    else { how = ty === 'search' ? 'Digite para buscar.' : 'Digite o texto.'; cur = el.value ? `Atual: ${el.value.slice(0, 50)}.` : ''; }
+    return [lbl, [known || (g ? g[1] : ''), how, cur].filter(Boolean).join(' '), el];
+  }
+  if (el.dataset.tip) return [el.dataset.tipTitle || '', el.dataset.tip, el];
+  const txt = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70); if (!txt) return null;
+  if (el.classList.contains('cpown')) return [txt.replace(/\s*\d+$/, ''), `Mostra só os ${el.closest('.cpowners') && UI.comp.kind === 'Equipamento' ? 'itens' : 'poderes'} deste grupo (${(el.querySelector('small') || {}).textContent || ''}). Toque de novo para desmarcar.`, el];
+  if (el.classList.contains('bkhit')) return [txt.split(' ').slice(0, 2).join(' '), 'Abre esta página do livro com as palavras buscadas destacadas.', el];
+  if (el.classList.contains('bksecb')) return [txt.replace(/p\. .*/, ''), 'Abre o livro no início desta seção.', el];
+  if (tag === 'A' && (el.getAttribute('href') || '').startsWith('#')) return [txt, `Abre a aba “${txt}”.`, el];
+  if (el.getAttribute('role') === 'tab') return [txt, 'Mostra esta aba.', el];
+  if (tag === 'BUTTON' || el.dataset.a) return [txt, el.disabled ? 'Indisponível agora.' : (known || `Executa: ${txt}.`), el];
   return null;
 }
 let tipTimer = null, tipOwner = null, tipData = null, tipXY = [0, 0], tipTouch = false;
