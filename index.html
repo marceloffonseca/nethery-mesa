@@ -1341,6 +1341,38 @@ body.figv-on{overflow:hidden}
 .chainl .cr{margin-left:auto}
 .manchk{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;margin-top:10px;font-size:14px}
 .manchk input{flex:0 0 auto;margin-top:2px}
+.mcgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr) minmax(240px,.8fr);gap:14px;align-items:start;margin-top:12px}
+@media (max-width:1200px){.mcgrid{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr)}.mcgrid>.card:last-child{grid-column:1/-1}}
+@media (max-width:760px){.mcgrid{grid-template-columns:1fr}}
+.mchead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mchead b{font-family:var(--disp);font-size:18px}
+.mcb{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--accln,var(--acc));border-radius:999px;padding:2px 9px}
+.mcid{margin-left:auto;font:700 13px var(--mono);color:var(--mute)}
+.mctxt{font-size:14.5px;line-height:1.55;border-left:3px solid var(--acc);padding:6px 12px;background:var(--accbg,rgba(127,127,127,.08));border-radius:0 8px 8px 0;margin:0 0 12px}
+.mct{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.mct th,.mct td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.mctw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mct input[type=number]{width:84px}
+@media (max-width:760px){.mct{font-size:13px}.mct th,.mct td{padding:5px 4px}.mct input[type=number]{width:64px}}
+.mcnav{margin-top:14px}
+.mcord{margin:0;padding-left:20px;display:grid;gap:4px}
+.mcpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.mcp{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.mcp span{display:grid}.mcp small{color:var(--mute)}
+.mcpc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;display:grid;gap:6px}
+.mcpc.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.mcpc.done{opacity:.75}
+.mcacts{display:flex;flex-wrap:wrap;gap:8px}
+.mcact{display:inline-flex;align-items:center;gap:4px}
+.mcact small{color:var(--mute);font-size:11px}
+.mcact .btn.s{min-width:30px;min-height:30px;padding:0 8px}
+.mcress{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}
+.mcres{display:grid;gap:2px}.mcres small{font-size:10.5px;color:var(--mute)}
+.mcres input{width:100%;min-width:0;padding:4px 6px}
+.mcdr{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.mcdr input[type=number]{width:110px}
+.mcdr .row{gap:6px;align-items:center}
+.mcbig{font-size:20px;color:var(--acc)}
 </style>
 
 </head><body>
@@ -2636,6 +2668,75 @@ E.endRound = S => {
 };
 E.nextRound = S => E.beginRound(S);
 E.goInitiative = S => E.beginRound(S);
+
+/* ---- Mesa manual passo a passo (fluxograma p.35–37): tudo digitado pelo mestre ---- */
+E.MC_STEPS = [
+  ['1', '1.1', 'Início do combate', 'Checa-se as condições do combate (caso tenha). Caso o combate tenha condições especiais o narrador deverá apresentar os possíveis efeitos que serão aplicados para o combate em questão. Durante essa etapa nenhum tipo de ação poderá ser declarado.'],
+  ['2', '2.1', 'Fase de iniciativa', 'Verificar valor de ICT base de cada personagem (agilidade mais raciocínio).'],
+  ['2', '2.2', 'Fase de iniciativa', 'Aplicar multiplicadores de ICT base (caso tenha).'],
+  ['2', '2.3', 'Fase de iniciativa', 'Aplicar bônus de ICT (caso tenha).'],
+  ['2', '2.4', 'Fase de iniciativa', 'Cada personagem deverá aplicar 1D20 e somar ao valor de ICT base.'],
+  ['2', '2.5', 'Fase de iniciativa', 'Aplicar multiplicadores de ICT total (caso tenha).'],
+  ['2', '2.6', 'Fase de iniciativa', 'Em caso de empate verifica o maior valor dentre os atributos (AGI ou RAC).'],
+  ['2', '2.7', 'Fase de iniciativa', 'Caso persista o empate aplicar 1D10 até determinar o vencedor.'],
+  ['2', '2.8', 'Fase de iniciativa', 'Após os valores de ICT serem definidos, qualquer personagem pode abdicar de receber o seu turno nesta rodada para receber + 3 ações defensivas. Durante essa fase nenhuma ação poderá ser declarada.'],
+  ['3', '3.1', 'Início da rodada', 'Todos os personagens ganharam um turno nesta rodada, na ordem determinada pela fase de iniciativa.'],
+  ['3', '3.2', 'Início da rodada', 'Todos os personagens ganham uma ação ofensiva e uma ação defensiva.'],
+  ['3', '3.3', 'Início da rodada', 'Aplicar possíveis efeitos de status. Efeitos (Start-R) desencadeiam agora. Nenhuma ação pode ser declarada.'],
+  ['4', '4.1', 'Recebendo o turno', 'O personagem com o maior ICT receberá o turno.'],
+  ['4', '4.2', 'Recebendo o turno', 'Toda vez em que um personagem receber o seu turno ou um turno extra o mesmo receberá uma ação especial. Efeitos (Turn-Up) desencadeiam agora.'],
+  ['4', '4.3', 'Recebendo o turno', 'O personagem em seu turno poderá declarar ataque, arremessar objetos e utilizar habilidades. Toda ação declarada pode ser respondida na ordem de iniciativa; as ações resolvem da última declarada para a primeira (p.31).'],
+  ['4', '4.4', 'Recebendo o turno', 'Aplicação de teste para ataques (DES mais ARB), (DES mais ART), (DES mais BRI) e (MAG mais ARC).'],
+  ['4', '4.5', 'Recebendo o turno', 'Habilidades que exige a aplicação de um ou mais testes, possuem suas próprias especificações.'],
+  ['4', '4.6', 'Recebendo o turno', 'Aplicação de teste para arremessos (DES mais ESP), dificuldade será iguais ao do objeto arremessado.'],
+  ['4', '4.7', 'Recebendo o turno', 'Após a declaração de um ataque outras manobras de combate podem ser declaradas (esquiva, aparo e bloqueio).'],
+  ['4', '4.8', 'Recebendo o turno', 'Aplicação de teste de esquiva (AGI mais ESQ) dificuldade 6, só pode ser efetuado antes do teste de acerto do atacante. O atacante terá que superar a quantidade de sucessos da esquiva (p.40 [2]).'],
+  ['4', '4.9', 'Recebendo o turno', 'Aplicação de teste de aparo (AGI mais ESP) dificuldade 7, só pode ser efetuado após o teste de acerto do atacante. Com sucessos iguais ou superiores aos do atacante, quem aparou se torna o alvo (p.39 [2]).'],
+  ['4', '4.10', 'Recebendo o turno', 'Bloqueio não exige teste, bônus de absorção de +10 para cada ponto em esportes, só pode ser efetuado após o teste de acerto do atacante.'],
+  ['4', '4.11', 'Recebendo o turno', 'Ao declarar qualquer ação que exija a aplicação de um ou mais teste, verificar se o personagem possui penalidades.'],
+  ['5', '5.1', 'Fase de resolução', 'Verificar se existem efeitos a serem desencadeados. Efeitos que duram até o final do turno acabam; efeitos (Resolve) desencadeiam. Nenhuma ação pode ser declarada.'],
+  ['6', '6.1', 'Final da rodada', 'Todos os personagens terão seus TDR reduzidos em 1. Efeitos até o final da rodada acabam; efeitos (Close-R) desencadeiam.'],
+  ['6', '6.2', 'Final da rodada', 'Ações acumuladas durante esta rodada não serão acumuladas para a próxima rodada. Todos os valores de ICT serão zerados.'],
+  ['7', '7', 'Final do combate', 'O combate será encerrado quando não houver mais rodadas a serem realizadas ou quando alguma condição de vitória for alcançada. Todos os status, [Counter] e efeitos de turnos/rodadas/combate são removidos; as barreiras são zeradas (p.32, p.41 [3]).']];
+E.MC_DMG = [['0.1', 'Verifica o tipo de dano que será causado [DF], [DM], [DV] ou [DC].'], ['0.2', 'Verifica todas as possíveis fontes de dano.'], ['0.3', 'Aplicar todos os possíveis dados e somar todos os valores de dano já definidos.'], ['0.4', 'Aplicar multiplicadores de dano total (caso tenha).'], ['0.5', 'Aplicar redução de danos total (caso tenha).'], ['0.6', 'Verificar a possível forma de absorção do tipo de dano que está sendo causado.'], ['0.7', 'Verifica todas as possíveis fontes de absorção.'], ['0.8', 'Aplicar todos os possíveis dados e somar todos os valores de absorção já definidos.'], ['0.9', 'Aplicar multiplicadores de absorção total (caso tenha).'], ['0.10', 'Aplicar redução de absorção total (caso tenha).'], ['0.11', 'Se a absorção for maior, nenhum dano será causado; caso contrário, subtrai-se a absorção do dano e a diferença será o dano causado.'], ['0.12', 'Aplicar multiplicadores de dano causado (caso tenha).'], ['0.13', 'Aplicar redução de dano causado (caso tenha).'], ['0.14', 'Aplicar possíveis Status.'], ['0.15', 'Aplicar teste de tenacidade se possível caso o personagem receba um status (70% de chance).']];
+E.mcStepIdx = id => E.MC_STEPS.findIndex(s => s[1] === id);
+E.mcNew = (S, ids) => {
+  const P = {}; for (const id of ids) { const c = S.chars[id]; if (!c) continue; P[id] = { base: E.ictBase(c), mult: 1, bonus: 0, d20: null, tmult: 1, d10: null, abd: false, act: { off: 0, def: 0, spec: 0 }, played: false }; }
+  S.mc = { ids: ids.filter(id => P[id]), P, round: 1, step: '1.1', cond: '', notes: {}, cur: null, log: [], dmg: null };
+  E.mcLog(S, 'Combate manual iniciado — Passo 1.1'); return S.mc;
+};
+E.mcLog = (S, m) => { if (!S.mc) return; S.mc.log.push({ t: Date.now(), r: S.mc.round, m }); if (S.mc.log.length > 600) S.mc.log.shift(); };
+E.mcIct = p => p.d20 == null ? null : Math.floor((Math.floor(p.base * (p.mult || 1)) + (p.bonus | 0) + (p.d20 | 0)) * (p.tmult || 1));
+E.mcOrder = S => { const M = S.mc; const key = id => { const c = S.chars[id]; const p = M.P[id]; return [E.mcIct(p) ?? -1e9, Math.max(E.attr(c, 'AGI') || 0, E.attr(c, 'RAC') || 0), p.d10 ?? -1]; };
+  const ids = M.ids.slice().sort((a, b) => { const A = key(a), B = key(b); return B[0] - A[0] || B[1] - A[1] || B[2] - A[2]; });
+  const ties = []; for (let i = 0; i < ids.length; i++) { const grp = ids.filter(x => { const A = key(x), B = key(ids[i]); return A[0] === B[0] && A[1] === B[1] && A[2] === B[2]; }); if (grp.length > 1 && !ties.some(t => t.includes(grp[0]))) ties.push(grp); }
+  const agiTies = []; for (const id of ids) { const g = ids.filter(x => (E.mcIct(M.P[x]) ?? -1) === (E.mcIct(M.P[id]) ?? -2)); if (g.length > 1 && !agiTies.some(t => t.includes(g[0]))) agiTies.push(g); }
+  return { ids, ties, agiTies };
+};
+E.mcNextActor = S => { const M = S.mc; return E.mcOrder(S).ids.find(id => !M.P[id].abd && !M.P[id].played && S.chars[id] && !S.chars[id].dead) || null; };
+/* cálculo de dano 0.1–0.13 com os valores digitados */
+E.mcDamage = d => {
+  const f = v => Math.max(0, Math.floor(+v || 0)); const m = v => (+v > 0 ? +v : 1);
+  let total = Math.floor((f(d.dDice) + f(d.dFixed)) * m(d.dMult) * (d.type === 'DC' ? 2 : 1)); total = Math.floor(total / m(d.dDiv)); total = Math.max(0, total - f(d.dRed));
+  let abs = Math.floor((f(d.aDice) + f(d.aFixed)) * m(d.aMult)); abs = Math.floor(abs / m(d.aDiv)); abs = Math.max(0, abs - f(d.aRed));
+  let caused = Math.max(0, total - abs); caused = Math.floor(caused * m(d.cMult)); caused = Math.floor(caused / m(d.cDiv)); caused = Math.max(0, caused - f(d.cRed));
+  return { total, abs, caused };
+};
+E.mcApply = (S, T, caused, type) => { const ap = E.applyDamage(S, T, caused, { type, isAttack: true }); return ap; };
+E.mcAdvance = S => {
+  const M = S.mc; const i = E.mcStepIdx(M.step); const id = M.step;
+  if (id === '2.8') { for (const k of M.ids) if (M.P[k].d20 == null) return 'Passo 2.4: falta o d20 de ' + S.chars[k].name + '.'; for (const k of M.ids) if (M.P[k].abd) M.P[k].act.def += 3; }
+  if (id === '3.2') for (const k of M.ids) { M.P[k].act.off += 1; M.P[k].act.def += 1; }
+  if (id === '4.1') { const nx = E.mcNextActor(S); if (!nx) { M.step = '6.1'; E.mcLog(S, 'Sem turnos restantes → Passo 6.1'); return null; } M.cur = nx; }
+  if (id === '4.2' && M.cur) M.P[M.cur].act.spec += 1;
+  if (id === '5.1') { if (M.cur) M.P[M.cur].played = true; M.cur = null; M.step = E.mcNextActor(S) ? '4.1' : '6.1'; E.mcLog(S, `Passo 5.1 concluído → Passo ${M.step}`); return null; }
+  if (id === '6.2') { for (const k of M.ids) { const p = M.P[k]; p.act = { off: 0, def: 0, spec: 0 }; p.d20 = null; p.d10 = null; p.abd = false; p.played = false; p.mult = 1; p.bonus = 0; p.tmult = 1; p.base = E.ictBase(S.chars[k]); } }
+  if (id === '7') return 'O combate já está no passo final.';
+  if (id === '6.2') { E.mcLog(S, `Fim da rodada ${M.round}.`); M.step = '6.2'; return 'choose'; }
+  M.step = E.MC_STEPS[i + 1][1]; E.mcLog(S, `Passo ${id} concluído → Passo ${M.step}`); return null;
+};
+E.mcNewRound = S => { const M = S.mc; M.round++; M.step = '2.1'; E.mcLog(S, `Rodada ${M.round} — Passo 2.1`); };
+E.mcEnd = S => { const M = S.mc; for (const k of M.ids) { const c = S.chars[k]; if (c) { c.cur.barrier = 0; if (c.cs && c.cs.status) c.cs.status = []; } } M.step = '7'; M.ended = true; E.mcLog(S, 'Passo 7 — combate encerrado; barreiras zeradas e status removidos.'); };
 
 /* ---- Combate manual (p.36–43): o mestre digita os resultados dos dados e a mesa aplica as regras do livro ---- */
 E.manualAttack = (S, o) => {
@@ -4142,6 +4243,19 @@ E.selfTest = () => {
     T('Absorção maior que o dano: nenhum dano (p.34 [11])', () => { const { S, a, b } = fight(); const r = E.computeDamage(S, { attacker: a.id, type: 'DF', dice: { n: 0, die: 0 }, fixed: 0, fx: { statuses: [] }, extraDmg: 0, roll: null }, { id: b.id, block: false }); return yes(r.caused === 0 || r.total <= r.abs || r.caused === r.total - r.abs); });
     T('Fuga: só como primeira ação do turno, custa 5 XP (+2 por rodada) e sai do combate (p.40)', () => { const { S } = fight(); const cur = E.current(S); cur.xp = 20; const er = E.flee(S, cur); return yes(!er && cur.fled && cur.xp === 15 && !S.combat.ids.includes(cur.id), er); });
   }
+  G('Mesa manual passo a passo — fluxograma p.35–37'); {
+    const setup = () => { const S = E.newState(); const a = mk(S, { name: 'A' }), b = mk(S, { name: 'B' }), c = mk(S, { name: 'C' }); E.mcNew(S, [a.id, b.id, c.id]); return { S, a, b, c }; };
+    const go = (S, to) => { for (let i = 0; i < 40 && S.mc.step !== to; i++) { const r = E.mcAdvance(S); if (r && r !== 'choose') return r; } return null; };
+    T('Começa no Passo 1.1 e segue 2.1 → 2.8 na ordem do livro', () => { const { S } = setup(); const seq = [S.mc.step]; for (let i = 0; i < 8; i++) { E.mcAdvance(S); seq.push(S.mc.step); } return eq(seq.join(' '), '1.1 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8'); });
+    T('ICT = (base × mult + bônus + d20) × mult total (passos 2.1–2.5)', () => eq(E.mcIct({ base: 10, mult: 2, bonus: 3, d20: 7, tmult: 1.5 }), 45));
+    T('Sem d20 de todos não sai da iniciativa (passo 2.4)', () => { const { S } = setup(); go(S, '2.8'); return yes(/d20/.test(E.mcAdvance(S) || '')); });
+    T('Empate de ICT: maior AGI ou RAC; depois 1d10 (passos 2.6–2.7)', () => { const { S, a, b } = setup(); for (const k of S.mc.ids) S.mc.P[k].d20 = 1; S.mc.P[a.id].base = 10; S.mc.P[b.id].base = 10; a.attrs.AGI = 9; b.attrs.AGI = 2; b.attrs.RAC = 2; const o1 = E.mcOrder(S).ids; b.attrs.AGI = 9; S.mc.P[b.id].d10 = 8; S.mc.P[a.id].d10 = 3; const o2 = E.mcOrder(S).ids; return yes(o1.indexOf(a.id) < o1.indexOf(b.id) && o2.indexOf(b.id) < o2.indexOf(a.id)); });
+    T('Abdicar dá +3 ações defensivas e o personagem não recebe turno (passo 2.8)', () => { const { S, a } = setup(); for (const k of S.mc.ids) S.mc.P[k].d20 = 5; go(S, '2.8'); S.mc.P[a.id].abd = true; E.mcAdvance(S); go(S, '4.1'); const turns = []; for (let i = 0; i < 30 && S.mc.step !== '6.1'; i++) { if (S.mc.step === '4.2') turns.push(S.mc.cur); E.mcAdvance(S); } return yes(S.mc.P[a.id].act.def >= 3 && !turns.includes(a.id) && turns.length === 2, JSON.stringify(turns)); });
+    T('Início da rodada: +1 ofensiva e +1 defensiva; receber o turno: +1 especial (3.2, 4.2)', () => { const { S, b } = setup(); for (const k of S.mc.ids) S.mc.P[k].d20 = 5; go(S, '4.1'); const p = S.mc.P[b.id]; const ok1 = p.act.off === 1 && p.act.def === 1; E.mcAdvance(S); E.mcAdvance(S); return yes(ok1 && S.mc.P[S.mc.cur].act.spec === 1); });
+    T('Cada personagem joga uma vez por rodada e depois vem o final da rodada (6.1–6.2)', () => { const { S } = setup(); for (const k of S.mc.ids) S.mc.P[k].d20 = 5; go(S, '4.1'); let turns = 0; for (let i = 0; i < 60 && S.mc.step !== '6.1'; i++) { if (S.mc.step === '4.2') turns++; E.mcAdvance(S); } E.mcAdvance(S); const r = E.mcAdvance(S); const p = Object.values(S.mc.P); return yes(turns === 3 && r === 'choose' && p.every(x => x.d20 == null && x.act.off === 0)); });
+    T('Cálculo de dano 0.3–0.13: (dados + fixos) × mult ÷ redução − absorção; [DC] dobra', () => { const a = E.mcDamage({ type: 'DF', dDice: 20, dFixed: 10, aDice: 0, aFixed: 12 }); const b = E.mcDamage({ type: 'DC', dDice: 20, dFixed: 10, aFixed: 12 }); const c = E.mcDamage({ type: 'DF', dDice: 5, aFixed: 30 }); const d = E.mcDamage({ type: 'DF', dDice: 40, aFixed: 10, cDiv: 2 }); return yes(a.caused === 18 && b.caused === 48 && c.caused === 0 && d.caused === 15); });
+    T('Passo 7: barreiras zeradas ao encerrar', () => { const { S, a } = setup(); a.cur.barrier = 30; E.mcEnd(S); return yes(a.cur.barrier === 0 && S.mc.step === '7'); });
+  }
   G('Combate manual — resultados digitados pelo mestre (p.36–43)'); {
     const fight = () => { const S = E.newState(); const a = mk(S, { name: 'A' }), b = mk(S, { name: 'B' }), c = mk(S, { name: 'C' }); E.startCombat(S, [a.id, b.id, c.id]); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); const cur = E.current(S); const [o1, o2] = E.combatants(S).filter(x => x !== cur); return { S, cur, o1, o2 }; };
     T('Sem esquiva: 1 sucesso acerta; dano − absorção digitada vai à VIT', () => { const { S, cur, o1 } = fight(); const v = o1.cur.vit; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, type: 'DF', hit: 1, dmg: 50, abs: 20 }); return yes(r.hit && r.caused === 30 && o1.cur.vit === v - 30 && r.dist.effective, JSON.stringify(r).slice(0, 200)); });
@@ -4655,6 +4769,7 @@ function route() {
 }
 
 const ICONS = {
+  manual: '<path d="M6 3h9l3 3v15H6z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9 9h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.6"/>',
   mesa: '<path d="M3 12h18M12 3v18M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   personagens: '<circle cx="9" cy="8" r="3.2" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M18 14c2 .8 3 2.7 3 6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   criar: '<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.8"/>',
@@ -4671,23 +4786,23 @@ const ICONS = {
   jogador: '<circle cx="12" cy="8" r="3.6" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
   more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="currentColor" fill="none" stroke-width="1.6"/>',
 };
-const NAV = [['mesa', 'Mesa de combate'], ['fluxo', 'Fluxograma de combate'], ['personagens', 'Personagens'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['criaturas', 'Criaturas'], ['loja', 'Loja e inventário'], ['testes', 'Testes e dados'], ['auto', 'Automações e testes'], ['livro', 'Livro e regras'], ['inicio', 'Links do mestre e jogadores'], ['app', 'Instalar aplicativo'], ['config', 'Mesa e backup']];
+const NAV = [['mesa', 'Mesa de combate'], ['manual', 'Combate manual (passo a passo)'], ['fluxo', 'Fluxograma de combate'], ['personagens', 'Personagens'], ['criar', 'Criar personagem'], ['livre', 'Criação livre'], ['criaturas', 'Criaturas'], ['loja', 'Loja e inventário'], ['testes', 'Testes e dados'], ['auto', 'Automações e testes'], ['livro', 'Livro e regras'], ['inicio', 'Links do mestre e jogadores'], ['app', 'Instalar aplicativo'], ['config', 'Mesa e backup']];
 function paintRail() {
   const C = S.combat;
   $('rail').innerHTML = `<div class="brand"><span class="mk">${BRAND_SVG}</span><span><b>NETHERY</b><small>${PLAYER ? 'Modo jogador' : 'Mesa do mestre'} · The Legend of Hero</small></span></div>
   <div class="navs">${PLAYER ? `<div class="navlbl">Jogador</div><nav class="nav">${PNAV.slice(0, 4).map(navA).join('')}</nav><div class="navlbl">Consulta</div><nav class="nav">${PNAV.slice(4).map(navA).join('')}</nav></div>` : `<div class="navlbl">Sessão</div>
-  <nav class="nav">${NAV.slice(0, 2).map(navA).join('')}</nav>
+  <nav class="nav">${NAV.slice(0, 3).map(navA).join('')}</nav>
   <div class="navlbl">Cadastros</div>
-  <nav class="nav">${NAV.slice(2, 7).map(navA).join('')}</nav>
+  <nav class="nav">${NAV.slice(3, 8).map(navA).join('')}</nav>
   <div class="navlbl">Ferramentas</div>
-  <nav class="nav">${NAV.slice(7).map(navA).join('')}</nav></div>`}
+  <nav class="nav">${NAV.slice(8).map(navA).join('')}</nav></div>`}
   <div class="railbox">${PLAYER ? `<b>Modo jogador</b>${pcs().length} ficha(s) neste aparelho<br>` : `<b>${esc(S.campaign.name)}</b>${pcs().length} herói(s) · ${foes().length} criatura(s)<br><span class="dot ${C ? 'on' : ''}"></span>${C ? `Combate ativo · rodada ${C.round}` : 'Sem combate ativo'}<br>`}<span id="storeMsg">${esc(storeMsg)}</span></div><div class="railtheme"><span>Skin de cores</span>${themeSeg()}</div>`;
   paintMobile();
 }
 /* casca de app para celular (iPhone/Android): barra superior + barra de abas inferior */
 const MTAB_M = [['mesa', 'Mesa'], ['personagens', 'Heróis'], ['criar', 'Criar'], ['criaturas', 'Criaturas']];
 const MTAB_P = [['jogador', 'Fichas'], ['criar', 'Criar'], ['testes', 'Testes'], ['fluxo', 'Fluxo']];
-const MORE_M = [['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links do mestre e dos jogadores'], ['app', 'Instalar no celular (Android e iPhone)'], ['fluxo', 'Etapas do livro e gatilhos de todos os poderes'], ['loja', 'Itens, compras e inventário'], ['testes', 'Testes d12, dados e conhecimentos'], ['auto', 'Como cada automação funciona e se está correta'], ['livro', 'Consulta de regras e poderes'], ['config', 'Campanha, backup, ajustes e diagnóstico']];
+const MORE_M = [['manual', 'Combate manual: todas as fases e passos do livro, um por um, com os valores digitados'], ['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links do mestre e dos jogadores'], ['app', 'Instalar no celular (Android e iPhone)'], ['fluxo', 'Etapas do livro e gatilhos de todos os poderes'], ['loja', 'Itens, compras e inventário'], ['testes', 'Testes d12, dados e conhecimentos'], ['auto', 'Como cada automação funciona e se está correta'], ['livro', 'Consulta de regras e poderes'], ['config', 'Campanha, backup, ajustes e diagnóstico']];
 const LH_PATH = 'M4.6 5.2v13.6h6.1M13.4 5.2v13.6M19.4 5.2v13.6M13.4 12h6';
 const MORE_P = [['loja', 'Comprar armas, armaduras, defesas, acessórios e consumíveis pelo livro'], ['livre', 'Todos os campos livres: atributos, recursos, conhecimentos e poderes'], ['inicio', 'Links de acesso (mestre e jogador)'], ['app', 'Instalar no celular (Android e iPhone)'], ['livro', 'Consulta de regras e poderes'], ['config', 'Skins de cor, cópia de segurança e modo de uso']];
 const BRAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="${LH_PATH}"/></svg>`;
@@ -4808,6 +4923,109 @@ function charOptions(sel, list) { return (list || chars()).map(c => `<option val
    VIEW: MESA DE COMBATE
    ===================================================================== */
 const VIEWS = {};
+/* ================= COMBATE MANUAL — fase por fase, passo por passo (fluxograma p.35–37) ================= */
+const MCB = { '1': 'Início do combate', '2': 'Fase de iniciativa', '3': 'Início da rodada', '4': 'Recebendo o turno', '5': 'Fase de resolução', '6': 'Final da rodada', '7': 'Final do combate', '0': 'Cálculo de dano' };
+const mcIn = (id, f, v, o) => `<input type="number" inputmode="numeric" class="mcin" data-mc="${f}" data-id="${id}" value="${v ?? ''}" ${o || ''}>`;
+function mcSetup() {
+  const list = E.combatants ? chars().filter(c => !c.summonOf) : chars();
+  return `<div class="top"><div><h1>Combate manual — passo a passo</h1><p>Conduza o combate exatamente pelo fluxograma do livro (p.35–37): cada fase e cada passo, um por vez, com os valores rolados na mesa física digitados por você. Nada é rolado sozinho.</p></div></div>
+  <div class="card"><h3>Participantes</h3><div class="mcpick">${list.map(c => `<label class="mcp"><input type="checkbox" class="mcsel" value="${c.id}" ${c.kind === 'pc' || c.side === 'inimigos' ? 'checked' : ''}>${token(c, 'sm')}<span><b>${esc(c.name)}</b><small>${who(c)}</small></span></label>`).join('') || '<div class="empty">Cadastre heróis e criaturas primeiro.</div>'}</div>
+  <div class="row" style="margin-top:12px"><button class="btn p" data-a="mcStart">Iniciar combate manual · Passo 1.1</button></div></div>`;
+}
+function mcStepCard(S_, M) {
+  const st = E.MC_STEPS[E.mcStepIdx(M.step)]; const [blk, id, nm, txt] = st; const ord = E.mcOrder(S_); const nm2 = x => esc(S_.chars[x] ? S_.chars[x].name : '?'); const cur = M.cur ? S_.chars[M.cur] : null;
+  let body = '';
+  const tbl = (head, cell) => `<div class="mctw"><table class="mct"><tr><th>Personagem</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${ord.ids.map(k => `<tr><td>${nm2(k)}</td>${cell(k, M.P[k], S_.chars[k]).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  if (id === '1.1') body = `<label>Condições especiais deste combate (o narrador apresenta)<textarea id="mcCond" rows="3" placeholder="ex.: chuva forte, terreno alagado — ou deixe vazio">${esc(M.cond || '')}</textarea></label>`;
+  else if (id === '2.1') body = tbl(['AGI', 'RAC', 'ICT base'], (k, p, c) => [E.attr(c, 'AGI') ?? '—', E.attr(c, 'RAC') ?? '—', mcIn(k, 'base', p.base, 'min="0" max="999"')]);
+  else if (id === '2.2') body = tbl(['ICT base', 'Multiplicador'], (k, p) => [p.base, mcIn(k, 'mult', p.mult, 'min="0" max="10" step="0.5"')]);
+  else if (id === '2.3') body = tbl(['Base × mult', 'Bônus de ICT'], (k, p) => [Math.floor(p.base * (p.mult || 1)), mcIn(k, 'bonus', p.bonus, 'min="-999" max="999"')]);
+  else if (id === '2.4') body = tbl(['Base + bônus', 'd20 rolado', 'Soma'], (k, p) => [Math.floor(p.base * (p.mult || 1)) + (p.bonus | 0), mcIn(k, 'd20', p.d20, 'min="1" max="20" placeholder="1–20"'), p.d20 == null ? '—' : Math.floor(p.base * (p.mult || 1)) + (p.bonus | 0) + p.d20]) + `<div class="row" style="margin-top:8px"><button class="btn q" data-a="mcRollD20" title="Opcional: rola d20 só para quem ainda está vazio">Rolar d20 para quem falta (opcional)</button></div>`;
+  else if (id === '2.5') body = tbl(['Soma', 'Mult. ICT total', 'ICT final'], (k, p) => [p.d20 == null ? '—' : Math.floor(p.base * (p.mult || 1)) + (p.bonus | 0) + p.d20, mcIn(k, 'tmult', p.tmult, 'min="0" max="10" step="0.5"'), `<b>${E.mcIct(p) ?? '—'}</b>`]);
+  else if (id === '2.6') body = `${ord.agiTies.length ? ord.agiTies.map(g => `<div class="note">Empate de ICT ${E.mcIct(M.P[g[0]])}: ${g.map(k => `${nm2(k)} (maior entre AGI/RAC = ${Math.max(E.attr(S_.chars[k], 'AGI') || 0, E.attr(S_.chars[k], 'RAC') || 0)})`).join(' · ')}</div>`).join('') : '<div class="note s">Nenhum empate de ICT.</div>'}<p class="small mute">Ordem atual: ${ord.ids.map(nm2).join(' → ')}</p>`;
+  else if (id === '2.7') body = ord.ties.length ? `<p class="small">Empate persistente: cada um rola 1d10 (o maior vence; repita se empatar de novo).</p>${ord.ties.map(g => `<table class="mct"><tr><th>Personagem</th><th>d10</th></tr>${g.map(k => `<tr><td>${nm2(k)}</td><td>${mcIn(k, 'd10', M.P[k].d10, 'min="1" max="10"')}</td></tr>`).join('')}</table>`).join('')}` : '<div class="note s">Nenhum empate persistente.</div>';
+  else if (id === '2.8') body = tbl(['ICT', 'Abdicar do turno (+3 defensivas)'], (k, p) => [E.mcIct(p) ?? '—', `<input type="checkbox" class="mcab" data-id="${k}" ${p.abd ? 'checked' : ''} aria-label="Abdicar">`]);
+  else if (id === '3.1') body = `<ol class="mcord">${ord.ids.map(k => `<li>${nm2(k)} <span class="tag">ICT ${E.mcIct(M.P[k])}</span>${M.P[k].abd ? ' <span class="tag w">abdicou</span>' : ''}</li>`).join('')}</ol>`;
+  else if (id === '3.2') body = `<p class="small">Ao concluir, cada personagem recebe +1 ação ofensiva e +1 defensiva (os contadores ao lado podem ser ajustados à mão).</p>`;
+  else if (['3.3', '4.5', '4.6', '4.7', '5.1', '6.1'].includes(id)) body = `<label>Anotações deste passo${cur && id !== '3.3' && id !== '6.1' ? ` — ${esc(cur.name)}` : ''}<textarea class="mcnote" data-k="${M.round}|${id}|${M.cur || ''}" rows="3" placeholder="efeitos, status, testes, TDR…">${esc(M.notes[`${M.round}|${id}|${M.cur || ''}`] || '')}</textarea></label>`;
+  else if (id === '4.1') { const nx = E.mcNextActor(S_); body = nx ? `<div class="note">Próximo com o maior ICT: <b>${nm2(nx)}</b> (ICT ${E.mcIct(M.P[nx])}).</div>` : '<div class="note">Todos já receberam o turno: ao concluir, vai para o Passo 6.1.</div>'; }
+  else if (id === '4.2') body = cur ? `<p>Turno de <b>${esc(cur.name)}</b>. Ao concluir, recebe +1 ação especial.</p>` : '';
+  else if (id === '4.3') body = `<p class="small">Use a cadeia: o personagem do turno declara; os outros respondem na ordem de iniciativa (${ord.ids.map(nm2).join(' → ')}); resolve-se da última para a primeira.</p><label>Ações declaradas<textarea class="mcnote" data-k="${M.round}|4.3|${M.cur || ''}" rows="3" placeholder="1º ${cur ? esc(cur.name) : ''}: ataque em…  2º …: esquiva">${esc(M.notes[`${M.round}|4.3|${M.cur || ''}`] || '')}</textarea></label>`;
+  else if (['4.4', '4.8', '4.9', '4.10'].includes(id)) { const a = M.atk || (M.atk = {}); const opts = (sel, none) => `${none ? `<option value="">${none}</option>` : ''}${M.ids.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${nm2(k)}</option>`).join('')}`;
+    if (id === '4.4') body = `<div class="grid g2"><label>Alvo<select class="mcatk" data-f="tgt">${opts(a.tgt, 'escolha')}</select></label><label>Teste usado<select class="mcatk" data-f="test">${['DES + ARB (arma branca)', 'DES + ART (artilharia)', 'DES + BRI (desarmado, dif 7)', 'MAG + ARC (magia)'].map(x => `<option ${a.test === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Sucessos do atacante<input type="number" class="mcatk" data-f="hit" min="0" max="99" value="${a.hit ?? ''}"></label></div><p class="tiny mute">Um ou mais sucessos acertam; cada sucesso acima do 3º soma 1d6 ao dano (p.38 [5][7]).</p>`;
+    if (id === '4.8') body = `<label>Esquiva do alvo — sucessos (vazio = não esquivou)<input type="number" class="mcatk" data-f="dodge" min="0" max="99" value="${a.dodge ?? ''}"></label>${a.hit != null ? `<div class="note ${a.dodge != null && +a.hit <= +a.dodge ? 'w' : 's'}">${a.dodge == null || a.dodge === '' ? `Sem esquiva: ${+a.hit >= 1 ? 'o ataque acerta' : 'o ataque erra'}.` : `Atacante ${a.hit} × esquiva ${a.dodge}: ${+a.hit > +a.dodge ? 'o ataque acerta' : 'o alvo se esquivou (o atacante precisa superar)'}.`}</div>` : ''}`;
+    if (id === '4.9') body = `<div class="grid g2"><label>Aparo feito por<select class="mcatk" data-f="pby">${opts(a.pby, 'ninguém')}</select></label><label>Sucessos do aparo<input type="number" class="mcatk" data-f="parry" min="0" max="99" value="${a.parry ?? ''}"></label></div>${a.pby && a.parry !== '' && a.parry != null ? `<div class="note">${+a.parry >= +(a.hit || 0) ? `${nm2(a.pby)} se torna o alvo do ataque.` : 'O aparo falhou.'}</div>` : ''}`;
+    if (id === '4.10') { const T = S_.chars[a.pby && +a.parry >= +(a.hit || 0) ? a.pby : a.tgt]; body = `<label class="manchk"><input type="checkbox" class="mcatk" data-f="block" ${a.block ? 'checked' : ''}><span>O alvo bloqueia (sem teste; +10 de absorção por ponto de ESP)</span></label>${T ? `<div class="note">Bônus de bloqueio de ${esc(T.name)}: ESP ${E.knowLv(T, 'ESP')} × 10 = <b>${E.knowLv(T, 'ESP') * 10}</b> (some na absorção, passo 0.7).</div>` : ''}`; } }
+  else if (id === '4.11') body = cur ? `<div class="note">${esc(cur.name)}: VIT ${cur.cur.vit}/${E.maxRes(cur, 'vit')} (${Math.round(E.vitPct(cur))}%) → penalidade nas dificuldades <b>+${E.penalty(cur)}</b> (tabela de vitalidade p.21–22).</div>` : '';
+  else if (id === '6.2') body = `<p class="small">Ao concluir: ações não usadas e ICT zerados. Depois escolha a próxima rodada ou o fim do combate.</p>`;
+  else if (id === '7') body = `<div class="note s">Combate encerrado. Barreiras zeradas e status removidos (p.32, p.41 [3]).</div>`;
+  const choose = M.choose ? `<div class="row" style="margin-top:12px"><button class="btn p" data-a="mcRound">Nova rodada · Passo 2.1</button><button class="btn d" data-a="mcEndC">Encerrar combate · Passo 7</button></div>` : '';
+  return `<div class="card mcstep"><div class="mchead"><span class="mcb">Passo ${blk}</span><b>${esc(MCB[blk])}</b><span class="mcid">${id}</span></div>
+    <p class="mctxt">${esc(txt)}</p>${body}
+    <div class="row mcnav"><button class="btn q" data-a="mcBack" ${E.mcStepIdx(id) === 0 ? 'disabled' : ''}>‹ Passo anterior</button>${id !== '7' && !M.choose ? `<button class="btn p" data-a="mcNext">Concluir passo ${id} ›</button>` : ''}${blk === '4' ? `<button class="btn" data-a="mcDmgOpen">Cálculo de dano · Passo 0</button>` : ''}</div>${choose}</div>`;
+}
+function mcDmgCard(S_, M) {
+  const d = M.dmg; if (!d) return ''; const nm = x => S_.chars[x] ? S_.chars[x].name : '?'; const T = S_.chars[d.tgt]; const A_ = S_.chars[d.atk];
+  const r = E.mcDamage(d); const fi = (f, ph, extra) => `<input type="number" class="mcdm" data-f="${f}" value="${d[f] ?? ''}" placeholder="${ph || ''}" ${extra || ''}>`;
+  const hint = T ? `Sugestões do livro para ${esc(T.name)}: VIG ${E.attr(T, 'VIG') ?? '—'} · MAG ${E.attr(T, 'MAG') ?? '—'} · FDV ${T.cur.fdv ?? '—'} · bloqueio ESP×10 = ${E.knowLv(T, 'ESP') * 10}` : '';
+  const ahint = A_ ? `Atacante ${esc(A_.name)}: FOR ${E.attr(A_, 'FOR') ?? '—'} · PER ${E.attr(A_, 'PER') ?? '—'} · MAG ${E.attr(A_, 'MAG') ?? '—'}` : '';
+  const row = (k, t, inner) => `<div class="mcdr"><span class="mcid">${k}</span><div><div class="small">${esc(t)}</div>${inner || ''}</div></div>`;
+  const S0 = E.MC_DMG;
+  return `<div class="card mcstep mcdmg"><div class="mchead"><span class="mcb">Passo 0</span><b>Cálculo de dano</b><span class="mcid">p.37</span></div>
+  <div class="grid g2"><label>Atacante<select class="mcdm" data-f="atk">${M.ids.map(k => `<option value="${k}" ${k === d.atk ? 'selected' : ''}>${esc(nm(k))}</option>`).join('')}</select></label><label>Quem recebe<select class="mcdm" data-f="tgt">${M.ids.map(k => `<option value="${k}" ${k === d.tgt ? 'selected' : ''}>${esc(nm(k))}</option>`).join('')}</select></label></div>
+  ${row(S0[0][0], S0[0][1], `<select class="mcdm" data-f="type">${['DF', 'DM', 'DV', 'DC'].map(x => `<option ${d.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="tiny mute"> [DF] soma FOR (armas brancas/briga) ou PER (artilharia); [DM] soma MAG; [DC] dobra o dano total e ignora a barreira.</span>`)}
+  ${row(S0[1][0], S0[1][1], `<div class="tiny mute">${ahint}. Arma, munição, DMG do poder e efeitos.</div>`)}
+  ${row(S0[2][0], S0[2][1], `<div class="row">${fi('dDice', 'soma dos dados')}<span>+</span>${fi('dFixed', 'valores fixos')}</div>`)}
+  ${row(S0[3][0], S0[3][1], `<div class="row">×${fi('dMult', '1', 'step="0.5" min="0"')}${d.type === 'DC' ? '<span class="tag w">[DC] ×2 já aplicado</span>' : ''}</div>`)}
+  ${row(S0[4][0], S0[4][1], `<div class="row">÷${fi('dDiv', '1', 'step="0.5" min="0"')} −${fi('dRed', '0')}</div><div class="small">Dano total: <b>${r.total}</b></div>`)}
+  ${row(S0[5][0], S0[5][1], `<div class="tiny mute">[DF] e [DC]: VIG; [DM]: VIG + MAG; [DV]: só a FDV total (p.41–43).</div>`)}
+  ${row(S0[6][0], S0[6][1], `<div class="tiny mute">${hint}. Armadura, defesa (no bloqueio), poderes e itens.</div>`)}
+  ${row(S0[7][0], S0[7][1], `<div class="row">${fi('aDice', 'dados de absorção')}<span>+</span>${fi('aFixed', 'valores fixos')}</div>`)}
+  ${row(S0[8][0], S0[8][1], `<div class="row">×${fi('aMult', '1', 'step="0.5" min="0"')}</div>`)}
+  ${row(S0[9][0], S0[9][1], `<div class="row">÷${fi('aDiv', '1', 'step="0.5" min="0"')} −${fi('aRed', '0')}</div><div class="small">Absorção total: <b>${r.abs}</b></div>`)}
+  ${row(S0[10][0], S0[10][1], `<div class="small">${r.total} − ${r.abs} = <b>${Math.max(0, r.total - r.abs)}</b></div>`)}
+  ${row(S0[11][0], S0[11][1], `<div class="row">×${fi('cMult', '1', 'step="0.5" min="0"')}</div>`)}
+  ${row(S0[12][0], S0[12][1], `<div class="row">÷${fi('cDiv', '1', 'step="0.5" min="0"')} −${fi('cRed', '0')}</div><div class="small">Dano causado: <b class="mcbig">${r.caused}</b> → ${d.type === 'DC' ? 'direto na VIT (ignora barreira)' : 'primeiro na barreira, depois na VIT'}${T ? ` (barreira ${T.cur.barrier || 0}, VIT ${T.cur.vit})` : ''}</div>`)}
+  ${row(S0[13][0], S0[13][1], `<input class="mcdm" data-f="status" value="${esc(d.status || '')}" placeholder="status aplicado (opcional)">`)}
+  ${row(S0[14][0], S0[14][1], `<div class="row"><span class="small">Tenacidade %</span>${fi('ten', '70', 'min="0" max="100"')}<span class="small">d10</span>${fi('d10', '1–10', 'min="1" max="10"')}${d.status && d.d10 ? `<span class="tag ${+d.d10 <= Math.floor((+d.ten || 70) / 10) ? 's' : 'w'}">${+d.d10 <= Math.floor((+d.ten || 70) / 10) ? 'resistiu' : 'recebe o status'}</span>` : ''}</div><div class="tiny mute">Resiste se o d10 for menor ou igual à tenacidade ÷ 10. [DM]: −10% de tenacidade por sucesso natural.</div>`)}
+  <div class="row" style="margin-top:12px"><button class="btn p" data-a="mcDmgApply">Aplicar ${r.caused} de dano em ${esc(T ? T.name : '')}</button><button class="btn q" data-a="mcDmgClose">Fechar cálculo</button></div></div>`;
+}
+function mcSide(S_, M) {
+  const ord = E.mcOrder(S_).ids;
+  return `<div class="card mcside"><h3>Participantes · rodada ${M.round}</h3>${ord.map(k => { const c = S_.chars[k]; const p = M.P[k]; if (!c) return ''; const act = (f, l) => `<span class="mcact"><small>${l}</small><button class="btn s" data-a="mcAct" data-id="${k}" data-f="${f}" data-d="-1" aria-label="menos ${l}">−</button><b>${p.act[f]}</b><button class="btn s" data-a="mcAct" data-id="${k}" data-f="${f}" data-d="1" aria-label="mais ${l}">+</button></span>`;
+    const res = (f, l) => `<label class="mcres"><small>${l}</small><input type="number" class="mcr" data-id="${k}" data-f="${f}" value="${f === 'barrier' ? (c.cur.barrier || 0) : c.cur[f]}"></label>`;
+    return `<div class="mcpc ${M.cur === k ? 'cur' : ''} ${p.played ? 'done' : ''}"><div class="row" style="gap:8px;flex-wrap:nowrap">${token(c, 'sm')}<b>${esc(c.name)}</b><span class="tag">ICT ${E.mcIct(p) ?? '—'}</span>${p.abd ? '<span class="tag w">abdicou</span>' : ''}${M.cur === k ? '<span class="tag v">turno</span>' : ''}</div>
+    <div class="mcacts">${act('off', 'Ofens.')}${act('def', 'Defens.')}${act('spec', 'Espec.')}</div>
+    <div class="mcress">${res('vit', 'VIT')}${res('barrier', 'BAR')}${res('mana', 'Mana')}${res('sta', 'Sta')}${res('fdv', 'FDV')}</div></div>`; }).join('')}</div>`;
+}
+VIEWS.manual = () => {
+  const M = S.mc; if (!M || M.ended && UI.mcFresh) return mcSetup();
+  const flow = ['1', '2', '3', '4', '5', '6', '7'].map(b => { const cur = E.MC_STEPS[E.mcStepIdx(M.step)][0]; return `<div class="fs ${b === cur ? 'on' : +b < +cur ? 'done' : ''}"><span class="fn">${b}</span><span>${MCB[b]}</span></div>`; }).join('');
+  return `<div class="top"><div><h1>Combate manual · rodada ${M.round}</h1><p>Passo atual: <b>${M.step}</b>${M.cur ? ` · turno de <b>${esc(S.chars[M.cur].name)}</b>` : ''}. Tudo é digitado por você; a mesa só guarda, soma e mostra a regra do livro de cada passo.</p></div><div class="row"><button class="btn d" data-a="mcReset">Novo combate manual</button></div></div>
+  <div class="flow">${flow}</div>
+  <div class="mcgrid"><div>${mcStepCard(S, M)}${mcDmgCard(S, M)}</div>${mcSide(S, M)}<div class="card"><h3>Registro do combate manual</h3><div class="log" style="max-height:420px">${M.log.slice(-80).reverse().map(l => `<div><span class="tag">R${l.r}</span> ${esc(l.m)}</div>`).join('')}</div></div></div>`;
+};
+H.mcStart = () => { const ids = [...document.querySelectorAll('.mcsel:checked')].map(x => x.value); if (ids.length < 2) return toast('Escolha ao menos 2 participantes.', true); E.mcNew(S, ids); UI.mcFresh = false; save(); render(); };
+H.mcReset = () => { if (!confirm('Começar um novo combate manual? O atual será descartado (as fichas continuam como estão).')) return; S.mc = null; save(); render(); };
+H.mcNext = () => { const M = S.mc; if (M.step === '1.1') M.cond = val('mcCond'); const r = E.mcAdvance(S); if (r === 'choose') M.choose = true; else if (r) return toast(r, true); save(); render(); const sc = document.querySelector('.mcstep'); if (sc && sc.getBoundingClientRect().top < 0) sc.scrollIntoView({ block: 'start' }); };
+H.mcBack = () => { const M = S.mc; const i = E.mcStepIdx(M.step); if (i > 0) { M.step = E.MC_STEPS[i - 1][1]; M.choose = false; E.mcLog(S, `Voltou para o passo ${M.step}`); save(); render(); } };
+H.mcRound = () => { S.mc.choose = false; E.mcNewRound(S); save(); render(); };
+H.mcEndC = () => { S.mc.choose = false; E.mcEnd(S); save(); render(); };
+H.mcRollD20 = () => { for (const k of S.mc.ids) if (S.mc.P[k].d20 == null) S.mc.P[k].d20 = E.die(20); E.mcLog(S, 'd20 rolado pela mesa para quem faltava (opcional).'); save(); render(); };
+H.mcAct = d => { const p = S.mc.P[d.id]; p.act[d.f] = Math.max(0, p.act[d.f] + (+d.d)); save(); render(); };
+H.mcDmgOpen = () => { const M = S.mc; const a = M.atk || {}; const tgt = a.pby && +a.parry >= +(a.hit || 0) ? a.pby : (a.tgt || M.ids.find(k => k !== M.cur)); M.dmg = { atk: M.cur || M.ids[0], tgt, type: 'DF', aFixed: '', ten: 70 }; if (a.hit > 3) M.dmg.note = `${a.hit - 3}d6 por sucessos acima do 3º`; save(); render(); setTimeout(() => { const e = document.querySelector('.mcdmg'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); };
+H.mcDmgClose = () => { S.mc.dmg = null; save(); render(); };
+H.mcDmgApply = () => { const M = S.mc; const d = M.dmg; const T = S.chars[d.tgt]; if (!T) return toast('Escolha quem recebe o dano.', true); const r = E.mcDamage(d); const ap = E.mcApply(S, T, r.caused, d.type);
+  E.mcLog(S, `Passo 0: ${S.chars[d.atk] ? S.chars[d.atk].name : '?'} → ${T.name} [${d.type}] dano ${r.total} − absorção ${r.abs} → ${r.caused}. Barreira −${ap.bar}, VIT −${ap.vit} (${ap.vitBefore} → ${ap.vitAfter})${ap.effective ? ' — ATAQUE EFETIVO' : ''}${d.status ? `. Status ${d.status}${d.d10 ? (+d.d10 <= Math.floor((+d.ten || 70) / 10) ? ' resistido' : ' aplicado') : ''}` : ''}.`);
+  toast(`${T.name}: −${ap.bar} barreira, −${ap.vit} VIT.`); M.dmg = null; M.atk = {}; save(); render(); };
+document.addEventListener('change', e => { const t = e.target; if (!S || !S.mc) return;
+  if (t.classList.contains('mcin')) { const p = S.mc.P[t.dataset.id]; if (!p) return; const f = t.dataset.mc; let v = t.value === '' ? null : +t.value; if (f === 'd20' && v != null) v = Math.min(20, Math.max(1, Math.round(v))); if (f === 'd10' && v != null) v = Math.min(10, Math.max(1, Math.round(v))); p[f] = v == null ? (['mult', 'tmult'].includes(f) ? 1 : ['bonus', 'base'].includes(f) ? 0 : null) : v; save(); render(); }
+  else if (t.classList.contains('mcab')) { S.mc.P[t.dataset.id].abd = t.checked; save(); render(); }
+  else if (t.classList.contains('mcnote')) { S.mc.notes[t.dataset.k] = t.value.slice(0, 2000); save(); }
+  else if (t.classList.contains('mcatk')) { const a = S.mc.atk || (S.mc.atk = {}); a[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; save(); render(); }
+  else if (t.classList.contains('mcdm')) { S.mc.dmg[t.dataset.f] = t.value; save(); render(); }
+  else if (t.classList.contains('mcr')) { const c = S.chars[t.dataset.id]; const f = t.dataset.f; const v = Math.round(+t.value || 0); if (f === 'barrier') c.cur.barrier = Math.max(0, v); else c.cur[f] = v; E.mcLog(S, `${c.name}: ${f === 'barrier' ? 'barreira' : f.toUpperCase()} ajustado para ${v} pelo mestre.`); save(); render(); }
+});
 VIEWS.mesa = () => S.combat ? combatView() : prepView();
 
 H.npcLv = (d, el) => { UI.npcLv = +el.value || 1; };
@@ -7774,7 +7992,7 @@ function glossary() {
   for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
   return GLOSS = G;
 }
-const ACTION_TIPS = { manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+const ACTION_TIPS = { mcNext: 'Conclui este passo do fluxograma do livro e vai para o seguinte.', mcBack: 'Volta um passo (não desfaz valores já aplicados).', mcDmgOpen: 'Abre o cálculo de dano passo a passo (0.1 a 0.15, p.37).', mcDmgApply: 'Aplica o dano causado: primeiro na barreira, depois na vitalidade ([DC] ignora a barreira).', mcAct: 'Ajusta à mão o número de ações deste personagem.', mcStart: 'Inicia o combate manual no Passo 1.1.', mcRound: 'Começa uma nova rodada a partir do Passo 2.1 (iniciativa).', mcEndC: 'Encerra o combate (Passo 7): barreiras zeradas e status removidos.', mcRollD20: 'Opcional: rola o d20 só para quem ainda não tem valor.', manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
 function tipText(t) {
   if (!t || t === document.body || !t.closest) return null;
   if (t.closest('#tipbox')) return null;
