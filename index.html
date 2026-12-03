@@ -1339,6 +1339,8 @@ body.figv-on{overflow:hidden}
 .chainl li.nx{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .chainl .cn{font:700 12px var(--mono);color:var(--acc)}
 .chainl .cr{margin-left:auto}
+.manchk{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;margin-top:10px;font-size:14px}
+.manchk input{flex:0 0 auto;margin-top:2px}
 </style>
 
 </head><body>
@@ -2634,6 +2636,50 @@ E.endRound = S => {
 };
 E.nextRound = S => E.beginRound(S);
 E.goInitiative = S => E.beginRound(S);
+
+/* ---- Combate manual (p.36–43): o mestre digita os resultados dos dados e a mesa aplica as regras do livro ---- */
+E.manualAttack = (S, o) => {
+  const C = S.combat; const er = E.canDeclare(S); if (er) return { err: er };
+  const A_ = S.chars[o.attacker], T0 = S.chars[o.target]; if (!A_ || !A_.cs || !T0 || !T0.cs) return { err: 'Escolha atacante e alvo do combate.' };
+  if (A_ !== E.current(S)) return { err: `Ataque básico ou especial só no turno do próprio personagem (p.38 [1]): agora é o turno de ${E.current(S).name}.` };
+  if (A_ === T0) return { err: 'O atacante não pode ser o alvo.' };
+  const type = ['DF', 'DM', 'DV', 'DC'].includes(o.type) ? o.type : 'DF'; const n = v => v === '' || v == null || isNaN(+v) ? null : Math.max(0, Math.floor(+v));
+  const hitS = n(o.hit), dodgeS = n(o.dodge), parryS = n(o.parry), dmgIn = n(o.dmg), absIn = n(o.abs);
+  if (hitS == null) return { err: 'Informe os sucessos do teste de acerto do atacante (0 ou mais).' };
+  if (dmgIn == null) return { err: 'Informe o dano total (soma dos dados e bônus, passos 0.2–0.3).' };
+  if (!E.hasAction(A_, 'off')) return { err: `${A_.name} não tem ação ofensiva nem especial disponível (p.31).` };
+  if (dodgeS != null && !E.hasAction(T0, 'def')) return { err: `${T0.name} não tem ação defensiva para esquivar (p.31).` };
+  const P = o.parryBy ? S.chars[o.parryBy] : null;
+  if (P && (P === T0 || P === A_)) return { err: 'O aparo é feito por outro personagem, que não seja o alvo nem o atacante (p.39).' };
+  if (P && parryS == null) return { err: 'Informe os sucessos do teste de aparo.' };
+  if (P && !E.hasAction(P, 'def')) return { err: `${P.name} não tem ação defensiva para aparar.` };
+  const steps = [];
+  E.spendAction(A_, 'off', S); A_.cs.offThisRound = true; A_.cs.didSomething = true;
+  // 4.8 esquiva (antes do acerto)
+  if (dodgeS != null) { E.spendAction(T0, 'def', S); T0.cs.didDef = true; steps.push(`Esquiva de ${T0.name} (AGI+ESQ dif 6): ${dodgeS} sucesso(s).`); }
+  // 4.4 acerto: precisa superar a esquiva (p.40 [2]); sem esquiva, 1 sucesso basta (p.38 [5])
+  const need = dodgeS != null ? dodgeS + 1 : 1; const hit = hitS >= need;
+  steps.push(`Acerto de ${A_.name}: ${hitS} sucesso(s); precisa de ${need} → ${hit ? 'ATINGIU' : 'errou'}.`);
+  const res = { hit, steps, target: T0.id, type };
+  if (!hit) { if (dodgeS != null) T0.cs.stats.dodges++; E.log(S, `Ataque manual: ${steps.join(' ')}`, 'atk'); return res; }
+  A_.cs.stats.hits++;
+  let T = T0;
+  // 4.9 aparo (após o acerto): sucessos ≥ atacante → vira o alvo (p.39 [2])
+  if (P) { E.spendAction(P, 'def', S); const ok = parryS >= hitS; steps.push(`Aparo de ${P.name} (AGI+ESP dif 7): ${parryS} sucesso(s) ${ok ? '≥' : '<'} ${hitS} → ${ok ? 'vira o alvo' : 'falhou'}.`); if (ok) { T = P; P.cs.stats.parries++; } }
+  // 4.10 bloqueio (após o acerto): sem teste, +10 ABS por ESP e absorção da defesa (p.39)
+  const block = !!o.block && E.hasAction(T, 'def'); if (o.block && !block) steps.push(`${T.name} sem ação defensiva: bloqueio não feito.`); if (block) { E.spendAction(T, 'def', S); steps.push(`${T.name} bloqueia (sem teste).`); }
+  // passo 0: dano total (×2 para [DC], p.43 [1]) e absorção
+  const total = type === 'DC' ? dmgIn * 2 : dmgIn;
+  let abs, absNote;
+  if (absIn != null) { abs = absIn; absNote = 'digitada pelo mestre'; }
+  else { const r = E.computeDamage(S, { attacker: A_.id, type, dice: { n: 0, die: 0 }, fixed: 0, fx: { statuses: [] }, extraDmg: 0, roll: null }, { id: T.id, block }); abs = r.abs; absNote = r.B.absParts.join(' + ') || '—'; }
+  const caused = Math.max(0, total - abs); // 0.11
+  const ap = E.applyDamage(S, T, caused, { type, isAttack: true }); // 0.14 barreira → VIT; [DC] ignora barreira
+  steps.push(`Dano total [${type}] ${total}${type === 'DC' ? ` (${dmgIn} ×2)` : ''} − absorção ${abs} (${absNote}) = ${caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.effective ? ' — ATAQUE EFETIVO' : ''}.`);
+  T.cs.received = T.cs.received || {}; A_.cs.caused = A_.cs.caused || {};
+  E.log(S, `Ataque manual: ${steps.join(' ')}`, 'atk');
+  return Object.assign(res, { target: T.id, parried: T !== T0, block, total, abs, absNote, caused, dist: ap });
+};
 
 /* ---- Cadeia de ações declaradas (p.31 [1][2]): respostas na ordem da iniciativa; resolução da última para a primeira ---- */
 E.CHAIN_KINDS = { atk: 'Ataque', pow: 'Poder', dodge: 'Esquiva', parry: 'Aparo', block: 'Bloqueio', throw: 'Arremesso', item: 'Item', test: 'Teste', other: 'Outra ação' };
@@ -4096,6 +4142,17 @@ E.selfTest = () => {
     T('Absorção maior que o dano: nenhum dano (p.34 [11])', () => { const { S, a, b } = fight(); const r = E.computeDamage(S, { attacker: a.id, type: 'DF', dice: { n: 0, die: 0 }, fixed: 0, fx: { statuses: [] }, extraDmg: 0, roll: null }, { id: b.id, block: false }); return yes(r.caused === 0 || r.total <= r.abs || r.caused === r.total - r.abs); });
     T('Fuga: só como primeira ação do turno, custa 5 XP (+2 por rodada) e sai do combate (p.40)', () => { const { S } = fight(); const cur = E.current(S); cur.xp = 20; const er = E.flee(S, cur); return yes(!er && cur.fled && cur.xp === 15 && !S.combat.ids.includes(cur.id), er); });
   }
+  G('Combate manual — resultados digitados pelo mestre (p.36–43)'); {
+    const fight = () => { const S = E.newState(); const a = mk(S, { name: 'A' }), b = mk(S, { name: 'B' }), c = mk(S, { name: 'C' }); E.startCombat(S, [a.id, b.id, c.id]); E.beginRound(S); E.startRoundEffects(S); E.beginTurns(S); const cur = E.current(S); const [o1, o2] = E.combatants(S).filter(x => x !== cur); return { S, cur, o1, o2 }; };
+    T('Sem esquiva: 1 sucesso acerta; dano − absorção digitada vai à VIT', () => { const { S, cur, o1 } = fight(); const v = o1.cur.vit; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, type: 'DF', hit: 1, dmg: 50, abs: 20 }); return yes(r.hit && r.caused === 30 && o1.cur.vit === v - 30 && r.dist.effective, JSON.stringify(r).slice(0, 200)); });
+    T('Com esquiva: o atacante precisa superar os sucessos (empate erra)', () => { const { S, cur, o1 } = fight(); const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 2, dodge: 2, dmg: 50, abs: 0 }); return yes(!r.hit && o1.cs.act.def === 0); });
+    T('Aparo com sucessos ≥ atacante troca o alvo', () => { const { S, cur, o1, o2 } = fight(); const v = o2.cur.vit; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 2, parryBy: o2.id, parry: 2, dmg: 40, abs: 10 }); return yes(r.parried && r.target === o2.id && o2.cur.vit === v - 30); });
+    T('[DC] dobra o dano total e ignora a barreira', () => { const { S, cur, o1 } = fight(); o1.cur.barrier = 100; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, type: 'DC', hit: 1, dmg: 30, abs: 10 }); return yes(r.total === 60 && r.caused === 50 && r.dist.bar === 0 && o1.cur.barrier === 100); });
+    T('Barreira recebe o dano antes da VIT; só barreira = não efetivo', () => { const { S, cur, o1 } = fight(); o1.cur.barrier = 100; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 1, dmg: 50, abs: 0 }); return yes(r.dist.bar === 50 && r.dist.vit === 0 && !r.dist.effective); });
+    T('Bloqueio sem absorção digitada: soma +10 por ESP automaticamente', () => { const { S, cur, o1 } = fight(); o1.know.ESP = 2; const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 1, dmg: 500, block: true }); return yes(r.block && /bloqueio \(ESP×10\) 20/.test(r.absNote), r.absNote); });
+    T('Só o personagem do turno ataca e só na fase de ações', () => { const { S, cur, o1 } = fight(); const r1 = E.manualAttack(S, { attacker: o1.id, target: cur.id, hit: 1, dmg: 10 }); E.toResolution(S); const r2 = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 1, dmg: 10 }); return yes(!!r1.err && !!r2.err); });
+    T('Gasta a ação ofensiva; sem ação não ataca de novo', () => { const { S, cur, o1 } = fight(); cur.cs.act.spec = 0; E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 1, dmg: 10, abs: 0 }); const r = E.manualAttack(S, { attacker: cur.id, target: o1.id, hit: 1, dmg: 10, abs: 0 }); return yes(!!r.err, JSON.stringify(r)); });
+  }
   G('Cadeia de ações — respostas e resolução (p.31 [1][2])'); {
     const fight = () => { const S = E.newState(); const a = mk(S, { name: 'A' }), b = mk(S, { name: 'B' }), c = mk(S, { name: 'C' }); E.startCombat(S, [a.id, b.id, c.id]); return { S, a, b, c }; };
     T('Nenhuma ação pode ser declarada na iniciativa, no início e no final da rodada (p.32–34)', () => { const { S, a } = fight(); E.beginRound(S); return yes(!!E.chainDeclare(S, a.id, 'atk', '')); });
@@ -5218,6 +5275,36 @@ H.ictRerollAll = () => { for (const id of S.combat.order) { const c = S.chars[id
 function turnSteps(C, c) {
   return `<div class="tsteps"><span class="done">1 Recebe o turno</span><span class="${C.sub === 'acoes' ? 'on' : 'done'}">2 Ações</span><span class="${C.sub === 'resolucao' ? 'on' : ''}">3 Fase de resolução</span></div>`;
 }
+/* Combate manual: o mestre digita sucessos, dano e absorção; a mesa aplica esquiva, aparo, bloqueio, [DC], barreira e VIT pelo livro */
+H.manOpen = d => {
+  const c = S.chars[d.id] || E.current(S); const foes = E.combatants(S).filter(x => x !== c && !x.dead && x.cs);
+  const opt = (arr, sel, none) => (none ? `<option value="">${none}</option>` : '') + arr.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  const def = foes.find(x => x.side !== c.side) || foes[0];
+  modal(`<h2>Ataque manual — ${esc(c.name)}</h2><p class="small mute">Role os dados na mesa física e digite os resultados. A mesa aplica as regras do livro: esquiva antes do acerto (o atacante precisa superar os sucessos), aparo e bloqueio após o acerto, [DC] dobra o dano e ignora a barreira, dano primeiro na barreira e depois na VIT (p.36–43).</p>
+  <div class="grid g2 manf">
+    <label>Alvo<select id="mnT">${opt(foes, def && def.id)}</select></label>
+    <label>Tipo de dano<select id="mnTy"><option value="DF">[DF] físico</option><option value="DM">[DM] mágico</option><option value="DV">[DV] vorpal</option><option value="DC">[DC] crítico</option></select></label>
+    <label>Esquiva do alvo — sucessos (vazio = não esquivou)<input id="mnD" type="number" min="0" max="99" inputmode="numeric" placeholder="sem esquiva"></label>
+    <label>Teste de acerto do atacante — sucessos<input id="mnH" type="number" min="0" max="99" inputmode="numeric" value="1"></label>
+    <label>Aparo feito por<select id="mnP">${opt(foes, '', 'ninguém aparou')}</select></label>
+    <label>Aparo — sucessos<input id="mnPS" type="number" min="0" max="99" inputmode="numeric" placeholder="—"></label>
+    <label>Dano total (dados + atributo + bônus, passos 0.2–0.3)<input id="mnDm" type="number" min="0" max="99999" inputmode="numeric" placeholder="ex.: 42"></label>
+    <label>Absorção total (vazio = a mesa calcula)<input id="mnA" type="number" min="0" max="99999" inputmode="numeric" placeholder="automática"></label>
+  </div>
+  <label class="manchk"><input type="checkbox" id="mnB"><span>O alvo bloqueia (sem teste, +10 ABS por ESP e absorção da defesa — p.39)</span></label>
+  <div class="row" style="margin-top:12px"><button class="btn p" data-a="manGo" data-id="${c.id}">Aplicar ataque</button><button class="btn q" data-a="closeModal">Cancelar</button></div><div id="mnR"></div>`, true);
+};
+H.manGo = d => {
+  const r = E.manualAttack(S, { attacker: d.id, target: val('mnT'), type: val('mnTy'), dodge: val('mnD'), hit: val('mnH'), parryBy: val('mnP'), parry: val('mnPS'), dmg: val('mnDm'), abs: val('mnA'), block: $('mnB') && $('mnB').checked });
+  if (r.err) return toast(r.err, true);
+  save(); const T = S.chars[r.target];
+  const html = `<div class="dsec" style="margin-top:14px"><div class="dsech"><span class="k">Resultado</span><b>${r.hit ? 'Ataque acertou' : 'Ataque evitado'}</b></div><ol class="small" style="margin:6px 0 0 18px">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+  ${r.hit ? `<div class="dist"><div class="disth"><b>${esc(T.name)}${r.parried ? ' <span class="mute small">(aparou)</span>' : ''}</b><span class="tag ${r.dist.effective ? 'v' : ''}">${r.dist.effective ? 'ATAQUE EFETIVO' : 'não efetivo'}</span></div>
+  <div class="dflow"><div class="dc dmg"><span>Dano final</span><b>${r.caused}</b><em>0.11–0.13</em></div><div class="dc brr${r.dist.barIgnored ? ' off' : ''}"><span>Barreira</span><b>−${r.dist.bar}</b><em>${r.dist.barIgnored ? 'ignorada' : `${r.dist.barBefore} → ${r.dist.barAfter}`}</em></div><div class="dc vit"><span>Vitalidade</span><b>−${r.dist.vit}</b><em>${r.dist.vitBefore} → ${r.dist.vitAfter}</em></div></div></div>` : ''}
+  <div class="row" style="margin-top:10px"><button class="btn p" data-a="closeModal">Concluir</button></div></div>`;
+  const box = $('mnR'); if (box) { box.innerHTML = html; const b = $('mnR').previousElementSibling; if (b) b.querySelectorAll('button').forEach(x => { if (x.dataset.a === 'manGo') x.disabled = true; }); box.scrollIntoView({ block: 'nearest' }); }
+  render();
+};
 /* Cadeia de ações (p.31 [1][2]): declarar, responder na ordem da iniciativa e resolver da última para a primeira */
 function chainPanel(C, cur) {
   const ch = C.chain || []; const open = ch.filter(x => !x.done); const resp = E.chainResponders(S); const nx = E.chainNext(S);
@@ -5245,6 +5332,7 @@ function turnPanel(c, C) {
     <div class="acts" style="margin-top:12px">
       ${auto && !blocked ? `<button class="btn" data-a="aiTurn" title="Automação opcional: não é regra do livro">Sugestão automática de ataque</button>` : ''}
       <button class="btn p" data-a="atkOpen" data-id="${c.id}" ${blocked ? 'disabled' : ''}>Ataque básico</button>
+      <button class="btn" data-a="manOpen" data-id="${c.id}" ${blocked ? 'disabled' : ''}>Ataque manual (dados digitados)</button>
       <button class="btn" data-a="powOpen" data-id="${c.id}" ${blocked ? 'disabled' : ''}>Usar poder</button>
       ${E.isCreature(c) ? '' : `<button class="btn" data-a="throwOpen" data-id="${c.id}" ${blocked ? 'disabled' : ''}>Arremessar objeto</button>`}
       <button class="btn" data-a="testOpen" data-id="${c.id}">Teste</button>
@@ -7686,7 +7774,7 @@ function glossary() {
   for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
   return GLOSS = G;
 }
-const ACTION_TIPS = { chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+const ACTION_TIPS = { manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
 function tipText(t) {
   if (!t || t === document.body || !t.closest) return null;
   if (t.closest('#tipbox')) return null;
@@ -7713,6 +7801,7 @@ const FIELD_TIPS = {
   level: 'Nível do personagem, de 1 a 50. A evolução até esse nível é aplicada automaticamente pelas regras do livro.', clevel: 'Nível da criatura (LB, LA ou LS).',
   name: 'Nome que aparece na ficha, no token e na mesa.', player: 'Nome do jogador dono da ficha.', gold: 'Gold$ disponível para comprar itens na loja.', notes: 'Anotações livres da ficha; salvam sozinhas enquanto você digita.',
   discipline: 'Disciplina da classe (quando a classe tem disciplinas, como o Mago).', element: 'Elemento usado pelo poder ou pela criatura.', tier: 'Raridade do item: Épico (S), Lendário (SS) ou Mítico (SSS) (p.303).',
+  mnT: 'Personagem atacado.', mnTy: 'Tipo de dano: [DF] absorvido por VIG; [DM] por VIG+MAG; [DV] só pela FDV; [DC] dobra o dano e ignora a barreira (p.41–43).', mnD: 'Sucessos do teste de esquiva do alvo (AGI+ESQ, dificuldade 6). Deixe vazio se não esquivou.', mnH: 'Sucessos do teste de acerto do atacante. Com esquiva, precisa superar os sucessos dela (p.40 [2]).', mnP: 'Outro personagem que tentou aparar (AGI+ESP, dificuldade 7).', mnPS: 'Sucessos do aparo: iguais ou maiores que os do atacante fazem quem aparou virar o alvo (p.39 [2]).', mnDm: 'Dano total já somado: dados, atributo (FOR, PER ou MAG), arma, munição e poder. Para [DC] a mesa dobra.', mnA: 'Absorção total. Vazia: a mesa calcula pelo livro (VIG, MAG, FDV, armadura, defesa e bloqueio).', mnB: 'Bloqueio: sem teste, gasta uma ação defensiva e soma +10 de absorção por ponto de ESP (p.39).',
   chBy: 'Quem declara a ação. O primeiro é o personagem do turno; os outros respondem na ordem da iniciativa (p.31 [1]).', chK: 'Tipo da ação declarada: ataque, poder, esquiva, aparo, bloqueio, arremesso, item ou teste.', chT: 'Descrição curta do que foi declarado (aparece no registro da mesa).',
   bq: 'Busca em todas as 395 páginas do livro, com ou sem acento. Os resultados aparecem enquanto você digita ou ao tocar em Buscar.', bs: 'Limita a busca a uma seção do livro.',
   cq: 'Filtra os poderes ou itens do grupo escolhido por nome ou efeito, com ou sem acento.', bkGo: 'Digite o número da página do livro (1 a 395) para ir direto a ela.',
