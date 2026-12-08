@@ -1400,6 +1400,37 @@ body.figv-on{overflow:hidden}
 .ivt tr.empty input,.ivt tr.empty select{opacity:.75}.ivt tr.empty input:focus{opacity:1}
 .ivt tr.eq td{opacity:.85}.ivt .n{white-space:nowrap}
 @media (max-width:760px){.ivt thead{display:none}.ivt tr{display:grid;grid-template-columns:24px 1fr 72px;gap:4px 6px;padding:6px 0;border-bottom:1px solid var(--line)}.ivt td{padding:0}.ivt td:nth-child(2){grid-column:2/3;min-width:0}.ivt td:nth-child(3){grid-column:2/4;width:auto}.ivt td:nth-child(4){grid-column:3/4;grid-row:1}.ivt td:nth-child(5){grid-column:2/4;min-width:0}.ivt td:nth-child(6){grid-column:2/4}.ivt td:nth-child(4) input{width:100%}}
+.potbox{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.potrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.potrow:last-of-type{border-bottom:0}.potrow.off{opacity:.55}
+.potctl{display:flex;align-items:center;gap:6px}.potctl b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+.potsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.potsum .pc{padding:8px;border-radius:8px;background:rgba(255,255,255,.04);display:flex;flex-direction:column}
+.potsum .pc span{font-size:11.5px;opacity:.75}.potsum .pc b{font-size:20px;font-variant-numeric:tabular-nums}.potsum .pc em{font-style:normal;font-size:11.5px;opacity:.7}
+.potsum .pc.red b{color:#3fbf7f}.potsum .pc.fin b{color:#e0675a}
+@media (max-width:560px){.potsum{grid-template-columns:1fr}}
+/* Gemstones por raridade: Épico (roxo) < Lendário (âmbar) < Mítico (carmim) · Premium (ciano); brilho cresce com a raridade */
+.gr-ep{--gc:#a77bff;--gg:rgba(167,123,255,.0);--gb:rgba(167,123,255,.14)}
+.gr-le{--gc:#f0a73a;--gg:rgba(240,167,58,.22);--gb:rgba(240,167,58,.15)}
+.gr-mi{--gc:#ff5470;--gg:rgba(255,84,112,.38);--gb:rgba(255,84,112,.16)}
+.gr-pr{--gc:#3fd6e6;--gg:rgba(63,214,230,.28);--gb:rgba(63,214,230,.14)}
+.gbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--gc);background:var(--gb);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent);white-space:nowrap;vertical-align:middle}
+.gbadge::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gc);box-shadow:0 0 6px var(--gg)}
+.gchip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 9px;margin:2px 4px 2px 0;border-radius:8px;border:1px solid color-mix(in srgb,var(--gc) 60%,transparent);background:var(--gb);box-shadow:0 0 10px var(--gg)}
+.gchip b{color:color-mix(in srgb,var(--gc) 70%,#fff);font-weight:600}
+.gcard{border-color:color-mix(in srgb,var(--gc) 55%,transparent)!important;box-shadow:inset 3px 0 0 var(--gc),0 0 14px var(--gg)}
+.gcard .gname,.gcard .bkh{color:color-mix(in srgb,var(--gc) 65%,#fff)}
+.gr-mi.gcard{box-shadow:inset 3px 0 0 var(--gc),0 0 20px var(--gg)}
+.gpick{border-left:3px solid var(--gc);padding-left:8px;margin:4px 0;border-radius:6px}
+.gpick .gname{font-weight:600;color:color-mix(in srgb,var(--gc) 65%,#fff)}.gpick .gtext{display:block}
+.gpick:has(input:checked){background:var(--gb);box-shadow:0 0 12px var(--gg)}
+.gembar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.gfb{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;min-height:30px}
+.gfb i{font-style:normal;opacity:.65;margin-left:2px}.gfb[class*="gr-"]{color:var(--gc);border-color:color-mix(in srgb,var(--gc) 45%,transparent)}
+.gfb.on{background:var(--gb,rgba(255,255,255,.08));box-shadow:0 0 10px var(--gg,transparent);border-color:var(--gc,currentColor)}
+.gsort{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-left:auto}.gsort select{min-height:30px;padding:3px 8px}
+.dgem i.f[class*="gr-"]{background:var(--gc)!important;box-shadow:0 0 6px var(--gg)}
+@media (prefers-reduced-motion:no-preference){.gr-mi .gbadge::before,.gbadge.gr-mi::before{animation:gpulse 2.8s ease-in-out infinite}}
+@keyframes gpulse{50%{box-shadow:0 0 11px var(--gc)}}
+.gpick[hidden]{display:none!important}
 </style>
 </head><body>
 <header class="mtop" id="mtop"></header><div class="app"><aside class="rail" id="rail"></aside><main id="main"></main></div><nav class="mtab" id="mtab" aria-label="Navegação principal"></nav>
@@ -2748,7 +2779,7 @@ E.mcDamage = d => {
   let caused = Math.max(0, total - abs); caused = Math.floor(caused * m(d.cMult)); caused = Math.floor(caused / m(d.cDiv)); caused = Math.max(0, caused - f(d.cRed));
   return { total, abs, caused };
 };
-E.mcApply = (S, T, caused, type) => { const ap = E.applyDamage(S, T, caused, { type, isAttack: true }); return ap; };
+E.mcApply = (S, T, caused, type, potions) => { const ap = E.applyDamage(S, T, caused, { type, isAttack: true, potions: potions || [] }); return ap; };
 E.mcAdvance = S => {
   const M = S.mc; const i = E.mcStepIdx(M.step); const id = M.step;
   if (id === '2.8') { for (const k of M.ids) if (M.P[k].d20 == null) return 'Passo 2.4: falta o d20 de ' + S.chars[k].name + '.'; for (const k of M.ids) if (M.P[k].abd) M.P[k].act.def += 3; }
@@ -2801,8 +2832,8 @@ E.manualAttack = (S, o) => {
   if (absIn != null) { abs = absIn; absNote = 'digitada pelo mestre'; }
   else { const r = E.computeDamage(S, { attacker: A_.id, type, dice: { n: 0, die: 0 }, fixed: 0, fx: { statuses: [] }, extraDmg: 0, roll: null }, { id: T.id, block }); abs = r.abs; absNote = r.B.absParts.join(' + ') || '—'; }
   const caused = Math.max(0, total - abs); // 0.11
-  const ap = E.applyDamage(S, T, caused, { type, isAttack: true }); // 0.14 barreira → VIT; [DC] ignora barreira
-  steps.push(`Dano total [${type}] ${total}${type === 'DC' ? ` (${dmgIn} ×2)` : ''} − absorção ${abs} (${absNote}) = ${caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.effective ? ' — ATAQUE EFETIVO' : ''}.`);
+  const ap = E.applyDamage(S, T, caused, { type, isAttack: true, potions: T === T0 ? (o.potions || []) : [] }); // 0.14 barreira → VIT; [DC] ignora barreira; poções do alvo na fase de cálculo (p.332 [1])
+  steps.push(`Dano total [${type}] ${total}${type === 'DC' ? ` (${dmgIn} ×2)` : ''} − absorção ${abs} (${absNote}) = ${caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.pot && ap.pot.healed ? ` · poções +${ap.pot.healed} VIT (dano final ${ap.pot.final})` : ''}${ap.effective ? ' — ATAQUE EFETIVO' : ''}.`);
   T.cs.received = T.cs.received || {}; A_.cs.caused = A_.cs.caused || {};
   E.log(S, `Ataque manual: ${steps.join(' ')}`, 'atk');
   return Object.assign(res, { target: T.id, parried: T !== T0, block, total, abs, absNote, caused, dist: ap });
@@ -3015,6 +3046,7 @@ E.flowStep = (S, atkStage) => {
     if (atkStage === 'dodge') return { step: '4', sub: '4.8' };
     if (atkStage === 'parry') return { step: '4', sub: '4.9' };
     if (atkStage === 'done') return { step: '0', sub: 'DIST' };
+    if (atkStage === 'calc') return { step: '0', sub: '0.14' };
     if (atkStage) return { step: '4', sub: '4.4' };
     return { step: '4', sub: '4.3' };
   }
@@ -3807,20 +3839,81 @@ E.applyDamage = (S, T, amount, o) => {
   if (left > 0 && T.cur.barrier > 0 && !o.ignoreBarrier && o.type !== 'DC') { bar = Math.min(T.cur.barrier, left); T.cur.barrier -= bar; left -= bar; } // p.34 [14] / DC ignora barreira (p.43 [2])
   if (left > 0) { T.cur.vit -= left; vit = left; if (T.cs && o.isAttack) T.cs.vitLostByAttack = true; }
   if ((bar || vit) && E.hasStatus(T, 'SLEEP')) E.removeStatus(S, T, 'SLEEP'); // p.56 [4]
+  let pot = null; if (o.potions && o.potions.length) pot = E.drinkDmgPotions(S, T, o.potions, vit); // poções na fase de cálculo de dano (p.332 [1]) — antes de checar a consciência
   E.checkConsciousness(S, T);
-  return { bar, vit, effective: vit > 0, barBefore, vitBefore, barAfter: T.cur.barrier || 0, vitAfter: T.cur.vit, barIgnored: barBefore > 0 && (!!o.ignoreBarrier || o.type === 'DC') };
+  return { bar, vit, effective: vit > 0, barBefore, vitBefore, barAfter: T.cur.barrier || 0, vitAfter: T.cur.vit, barIgnored: barBefore > 0 && (!!o.ignoreBarrier || o.type === 'DC'), pot };
 };
 
-E.atkResolve = (S, atk) => {
-  const A_ = S.chars[atk.attacker]; const results = []; const stMap = {};
+/* ===== Poções na fase de cálculo de dano (p.331–333) =====
+   [p.332 Poções 1] todas as poções podem ser usadas na fase de cálculo de dano; [2] não recuperam acima do total;
+   [3] sem limite por ação, cada poção aplica o efeito separadamente. [p.331 Consumíveis 1] o item usado sai do inventário;
+   [2] em combate, consumível em outro personagem só se ele estiver incapacitado → aqui o alvo usa as próprias poções.
+   [p.333 Cápsulas 1] cápsulas não podem ser usadas na fase de cálculo de dano (Immunity é usada antes e previne o dano).
+   Só as poções de Vitalidade reduzem o dano recebido (recuperam a VIT perdida no mesmo cálculo). */
+E.DMG_POTIONS = { 'Vital Potion': c => 50, 'Varied Vital Potion': c => E.maxRes(c, 'vit') * 0.5, 'Powered Vital Potion': c => E.maxRes(c, 'vit') * 0.75 };
+E.potionChoices = (S, T, vitDmg) => {
+  const out = []; if (!T || E.isCreature(T)) return out;
+  const blockAll = !(T.cs || (S.mc && (S.mc.ids || []).includes(T.id))) ? 'fora de combate' : E.hasStatus(T, 'SILENCE') ? 'SILENCE impede ativar efeitos de itens' : E.hasStatus(T, 'BURN') ? 'BURN impede recuperar VIT' : T.cs.noHeal ? 'Blight impede recuperar VIT' : '';
+  for (const i of T.inventory || []) {
+    if (i.kind !== 'Consumível' || !(i.qty > 0)) continue; const isVit = !!E.DMG_POTIONS[i.name];
+    let why = '';
+    if (/Capsule/.test(i.name)) why = 'cápsulas não podem ser usadas na fase de cálculo de dano (p.333 [1])';
+    else if (!isVit) why = 'não reduz dano de Vitalidade';
+    else if (blockAll) why = blockAll;
+    else if (!(vitDmg > 0)) why = 'o dano não chega à Vitalidade';
+    out.push({ uid: i.uid, name: i.name, qty: i.qty, ok: !why, why, heal: isVit ? fl(E.DMG_POTIONS[i.name](T)) : 0, effect: i.effect || '' });
+  }
+  return out.sort((a, b) => (b.ok - a.ok) || a.name.localeCompare(b.name));
+};
+/* simula o dano com as poções escolhidas (lista de uids, pode repetir) sem mexer no estado */
+E.damagePlan = (S, T, caused, type, o, picks) => {
+  o = o || {}; picks = picks || []; let left = fl(caused), bar = 0; const ignore = !!o.ignoreBarrier || type === 'DC';
+  if (left > 0 && (T.cur.barrier || 0) > 0 && !ignore) { bar = Math.min(T.cur.barrier, left); left -= bar; }
+  const vitDmg = Math.max(0, left), max = E.maxRes(T, 'vit'); let v = T.cur.vit - vitDmg; const lines = []; let healed = 0; const err = E.checkPotionPicks(S, T, picks, vitDmg);
+  if (!err) for (const uid of picks) { const i = T.inventory.find(x => x.uid === uid); const h = fl(E.DMG_POTIONS[i.name](T)); const ap = Math.max(0, Math.min(h, max - v)); v += ap; healed += ap; lines.push({ name: i.name, heal: h, applied: ap }); }
+  const reduced = Math.min(healed, vitDmg);
+  return { err, orig: fl(caused), bar, vitDmg, healed, reduced, extra: healed - reduced, final: vitDmg - reduced, vitBefore: T.cur.vit, vitAfter: v, max, lines };
+};
+E.checkPotionPicks = (S, T, picks, vitDmg) => {
+  if (!picks || !picks.length) return null; const ch = E.potionChoices(S, T, vitDmg); const cnt = {};
+  for (const u of picks) { const c = ch.find(x => x.uid === u); if (!c) return 'Poção indisponível no inventário.'; if (!c.ok) return `${c.name}: ${c.why}.`; cnt[u] = (cnt[u] || 0) + 1; if (cnt[u] > c.qty) return `${c.name}: só há ${c.qty} no inventário.`; }
+  return null;
+};
+E.drinkDmgPotions = (S, T, picks, vitDmg) => {
+  const err = E.checkPotionPicks(S, T, picks, vitDmg); if (err) { E.log(S, `${T.name}: poções não usadas — ${err}`); return { err, used: [], healed: 0 }; }
+  const used = []; let healed = 0;
+  for (const uid of picks) {
+    const i = T.inventory.find(x => x.uid === uid); const h = fl(E.DMG_POTIONS[i.name](T)); const before = T.cur.vit;
+    T.cur.vit = Math.min(E.maxRes(T, 'vit'), T.cur.vit + h); const ap = T.cur.vit - before; healed += ap;
+    i.qty--; if (i.qty <= 0) T.inventory = T.inventory.filter(x => x !== i); if (T.stats) T.stats.usedItems = true;
+    used.push({ name: i.name, heal: h, applied: ap });
+    E.log(S, `${T.name} usa ${i.name} na fase de cálculo de dano (p.332 [1]): +${ap} VIT${ap < h ? ` (de ${h}; limite da VIT total, p.332 [2])` : ''}. Restam ${Math.max(0, i.qty)} no inventário.`, 'heal');
+  }
+  return { used, healed, reduced: Math.min(healed, vitDmg), final: Math.max(0, vitDmg - healed) };
+};
+/* calcula o dano de cada alvo sem aplicar (fase de cálculo de dano), para o alvo decidir sobre poções */
+E.atkPreview = (S, atk) => {
+  const A_ = S.chars[atk.attacker];
+  for (const t of atk.targets) {
+    if (!t.hit) continue; const T = S.chars[t.id];
+    if (T.cs && T.cs.untargetableByCreatures && E.isCreature(A_)) { t.skip = true; continue; }
+    t.pre = E.computeDamage(S, atk, t);
+    t.preOpts = { ignoreBarrier: !!(atk.fx.ignoreBarrier || (atk.item && E.itemByUid(A_, atk.item) && E.itemByUid(A_, atk.item).trample)) };
+  }
+  atk.stage = 'calc'; if (S.combat) S.combat.dmgCalc = true;
+};
+E.atkResolve = (S, atk, potions) => {
+  const A_ = S.chars[atk.attacker]; const results = []; const stMap = {}; potions = potions || {};
   for (const t of atk.targets) {
     if (!t.hit) continue;
     const T = S.chars[t.id]; const st0 = T.cs ? T.cs.status.map(s => s.type) : [];
-    if (T.cs && T.cs.untargetableByCreatures && E.isCreature(A_)) { E.log(S, `${T.name} não pode ser alvo de criaturas (Repellent).`); continue; }
-    const d = E.computeDamage(S, atk, t);
-    const ap = E.applyDamage(S, T, d.caused, { type: d.type, ignoreBarrier: atk.fx.ignoreBarrier || (atk.item && E.itemByUid(A_, atk.item) && E.itemByUid(A_, atk.item).trample), isAttack: true });
+    if (t.skip || (T.cs && T.cs.untargetableByCreatures && E.isCreature(A_))) { E.log(S, `${T.name} não pode ser alvo de criaturas (Repellent).`); continue; }
+    const d = t.pre || E.computeDamage(S, atk, t); delete t.pre;
+    const picks = (potions[t.id] || []).slice(0, 40);
+    if (picks.length) E.log(S, `${T.name} decide usar ${picks.length} poção(ões) na fase de cálculo de dano antes de receber ${d.caused} de dano [${d.type}].`);
+    const ap = E.applyDamage(S, T, d.caused, { type: d.type, ignoreBarrier: atk.fx.ignoreBarrier || (atk.item && E.itemByUid(A_, atk.item) && E.itemByUid(A_, atk.item).trample), isAttack: true, potions: picks });
     t.res = Object.assign(d, ap);
-    E.log(S, `${A_.name} → ${T.name} [${d.type}]: dano ${d.total} (${d.B.dmgParts.join(' + ')}) − absorção ${d.abs} (${d.B.absParts.join(' + ') || '—'}) = ${d.caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.effective ? ' — ATAQUE EFETIVO' : ''}. (VIT ${T.cur.vit}/${E.maxRes(T, 'vit')})`, 'dmg');
+    E.log(S, `${A_.name} → ${T.name} [${d.type}]: dano ${d.total} (${d.B.dmgParts.join(' + ')}) − absorção ${d.abs} (${d.B.absParts.join(' + ') || '—'}) = ${d.caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.pot && ap.pot.healed ? ` · poções +${ap.pot.healed} VIT (dano original ${ap.vit} → final ${ap.pot.final})` : ''}${ap.effective ? ' — ATAQUE EFETIVO' : ''}. (VIT ${T.cur.vit}/${E.maxRes(T, 'vit')})`, 'dmg');
     if (!E.isCreature(A_) && d.caused > (A_.stats.maxHit || 0)) A_.stats.maxHit = d.caused;
     if (d.caused > 0 && E.hasMech(A_, 'healOnDamagePct')) E.heal(S, A_, 'vit', A_.base.vit * 0.2, 'Nature Phermion');
     if (!E.isCreature(A_)) { if (d.caused >= 300) E.suggestAch(S, A_, 'ATAQUE DEVASTADOR'); if (d.caused >= 500) E.suggestAch(S, A_, 'ATAQUE DEVASTADOR 2'); if (d.caused >= 1000) E.suggestAch(S, A_, 'ATAQUE DEVASTADOR 3'); }
@@ -3848,7 +3941,7 @@ E.atkResolve = (S, atk) => {
     if (T.cs) stMap[T.id] = T.cs.status.map(s => s.type).filter(x => !st0.includes(x));
     results.push({ id: T.id, d, ap });
   }
-  atk.stage = 'done';
+  atk.stage = 'done'; if (S.combat) S.combat.dmgCalc = false;
   E.atkKeep(S, atk);
   E.actFromAtk(S, atk, stMap);
   E.autoDrains(S, atk);
@@ -4142,7 +4235,7 @@ E.useConsumable = (S, user, invUid, target, o) => {
   if (inCombat && E.hasStatus(user, 'SILENCE')) return 'SILENCE impede ativar efeitos de itens.';
   const n = inv.name; const mx = k => E.maxRes(target, k);
   const ok = () => { inv.qty--; if (inv.qty <= 0) user.inventory = user.inventory.filter(x => x !== inv); user.stats.usedItems = true; };
-  if (/Capsule/.test(n) && inCombat && S.combat.phase === 'calculo') return 'Cápsulas não podem ser usadas na fase de cálculo de dano (p.333 [1]).';
+  if (/Capsule/.test(n) && inCombat && (S.combat.phase === 'calculo' || S.combat.dmgCalc)) return 'Cápsulas não podem ser usadas na fase de cálculo de dano (p.333 [1]).';
   switch (n) {
     case 'Vital Potion': E.heal(S, target, 'vit', 50, n); break;
     case 'Varied Vital Potion': E.heal(S, target, 'vit', mx('vit') * 0.5, n); break;
@@ -4621,6 +4714,16 @@ E.selfTest = () => {
       yes(E.invSetRow(S, c, null, { name: 'Pedra', qty: 100 }), '100 aceito'); for (let i = 0; i < 19; i++) yes(!E.invSetRow(S, c, null, { name: 'Item ' + i, qty: 1 }), 'linha ' + i); yes(E.invSetRow(S, c, null, { name: 'Extra', qty: 1 }), '21º espaço aceito');
       const r = c.inventory[0]; E.invSetRow(S, c, r.uid, { name: r.name, qty: 0 }); return eq(E.invSlotsUsed(c), 19); });
     T('Inventário digitado viaja com a ficha para o mestre', () => { const S = E.newState(); const c = E.buildFree(S, { name: 'Inv3', gold: 100 }); E.invSetRow(S, c, null, { name: 'Mapa antigo', qty: 1, effect: 'leva ao templo' }); const sh = JSON.parse(JSON.stringify(E.packShop(c))); const c2 = E.buildFree(E.newState(), { name: 'M' }); E.applyShop(null, c2, sh, true); const m = c2.inventory.find(x => x.name === 'Mapa antigo'); return eq([c2.inventory.length, m && m.effect].join(','), `${c.inventory.length},leva ao templo`); });
+    G('Poções na fase de cálculo de dano (p.331–333)');
+    const potFight = () => { const S = E.newState(); const a = mk(S, { name: 'Atk' }), b = mk(S, { name: 'Alvo' }); E.startCombat(S, [a.id, b.id]); b.inventory = []; E.invSetRow(S, b, null, { name: 'Vital Potion', qty: 2 }); E.invSetRow(S, b, null, { name: 'Varied Vital Potion', qty: 1 }); E.invSetRow(S, b, null, { name: 'Mana Potion', qty: 1 }); E.invSetRow(S, b, null, { name: 'Immunity [DF] Capsule', qty: 1 }); b.cur.barrier = 0; b.cur.vit = E.maxRes(b, 'vit'); return { S, a, b, vp: b.inventory.find(i => i.name === 'Vital Potion'), mp: b.inventory.find(i => i.name === 'Mana Potion'), cp: b.inventory.find(i => i.name.startsWith('Immunity')) }; };
+    T('Só poções de VIT reduzem o dano; Mana Potion e cápsulas aparecem como indisponíveis com o motivo', () => { const { S, b } = potFight(); const ch = E.potionChoices(S, b, 30); const ok = ch.filter(c => c.ok).map(c => c.name).sort().join(','); const cap = ch.find(c => /Capsule/.test(c.name)); yes(/p\.333/.test(cap.why), 'cápsula'); return eq(ok, 'Varied Vital Potion,Vital Potion'); });
+    T('Plano mostra dano original, redução e final sem mexer na ficha; aplicar desconta a poção e cura antes da consciência', () => { const { S, b, vp } = potFight(); const v0 = b.cur.vit; const pl = E.damagePlan(S, b, 80, 'DF', {}, [vp.uid]); yes(b.cur.vit === v0 && vp.qty === 2, 'plano mexeu'); yes(pl.orig === 80 && pl.reduced === 50 && pl.final === 30, JSON.stringify(pl));
+      const ap = E.applyDamage(S, b, 80, { type: 'DF', isAttack: true, potions: [vp.uid] }); return eq([b.cur.vit, vp.qty, ap.vit, ap.pot.final, ap.effective].join(','), [v0 - 30, 1, 80, 30, true].join(',')); });
+    T('Poção não passa da VIT total (p.332 [2]) e cada poção aplica separado (p.332 [3])', () => { const { S, b, vp } = potFight(); const pl = E.damagePlan(S, b, 60, 'DF', {}, [vp.uid, vp.uid]); return eq([pl.lines.map(l => l.applied).join('+'), pl.vitAfter, pl.max].join(','), `50+10,${pl.max},${pl.max}`); });
+    T('Recusa: mais poções que no inventário, poção incompatível, SILENCE e BURN', () => { const { S, b, vp, mp } = potFight(); yes(E.checkPotionPicks(S, b, [vp.uid, vp.uid, vp.uid], 40), '3 de 2'); yes(E.checkPotionPicks(S, b, [mp.uid], 40), 'mana'); E.addStatus(S, b, 'SILENCE', { unresistable: true }); yes(E.checkPotionPicks(S, b, [vp.uid], 40), 'silence'); return yes(E.potionChoices(S, b, 40).every(c => !c.ok), 'tudo bloqueado'); });
+    T('Dano só na barreira: poção não é oferecida; ataque completo com prévia → poção usada e registrada no histórico', () => { const { S, a, b, vp } = potFight(); b.cur.barrier = 100; yes(E.potionChoices(S, b, E.damagePlan(S, b, 40, 'DF', {}, []).vitDmg).every(c => !c.ok), 'barreira'); b.cur.barrier = 0;
+      const atk = { id: 'x', attacker: a.id, type: 'DF', dice: { n: 0, die: 0 }, fixed: 200, fx: { statuses: [] }, extraDmg: 0, roll: null, targets: [{ id: b.id, orig: b.id, hit: true }] }; E.atkPreview(S, atk); const pre = atk.targets[0].pre; const v0 = b.cur.vit; yes(atk.stage === 'calc' && b.cur.vit === v0, 'prévia aplicou'); E.atkResolve(S, atk, { [b.id]: [vp.uid] });
+      const vitDmg = Math.max(0, pre.caused); return eq([b.cur.vit, vp.qty, S.log.some(l => /Vital Potion na fase de cálculo de dano/.test(l.m))].join(','), [Math.min(E.maxRes(b, 'vit'), v0 - vitDmg + 50), 1, true].join(',')); });
   } finally { E.rng = rng0; }
   return out;
 };
@@ -4867,13 +4970,14 @@ H.crAvatarDel = () => { UI.crSpec.avatar = ''; render(); };
 
 /* ---------------- infraestrutura de UI ---------------- */
 function toast(m, err) { let box = $('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); } if ([...box.children].some(x => x.textContent === m)) return; const t = document.createElement('div'); t.className = 'toast' + (err ? ' e' : ''); t.textContent = m; box.appendChild(t); while (box.children.length > 4) box.firstChild.remove(); setTimeout(() => t.remove(), err ? 5200 : 3200); }
-function modal(html, wide) { closeModal(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="md ${wide ? 'w' : ''}" role="dialog" aria-modal="true"><button class="btn s q x" data-a="closeModal" aria-label="Fechar">×</button>${html}</div>`; document.body.appendChild(o); decorate(o); o.addEventListener('click', e => { if (e.target === o) closeModal(); }); }
+function modal(html, wide) { closeModal(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="md ${wide ? 'w' : ''}" role="dialog" aria-modal="true"><button class="btn s q x" data-a="closeModal" aria-label="Fechar">×</button>${html}</div>`; document.body.appendChild(o); decorate(o); o.addEventListener('click', e => { if (e.target === o) userClose(); }); }
+function userClose() { if (UI.atk && UI.atk.stage === 'calc' && $('ov')) return toast('Fase de cálculo de dano: escolha usar poções ou receber o dano normalmente.', true); closeModal(); }
 function closeModal() { const o = $('ov'); if (o) o.remove(); }
 function act(err) { if (err) { toast(err, true); return false; } save(); render(); return true; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const fn = H[b.dataset.a]; if (!fn) return; e.preventDefault(); try { fn(b.dataset, b, e); } catch (er) { if (!er.field) console.error(er); toast((er.field ? '' : 'Erro: ') + er.message, true); } });
 document.addEventListener('change', e => { const b = e.target.closest('[data-c]'); if (!b) return; const fn = H[b.dataset.c]; if (fn) try { fn(b.dataset, b, e); } catch (er) { if (!er.field) console.error(er); toast((er.field ? '' : 'Erro: ') + er.message, true); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-H.closeModal = closeModal;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') userClose(); });
+H.closeModal = userClose;
 H.go = d => { location.hash = d.v; };
 window.addEventListener('hashchange', route);
 function route() {
@@ -4996,6 +5100,7 @@ function render() {
   for (const el of document.querySelectorAll('main [title], #rail [title], #mtab [title]')) { el.dataset.tip = el.title; if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', el.title); el.removeAttribute('title'); }
   fitMap();
   paintTokInfo();
+  if (PLAYER && syncOn() && !$('mesaBan')) { const mn = document.querySelector('main'); if (mn) mn.insertAdjacentHTML('afterbegin', mesaBanHTML()); }
   
   for (const l of document.querySelectorAll('main .log.chat')) l.scrollTop = l.scrollHeight;
   document.body.dataset.view = UI.view;
@@ -5109,7 +5214,8 @@ function mcDmgCard(S_, M) {
   ${row(S0[12][0], S0[12][1], `<div class="row">÷${fi('cDiv', '1', 'step="0.5" min="0"')} −${fi('cRed', '0')}</div><div class="small">Dano causado: <b class="mcbig">${r.caused}</b> → ${d.type === 'DC' ? 'direto na VIT (ignora barreira)' : 'primeiro na barreira, depois na VIT'}${T ? ` (barreira ${T.cur.barrier || 0}, VIT ${T.cur.vit})` : ''}</div>`)}
   ${row(S0[13][0], S0[13][1], `<input class="mcdm" data-f="status" value="${esc(d.status || '')}" placeholder="status aplicado (opcional)">`)}
   ${row(S0[14][0], S0[14][1], `<div class="row"><span class="small">Tenacidade %</span>${fi('ten', '70', 'min="0" max="100"')}<span class="small">d10</span>${fi('d10', '1–10', 'min="1" max="10"')}${d.status && d.d10 ? `<span class="tag ${+d.d10 <= Math.floor((+d.ten || 70) / 10) ? 's' : 'w'}">${+d.d10 <= Math.floor((+d.ten || 70) / 10) ? 'resistiu' : 'recebe o status'}</span>` : ''}</div><div class="tiny mute">Resiste se o d10 for menor ou igual à tenacidade ÷ 10. [DM]: −10% de tenacidade por sucesso natural.</div>`)}
-  <div class="row" style="margin-top:12px"><button class="btn p" data-a="mcDmgApply">Aplicar ${r.caused} de dano em ${esc(T ? T.name : '')}</button><button class="btn q" data-a="mcDmgClose">Fechar cálculo</button></div></div>`;
+  ${T ? potBox('mc', T, r.caused, d.type) : ''}
+  <div class="row" style="margin-top:12px"><button class="btn p" data-a="mcDmgApply">${potPicks('mc').length ? `Usar ${potPicks('mc').length} poção(ões) e aplicar o dano` : `Aplicar ${r.caused} de dano em ${esc(T ? T.name : '')}`}</button><button class="btn q" data-a="mcDmgClose">Fechar cálculo</button></div></div>`;
 }
 function mcSide(S_, M) {
   const ord = E.mcOrder(S_).ids;
@@ -5136,8 +5242,8 @@ H.mcRollD20 = () => { for (const k of S.mc.ids) if (S.mc.P[k].d20 == null) S.mc.
 H.mcAct = d => { const p = S.mc.P[d.id]; p.act[d.f] = Math.max(0, p.act[d.f] + (+d.d)); save(); render(); };
 H.mcDmgOpen = () => { const M = S.mc; const a = M.atk || {}; const tgt = a.pby && +a.parry >= +(a.hit || 0) ? a.pby : (a.tgt || M.ids.find(k => k !== M.cur)); M.dmg = { atk: M.cur || M.ids[0], tgt, type: 'DF', aFixed: '', ten: 70 }; if (a.hit > 3) M.dmg.note = `${a.hit - 3}d6 por sucessos acima do 3º`; save(); render(); setTimeout(() => { const e = document.querySelector('.mcdmg'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); };
 H.mcDmgClose = () => { S.mc.dmg = null; save(); render(); };
-H.mcDmgApply = () => { const M = S.mc; const d = M.dmg; const T = S.chars[d.tgt]; if (!T) return toast('Escolha quem recebe o dano.', true); const r = E.mcDamage(d); const ap = E.mcApply(S, T, r.caused, d.type);
-  E.mcLog(S, `Passo 0: ${S.chars[d.atk] ? S.chars[d.atk].name : '?'} → ${T.name} [${d.type}] dano ${r.total} − absorção ${r.abs} → ${r.caused}. Barreira −${ap.bar}, VIT −${ap.vit} (${ap.vitBefore} → ${ap.vitAfter})${ap.effective ? ' — ATAQUE EFETIVO' : ''}${d.status ? `. Status ${d.status}${d.d10 ? (+d.d10 <= Math.floor((+d.ten || 70) / 10) ? ' resistido' : ' aplicado') : ''}` : ''}.`);
+H.mcDmgApply = () => { const M = S.mc; const d = M.dmg; const T = S.chars[d.tgt]; if (!T) return toast('Escolha quem recebe o dano.', true); const r = E.mcDamage(d); const pk = potPicks('mc'); if (pk.length) { const er = E.checkPotionPicks(S, T, pk, E.damagePlan(S, T, r.caused, d.type, {}, []).vitDmg); if (er) return toast(er, true); } const ap = E.mcApply(S, T, r.caused, d.type, pk); delete UI.pot.mc;
+  E.mcLog(S, `Passo 0: ${S.chars[d.atk] ? S.chars[d.atk].name : '?'} → ${T.name} [${d.type}] dano ${r.total} − absorção ${r.abs} → ${r.caused}. Barreira −${ap.bar}, VIT −${ap.vit}${ap.pot && ap.pot.used && ap.pot.used.length ? `, poções ${ap.pot.used.map(u => u.name + ' +' + u.applied).join(', ')} → dano final ${ap.pot.final}` : ''} (${ap.vitBefore} → ${ap.vitAfter})${ap.effective ? ' — ATAQUE EFETIVO' : ''}${d.status ? `. Status ${d.status}${d.d10 ? (+d.d10 <= Math.floor((+d.ten || 70) / 10) ? ' resistido' : ' aplicado') : ''}` : ''}.`);
   toast(`${T.name}: −${ap.bar} barreira, −${ap.vit} VIT.`); M.dmg = null; M.atk = {}; save(); render(); };
 document.addEventListener('change', e => { const t = e.target; if (!S || !S.mc) return;
   if (t.classList.contains('mcin')) { const p = S.mc.P[t.dataset.id]; if (!p) return; const f = t.dataset.mc; let v = t.value === '' ? null : +t.value; if (f === 'd20' && v != null) v = Math.min(20, Math.max(1, Math.round(v))); if (f === 'd10' && v != null) v = Math.min(10, Math.max(1, Math.round(v))); p[f] = v == null ? (['mult', 'tmult'].includes(f) ? 1 : ['bonus', 'base'].includes(f) ? 0 : null) : v; save(); render(); }
@@ -5667,15 +5773,18 @@ H.manOpen = d => {
     <label>Absorção total (vazio = a mesa calcula)<input id="mnA" type="number" min="0" max="99999" inputmode="numeric" placeholder="automática"></label>
   </div>
   <label class="manchk"><input type="checkbox" id="mnB"><span>O alvo bloqueia (sem teste, +10 ABS por ESP e absorção da defesa — p.39)</span></label>
+  <div id="mnPotW">${def ? potBox('man', def, null, 'DF') : ''}</div>
   <div class="row" style="margin-top:12px"><button class="btn p" data-a="manGo" data-id="${c.id}">Aplicar ataque</button><button class="btn q" data-a="closeModal">Cancelar</button></div><div id="mnR"></div>`, true);
 };
+document.addEventListener('change', e => { if (e.target && e.target.id === 'mnT') { delete UI.pot.man; const T = S.chars[e.target.value]; const w = $('mnPotW'); if (w && T) { w.innerHTML = potBox('man', T, null, 'DF'); decorate(w); } } });
 H.manGo = d => {
-  const r = E.manualAttack(S, { attacker: d.id, target: val('mnT'), type: val('mnTy'), dodge: val('mnD'), hit: val('mnH'), parryBy: val('mnP'), parry: val('mnPS'), dmg: val('mnDm'), abs: val('mnA'), block: $('mnB') && $('mnB').checked });
+  const r = E.manualAttack(S, { attacker: d.id, target: val('mnT'), type: val('mnTy'), dodge: val('mnD'), hit: val('mnH'), parryBy: val('mnP'), parry: val('mnPS'), dmg: val('mnDm'), abs: val('mnA'), block: $('mnB') && $('mnB').checked, potions: potPicks('man') });
+  if (!r.err) delete UI.pot.man;
   if (r.err) return toast(r.err, true);
   save(); const T = S.chars[r.target];
   const html = `<div class="dsec" style="margin-top:14px"><div class="dsech"><span class="k">Resultado</span><b>${r.hit ? 'Ataque acertou' : 'Ataque evitado'}</b></div><ol class="small" style="margin:6px 0 0 18px">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
   ${r.hit ? `<div class="dist"><div class="disth"><b>${esc(T.name)}${r.parried ? ' <span class="mute small">(aparou)</span>' : ''}</b><span class="tag ${r.dist.effective ? 'v' : ''}">${r.dist.effective ? 'ATAQUE EFETIVO' : 'não efetivo'}</span></div>
-  <div class="dflow"><div class="dc dmg"><span>Dano final</span><b>${r.caused}</b><em>0.11–0.13</em></div><div class="dc brr${r.dist.barIgnored ? ' off' : ''}"><span>Barreira</span><b>−${r.dist.bar}</b><em>${r.dist.barIgnored ? 'ignorada' : `${r.dist.barBefore} → ${r.dist.barAfter}`}</em></div><div class="dc vit"><span>Vitalidade</span><b>−${r.dist.vit}</b><em>${r.dist.vitBefore} → ${r.dist.vitAfter}</em></div></div></div>` : ''}
+  ${potResult(r.dist)}<div class="dflow"><div class="dc dmg"><span>Dano final</span><b>${r.caused}</b><em>0.11–0.13</em></div><div class="dc brr${r.dist.barIgnored ? ' off' : ''}"><span>Barreira</span><b>−${r.dist.bar}</b><em>${r.dist.barIgnored ? 'ignorada' : `${r.dist.barBefore} → ${r.dist.barAfter}`}</em></div><div class="dc vit"><span>Vitalidade</span><b>−${r.dist.vit}</b><em>${r.dist.vitBefore} → ${r.dist.vitAfter}</em></div></div></div>` : ''}
   <div class="row" style="margin-top:10px"><button class="btn p" data-a="closeModal">Concluir</button></div></div>`;
   const box = $('mnR'); if (box) { box.innerHTML = html; const b = $('mnR').previousElementSibling; if (b) b.querySelectorAll('button').forEach(x => { if (x.dataset.a === 'manGo') x.disabled = true; }); box.scrollIntoView({ block: 'nearest' }); }
   render();
@@ -6021,6 +6130,15 @@ function attackStep() {
         ${t.parry ? testResult(t.parry.roll) : ''}</div>`;
       }).join('');
       body += `<button class="btn p" data-a="atkDamage">Calcular dano</button>`;
+    } else if (atk.stage === 'calc') {
+      body += `<p class="mute" style="margin-top:10px">Fase de cálculo de dano: antes de o dano ser aplicado, cada alvo pode usar poções do próprio inventário (p.332 [1]). Escolha para cada alvo e confirme; nada muda na ficha antes da confirmação.</p>`;
+      body += atk.targets.filter(t => t.hit).map(t => { const T = S.chars[t.id]; if (t.skip) return `<div class="dist miss"><b>${name(t.id)}</b><span class="tag">Repellent: não pode ser alvo de criaturas</span></div>`; const r = t.pre; if (!r) return '';
+        return `<div class="dist"><div class="disth"><b>${name(t.id)}${t.id !== t.orig ? ` <span class="mute small">(aparou por ${name(t.orig)})</span>` : ''}</b><span class="tag">[${r.type}]</span></div>
+          <table class="small dtab"><tr><th>Dano total [${r.type}]</th><td class="n">${r.total}</td><td class="mute">${esc(r.B.dmgParts.join(' + '))}</td></tr><tr><th>Absorção</th><td class="n">${r.abs}</td><td class="mute">${esc(r.B.absParts.join(' + ') || '—')}</td></tr><tr><th>Dano causado</th><td class="n"><b>${r.caused}</b></td><td class="mute">0.11–0.13</td></tr></table>
+          ${potBox('atk_' + t.id, T, r.caused, r.type, t.preOpts)}</div>`; }).join('');
+      const anyPot = atk.targets.some(t => t.hit && !t.skip && t.pre && !E.isCreature(S.chars[t.id]) && E.potionChoices(S, S.chars[t.id], 1).some(c => c.ok));
+      const n = atk.targets.reduce((a, t) => a + potPicks('atk_' + t.id).length, 0);
+      body += `<div class="row" style="margin-top:12px"><button class="btn" data-a="atkApply" data-p="0">Receber o dano normalmente</button>${anyPot ? `<button class="btn p" data-a="atkApply" data-p="1" data-potgo="atk_all" ${n ? '' : 'disabled'}>${n ? `Usar ${n} poção(ões) e aplicar o dano` : 'Escolha uma poção para usar'}</button>` : ''}</div>`;
     } else {
       body += distPanel(atk) + drainPanel(atk);
       body += `<div class="row" style="margin-top:12px"><button class="btn p" data-a="atkClose">Concluir</button>${E.current(S) === c && (c.cs.act.off || c.cs.act.spec) ? `<button class="btn" data-a="atkAgain">Novo ataque</button>` : ''}</div>`;
@@ -6028,6 +6146,30 @@ function attackStep() {
   }
   modal(`<h2>${atk.power ? esc(A(atk.power).name) : 'Ataque básico'} — ${esc(c.name)}</h2>${stepsHtml}${body}`, true);
 }
+/* ---------- Poções na fase de cálculo de dano (p.332 [1]–[3]; cápsulas não: p.333 [1]) ---------- */
+UI.pot = UI.pot || {}; UI.potCtx = UI.potCtx || {};
+const potPicks = key => { const m = UI.pot[key] || {}; const out = []; for (const [u, n] of Object.entries(m)) for (let i = 0; i < n; i++) out.push(u); return out; };
+function potBox(key, T, caused, type, opts) {
+  UI.potCtx[key] = { tid: T.id, caused, type, opts: opts || {} };
+  return `<div class="potbox" id="pot_${key}">${potBoxInner(key)}</div>`;
+}
+function potBoxInner(key) {
+  const x = UI.potCtx[key]; const T = x && S.chars[x.tid]; if (!T) return '';
+  if (E.isCreature(T)) return `<div class="tiny mute">Criaturas não têm inventário: recebem o dano normalmente.</div>`;
+  const known = x.caused != null; const picks = potPicks(key);
+  const plan0 = known ? E.damagePlan(S, T, x.caused, x.type, x.opts, []) : null;
+  const ch = E.potionChoices(S, T, known ? plan0.vitDmg : 1);
+  if (!ch.length) return `<div class="dsech"><span class="k">0.14</span><b>Poções de ${esc(T.name)}</b></div><p class="small mute">Nenhum consumível no inventário — ${esc(T.name)} recebe o dano normalmente.</p>`;
+  const plan = known ? E.damagePlan(S, T, x.caused, x.type, x.opts, picks) : null; const cnt = UI.pot[key] || {};
+  const rows = ch.map(c => { const n = cnt[c.uid] || 0;
+    return `<div class="potrow ${c.ok ? '' : 'off'}"><div><b>${esc(c.name)}</b> <span class="tag">×${c.qty}</span>${c.ok ? ` <span class="tag s">+${c.heal} VIT</span>` : ''}<div class="tiny mute">${esc(c.ok ? (c.effect || '') : 'Indisponível: ' + c.why)}</div></div>
+      ${c.ok ? `<div class="potctl"><button class="btn s" data-a="potStep" data-k="${key}" data-u="${c.uid}" data-s="-1" ${n ? '' : 'disabled'} aria-label="Usar uma ${esc(c.name)} a menos">−</button><b>${n}</b><button class="btn s" data-a="potStep" data-k="${key}" data-u="${c.uid}" data-s="1" ${n >= c.qty ? 'disabled' : ''} aria-label="Usar mais uma ${esc(c.name)}">+</button></div>` : ''}</div>`; }).join('');
+  const sum = plan ? `<div class="potsum"><div class="pc"><span>Dano original</span><b>${plan.orig}</b><em>${plan.bar ? `barreira −${plan.bar} · VIT −${plan.vitDmg}` : `VIT −${plan.vitDmg}`}</em></div><div class="pc red"><span>Redução (poções)</span><b>−${plan.reduced}</b><em>${plan.lines.length ? plan.lines.map(l => `${esc(l.name)} +${l.applied}`).join(' · ') : 'nenhuma poção'}</em></div><div class="pc fin"><span>Dano final na VIT</span><b>${plan.final}</b><em>VIT ${plan.vitBefore} → ${plan.vitAfter} / ${plan.max}${plan.extra ? ` · +${plan.extra} recuperado além do dano` : ''}</em></div></div>${plan.err ? `<div class="err small">${esc(plan.err)}</div>` : ''}`
+    : `<p class="tiny mute">O dano original, a redução e o dano final aparecem no resultado do ataque.</p>`;
+  return `<div class="dsech"><span class="k">0.14</span><b>Poções de ${esc(T.name)} antes do dano</b><span class="mute tiny">p.332 [1] na fase de cálculo · [2] até a VIT total · [3] cada poção separada · cápsulas não (p.333 [1])</span></div>${rows}${sum}`;
+}
+H.potStep = d => { const m = UI.pot[d.k] || (UI.pot[d.k] = {}); m[d.u] = Math.max(0, (m[d.u] || 0) + (+d.s)); if (!m[d.u]) delete m[d.u]; const box = $('pot_' + d.k); if (box) { box.innerHTML = potBoxInner(d.k); decorate(box); } const go = document.querySelector(`[data-potgo="${d.k}"]`) || (d.k.startsWith('atk_') ? document.querySelector('[data-potgo="atk_all"]') : null); if (go) { const n = d.k.startsWith('atk_') && UI.atk ? UI.atk.targets.reduce((a, t) => a + potPicks('atk_' + t.id).length, 0) : potPicks(d.k).length; go.disabled = !n; go.textContent = n ? `Usar ${n} poção(ões) e aplicar o dano` : 'Escolha uma poção para usar'; } };
+const potResult = r => r && r.pot && r.pot.used && r.pot.used.length ? `<div class="potsum"><div class="pc"><span>Dano original</span><b>${r.caused != null ? r.caused : r.bar + r.vit}</b><em>${r.bar ? `barreira −${r.bar} · VIT −${r.vit}` : `VIT −${r.vit}`}</em></div><div class="pc red"><span>Redução (poções)</span><b>−${r.pot.reduced}</b><em>${r.pot.used.map(u => `${esc(u.name)} +${u.applied}`).join(' · ')}</em></div><div class="pc fin"><span>Dano final na VIT</span><b>${r.pot.final}</b><em>VIT ${r.vitBefore} → ${r.vitAfter}${r.pot.healed > r.pot.reduced ? ` · +${r.pot.healed - r.pot.reduced} além do dano` : ''}</em></div></div>` : '';
 /* Passo 0 · distribuição do dano final (p.34 [14], p.41 [2], p.43 [2]) */
 function distPanel(atk) {
   const name = id => esc(S.chars[id].name);
@@ -6042,7 +6184,7 @@ function distPanel(atk) {
       <table class="small dtab"><tr><th>Dano total [${r.type}]</th><td class="n">${r.total}</td><td class="mute">${esc(r.B.dmgParts.join(' + '))}</td></tr><tr><th>Absorção</th><td class="n">${r.abs}</td><td class="mute">${esc(r.B.absParts.join(' + ') || '—')}</td></tr></table>
       <div class="dflow"><div class="dc dmg"><span>Dano final</span><b>${r.caused}</b><em>0.13</em></div><div class="dc brr${r.barIgnored ? ' off' : ''}"><span>Barreira</span><b>−${r.bar}</b><em>${r.barIgnored ? 'ignorada' : `${bB} → ${r.barAfter != null ? r.barAfter : bB - r.bar}`}</em></div><div class="dc vit"><span>Vitalidade</span><b>−${r.vit}</b><em>${vB != null ? `${vB} → ${r.vitAfter}` : '—'}</em></div></div>
       <div class="dmeter" aria-hidden="true"><i class="b" style="width:${(r.bar / tot * 100).toFixed(1)}%"></i><i class="v" style="width:${(r.vit / tot * 100).toFixed(1)}%"></i></div>
-      ${note ? `<div class="dnote">${note}</div>` : ''}</div>`;
+      ${note ? `<div class="dnote">${note}</div>` : ''}${potResult(r)}</div>`;
   }).join('');
   return `<div class="dsec"><div class="dsech"><span class="k">Passo 0 · DIST</span><b>Distribuição do dano</b><span class="mute tiny">p.34 [14] · primeiro barreira, depois vitalidade</span></div>${rows}</div>`;
 }
@@ -6078,7 +6220,11 @@ H.atkDodge = d => { const e = E.atkDodge(S, UI.atk, d.id); if (e) toast(e, true)
 H.atkRoll = () => { const e = E.atkRoll(S, UI.atk); if (e) return toast(e, true); if (UI.atk.stage === 'parry') autoDefendCreatures(UI.atk, 'block'); save(); attackStep(); };
 H.atkParry = d => { const e = E.atkParry(S, UI.atk, d.id, val('par_' + d.o)); if (e) toast(e, true); save(); attackStep(); };
 H.atkBlock = d => { const e = E.atkBlock(S, UI.atk, d.id); if (e) toast(e, true); save(); attackStep(); };
-H.atkDamage = () => { S.combat.phase = 'calculo'; E.atkResolve(S, UI.atk); S.combat.phase = 'turnos'; save(); attackStep(); };
+H.atkDamage = () => { for (const k of Object.keys(UI.pot)) if (k.startsWith('atk_')) delete UI.pot[k]; E.atkPreview(S, UI.atk); const anyPc = UI.atk.targets.some(t => t.hit && !t.skip && !E.isCreature(S.chars[t.id]) && E.potionChoices(S, S.chars[t.id], 1).some(c => c.ok)); if (!anyPc) return H.atkApply({ p: '0' }); save(); attackStep(); };
+H.atkApply = d => { const atk = UI.atk; if (!atk || atk.stage !== 'calc') return; const pots = {}; if (d.p === '1') for (const t of atk.targets) { const p = potPicks('atk_' + t.id); if (p.length) pots[t.id] = p; }
+  for (const [tid, p] of Object.entries(pots)) { const t = atk.targets.find(x => x.id === tid); const err = E.checkPotionPicks(S, S.chars[tid], p, E.damagePlan(S, S.chars[tid], t.pre.caused, t.pre.type, t.preOpts, []).vitDmg); if (err) return toast(err, true); }
+  if (d.p !== '1') for (const t of atk.targets) if (t.hit && !t.skip && t.pre && !E.isCreature(S.chars[t.id]) && E.potionChoices(S, S.chars[t.id], 1).some(c => c.ok)) E.log(S, `${S.chars[t.id].name} decide não usar poções e recebe o dano normalmente.`);
+  S.combat.phase = 'calculo'; E.atkResolve(S, atk, pots); S.combat.phase = 'turnos'; for (const k of Object.keys(UI.pot)) if (k.startsWith('atk_')) delete UI.pot[k]; save(); attackStep(); };
 H.atkClose = () => { closeModal(); UI.atk = null; checkEnd(); render(); if (UI.aiQueue) UI.aiQueue(); };
 H.atkAgain = () => { const id = UI.atk.attacker; UI.atk = null; render(); openAttack(id, null, false); };
 
@@ -6372,7 +6518,7 @@ function dollSlots(c) {
 }
 function dollSlotHTML(s) {
   const x = s.item; const r = x && x.rarity ? RAR_CLS[x.rarity] || '' : ''; const gs = x ? E.gemSlots(x) : 0; const gn = x ? (x.gems || []).length : 0;
-  return `<button class="dslot ${x ? 'on ' + r : ''}" data-a="dollSlot" data-s="${s.k}" aria-label="${esc(s.label)}: ${x ? esc(x.name) : 'vazio'}">${slotIco(s.ico)}<span class="dsn">${x ? esc(x.name) : esc(s.label)}</span>${x && (gs || gn) ? `<span class="dgem">${Array.from({ length: Math.max(gs, gn) }, (_, i) => `<i class="${i < gn ? 'f' : ''}"></i>`).join('')}</span>` : ''}${!x ? '<span class="dplus">+</span>' : ''}</button>`;
+  return `<button class="dslot ${x ? 'on ' + r : ''}" data-a="dollSlot" data-s="${s.k}" aria-label="${esc(s.label)}: ${x ? esc(x.name) : 'vazio'}">${slotIco(s.ico)}<span class="dsn">${x ? esc(x.name) : esc(s.label)}</span>${x && (gs || gn) ? `<span class="dgem">${Array.from({ length: Math.max(gs, gn) }, (_, i) => `<i class="${i < gn ? 'f gr-' + gemR(gemById(x.gems[i])).k : ''}" ${i < gn && gemById(x.gems[i]) ? `title="${esc(gemById(x.gems[i]).name)} · ${gemR(gemById(x.gems[i])).n}"` : ''}></i>`).join('')}</span>` : ''}${!x ? '<span class="dplus">+</span>' : ''}</button>`;
 }
 /* figura original em SVG desenhada a partir da descrição do livro de cada raça e linhagem (window.LOOKS);
    peças equipadas aparecem por cima */
@@ -6536,13 +6682,39 @@ const DOLL_FIT = { head: it => it.kind === 'Acessório' && it.sub === 'Cabeça',
 const dollFit = k => DOLL_FIT[k] || DOLL_FIT[k.replace(/\d+$/, '')] || (k === 'w0' ? DOLL_FIT.w0 : null);
 const DOLL_CI = k => /^head/.test(k) ? 'Cabeça' : /^gloves/.test(k) ? 'Luvas' : /^boots/.test(k) ? 'Botas' : /^acc/.test(k) ? 'Artefato' : k === 'armor' ? 'Armadura' : /^w/.test(k) ? 'Arma' : 'Defesa';
 const DOLL_GROUP = k => /^(head|gloves|boots|acc)/.test(k) ? 'Acessórios' : k === 'armor' ? 'Armaduras' : /^w/.test(k) ? 'Armas' : 'Defesas';
+/* ---------- Gemstones: destaque por raridade (p.303–304 Épico/Lendário/Mítico; p.339 Premium) ---------- */
+const GEM_R = { S: { k: 'ep', n: 'Épico', o: 1 }, SS: { k: 'le', n: 'Lendário', o: 2 }, SSS: { k: 'mi', n: 'Mítico', o: 3 }, PREMIUM: { k: 'pr', n: 'Premium', o: 4 } };
+const gemR = g => GEM_R[(g && g.rarity) || ''] || { k: 'na', n: (g && g.rarity) || '—', o: 0 };
+const gemById = id => ND.GEMS.find(x => x.id === id) || null;
+const gemBadge = g => { const r = gemR(g); return `<span class="gbadge gr-${r.k}" title="Raridade ${r.n}${g.rarity && g.rarity !== 'PREMIUM' ? ' (' + g.rarity + ')' : ''}">${r.n}</span>`; };
+const gemChip = g => `<span class="gchip gr-${gemR(g).k}"><b>${esc(g.name)}</b>${gemBadge(g)}</span>`;
+UI.gemF = UI.gemF || ''; UI.gemSort = UI.gemSort || 'rar';
+const gemOk = g => !UI.gemF || gemR(g).k === UI.gemF;
+const gemCmp = (a, b) => UI.gemSort === 'nome' ? a.name.localeCompare(b.name) : UI.gemSort === 'preco' ? (a.price || 0) - (b.price || 0) || a.name.localeCompare(b.name) : UI.gemSort === 'rar-' ? gemR(b).o - gemR(a).o || a.name.localeCompare(b.name) : gemR(a).o - gemR(b).o || a.name.localeCompare(b.name);
+function gemBar(list) {
+  const cnt = k => list.filter(g => gemR(g).k === k).length; const ks = ['ep', 'le', 'mi', 'pr'].filter(cnt);
+  return `<div class="gembar" role="toolbar" aria-label="Filtrar e ordenar gemstones"><button class="gfb ${!UI.gemF ? 'on' : ''}" data-a="gemF" data-v="">Todas <i>${list.length}</i></button>${ks.map(k => { const r = Object.values(GEM_R).find(x => x.k === k); return `<button class="gfb gr-${k} ${UI.gemF === k ? 'on' : ''}" data-a="gemF" data-v="${k}">${r.n} <i>${cnt(k)}</i></button>`; }).join('')}
+    <label class="gsort">Ordenar<select data-c="gemSort" aria-label="Ordenar gemstones"><option value="rar" ${UI.gemSort === 'rar' ? 'selected' : ''}>raridade ↑</option><option value="rar-" ${UI.gemSort === 'rar-' ? 'selected' : ''}>raridade ↓</option><option value="nome" ${UI.gemSort === 'nome' ? 'selected' : ''}>nome</option><option value="preco" ${UI.gemSort === 'preco' ? 'selected' : ''}>preço</option></select></label></div>`;
+}
+/* lista de checkboxes de gemstone (loja e item digitado): filtra escondendo, para não perder o que já foi marcado */
+function gemPickList(list, cls, sel) {
+  const L = list.slice().sort(gemCmp);
+  return `${gemBar(list)}<div class="gemlist">${L.map(g => `<label class="chk gpick gr-${gemR(g).k}" ${gemOk(g) || sel.includes(g.id) ? '' : 'hidden'}><input type="checkbox" class="${cls}" value="${g.id}" data-c="${cls === 'sqG' ? 'shopQ' : 'ciIn'}" ${sel.includes(g.id) ? 'checked' : ''}><span><span class="gname">${esc(g.name)}</span> ${gemBadge(g)} <span class="tiny mute">${g.price ? g.price + ' Gold$ · ' : ''}${esc(g.section)}</span><span class="tiny mute gtext">${esc(g.text.slice(0, 140))}</span></span></label>`).join('')}</div>`;
+}
+H.gemF = d => { UI.gemF = d.v; gemRefresh(); };
+H.gemSort = (d, el) => { UI.gemSort = el.value; gemRefresh(); };
+function gemRefresh() {
+  if ($('ci_kind')) { const c = S.chars[UI.ciChar]; if (c) { ciRead(); modal(ciForm(c), true); ciQuote(); return; } }
+  if (UI.shop && $('quote')) { readQuote(); }
+  render();
+}
 function itemDetail(it) {
   const gems = (it.gems || []).map(g => ND.GEMS.find(x => x.id === g)).filter(Boolean);
   const cat = ND.CATALOG.find(x => x.id === it.catId) || {};
   return `<div class="idet"><div class="row" style="gap:6px"><span class="tag">${esc(it.kind)}${it.sub ? ' · ' + esc(it.sub) : ''}</span>${it.rarity ? `<span class="tag f">${esc(ND.RARITY_NAMES[it.rarity] || it.rarity)}</span>` : ''}${it.page ? `<span class="tag">p.${it.page}</span>` : ''}${it.custom ? '<span class="tag w">digitado</span>' : ''}</div>
     <p class="small">${esc([it.dmgDice ? `Dano ${it.dmgDice.n}d${it.dmgDice.die}` : '', it.absDice ? `Absorção ${it.absDice.n}d${it.absDice.die}` : '', ...((cat.prp) || it.prp || []), it.dif1m ? `dificuldade ${it.dif1m} (1M)` : '', it.dif2m ? `dificuldade ${it.dif2m} (2M)` : '', it.crgMax ? `carga ${it.crg}/${it.crgMax}` : '', it.ammoType ? `munição ${it.ammo || 0}/${it.ammoMax || 0} (${it.ammoType})` : ''].filter(Boolean).join(' · ') || '—')}</p>
     ${it.effect || cat.effect ? `<p class="small mute">${esc(it.effect || cat.effect)}</p>` : ''}
-    ${gems.length ? `<p class="small"><b>Gemstones:</b> ${gems.map(g => `${esc(g.name)} <span class="tag f">${g.rarity}</span>`).join(' ')}</p>` : ''}</div>`;
+    ${gems.length ? `<div class="small gchips"><b>Gemstones:</b> ${gems.slice().sort((a, b) => gemR(b).o - gemR(a).o).map(gemChip).join(' ')}</div>` : ''}</div>`;
 }
 H.dollSlot = d => {
   const c = S.chars[UI.charId]; if (!c) return; const { L, R, B } = dollSlots(c); const s = L.concat(R, B).find(x => x.k === d.s); if (!s) return;
@@ -6605,7 +6777,7 @@ function ciForm(c) {
   ${gemable && k !== 'Estandarte' ? `<div class="grid g3">${inp('crg', 'CRG extra (+)', d.crg)}${inp('gem', 'Espaços +Gemstone (0–2)', d.gem)}<label>Raridade (se não usar dados)<select id="ci_rarity" data-c="ciIn"><option value="">pelos dados</option>${['S', 'SS', 'SSS'].map(x => `<option value="${x}" ${d.rarity === x ? 'selected' : ''}>${ND.RARITY_NAMES[x]}</option>`).join('')}</select></label></div>` : ''}
   ${k === 'Estandarte' ? `<label>Raridade<select id="ci_rarity" data-c="ciIn">${['S', 'SS', 'SSS'].map(x => `<option value="${x}" ${(d.rarity || 'S') === x ? 'selected' : ''}>${ND.RARITY_NAMES[x]}</option>`).join('')}</select></label>` : ''}
   <label>Efeito / descrição (como no livro: EFA, EFP…)<input id="ci_effect" data-c="ciIn" type="text" maxlength="300" value="${esc(d.effect)}"></label>
-  ${gems.length ? `<details style="margin-top:8px"><summary>Gemstones (${d.gems.length} marcada(s))</summary><div style="max-height:220px;overflow:auto">${gems.map(g => `<label class="chk"><input type="checkbox" class="ciG" value="${g.id}" data-c="ciIn" ${d.gems.includes(g.id) ? 'checked' : ''}><span><b>${esc(g.name)}</b> <span class="tag f">${g.rarity}</span> ${g.price} · <span class="tiny mute">${esc(g.text.slice(0, 110))}</span></span></label>`).join('')}</div></details>` : ''}
+  ${gems.length ? `<details style="margin-top:8px" ${d.gems.length || UI.gemF ? 'open' : ''}><summary>Gemstones (${d.gems.length} marcada(s))</summary><div style="max-height:300px;overflow:auto">${gemPickList(gems, 'ciG', d.gems)}</div></details>` : ''}
   <div class="grid g2" style="margin-top:8px">${inp('price', 'Preço base (Gold$)', d.price)}<label class="chk" style="align-self:end"><input type="checkbox" id="ci_pay" data-c="ciIn" ${pay ? 'checked' : ''} ${canPay ? '' : 'disabled'}><span>Cobrar do Gold$ de ${esc(c.name)} (${c.gold} Gold$)</span></label></div>
   <div id="ciQuote" class="sub" style="margin-top:10px"></div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="closeModal">Cancelar</button><button class="btn p" data-a="ciSave">Adicionar à mochila</button></div>`;
@@ -6654,10 +6826,13 @@ function invTable(c) {
 H.invRow = (d, el) => {
   const c = S.chars[UI.charId]; if (!c) return; const k = d.r; const nm = $('iv_n_' + k), q = $('iv_q_' + k), ef = $('iv_e_' + k);
   if (!d.u && !(nm && nm.value.trim())) return; // linha vazia: espera o nome
+  if (!d.u && UI.ivNew && UI.ivNew.k === k && UI.ivNew.c === c.id && c.inventory.some(x => x.uid === UI.ivNew.u)) d = Object.assign({}, d, { u: UI.ivNew.u }); // a linha acabou de ser salva: atualiza, não duplica
   if (!d.u && !d.now) { setTimeout(() => { const a = document.activeElement; if (a && a.id === 'iv_t_' + k) { a.addEventListener('blur', () => { setTimeout(() => { if (UI.ivTypePick === k) { UI.ivTypePick = null; return; } if ($('iv_n_' + k) && $('iv_n_' + k).value.trim()) H.invRow(Object.assign({}, d, { now: 1 }), el); }, 0); }, { once: true }); return; } H.invRow(Object.assign({}, d, { now: 1 }), el); }, 0); return; }
   const cur = d.u ? c.inventory.find(x => x.uid === d.u) : null; const qv = q && q.value.trim() !== '' ? q.value : (cur ? cur.qty : 1); // QTD vazia não apaga: só 0 apaga
-  const er = E.invSetRow(S, c, d.u || null, { name: nm ? nm.value : '', qty: qv, effect: ef ? ef.value : '' });
+  if (!d.u && UI.ivNew && UI.ivNew.k === k && UI.ivNew.c === c.id && c.inventory.some(x => x.uid === UI.ivNew.u)) d = Object.assign({}, d, { u: UI.ivNew.u });
+  const n0 = c.inventory.length; const er = E.invSetRow(S, c, d.u || null, { name: nm ? nm.value : '', qty: qv, effect: ef ? ef.value : '' });
   if (er) { toast(er, true); return render(); }
+  if (!d.u && c.inventory.length > n0) UI.ivNew = { k, c: c.id, u: c.inventory[c.inventory.length - 1].uid };
   setTimeout(() => { const a = document.activeElement; const id = a && a.id; const pos = a && typeof a.selectionStart === 'number' ? a.selectionStart : null; const keep = [...document.querySelectorAll('.ivt tr.empty input, .ivt tr.empty select')].filter(x => x.id !== 'iv_n_' + k && x.id !== 'iv_q_' + k && x.id !== 'iv_e_' + k && x.id !== 'iv_t_' + k && (x.tagName === 'SELECT' ? x.value : x.value !== x.defaultValue)).map(x => [x.id, x.value]); act(); for (const [i, v] of keep) { const y = $(i); if (y && y.closest('tr.empty')) y.value = v; } const x = (id && $(id)) || (id && /^iv_t_/.test(id) ? $('iv_q_' + id.slice(5)) : null); if (x) { x.focus(); try { if (pos != null) x.setSelectionRange(pos, pos); } catch (_) { } } }, 0);
 };
 H.invType = (d, el) => { const c = S.chars[UI.charId]; if (!c || !el.value) return; UI.ivTypePick = d.r; const nm = $('iv_n_' + d.r); const name = nm ? nm.value.trim() : ''; H.ciOpen({ id: c.id, k: el.value }); if (name && $('ci_name')) { $('ci_name').value = name; UI.ci.name = name; ciQuote(); } };
@@ -6934,7 +7109,7 @@ H.dKnowAuto = () => act(E.autoKnow(UI.draft));
 H.dKnowReset = () => { UI.draft.know = {}; render(); };
 function stGem(d) {
   return `${stepHead('Passos 4.1–4.3', 'Gemstone Premium, itens e Gold$', 'Escolha uma Gemstone Premium — ela não tem raridade e pode ir em qualquer equipamento (p.339 [1][2]). Os itens iniciais e os Gold$ são anotados automaticamente.', 'p.339–341')}
-  <div class="grid g3" style="margin-top:10px">${ND.PREMIUM_GEMS.map(n => { const g = ND.GEMS.find(x => x.name === n); return `<div class="pw ${d.premiumGem === n ? 'pick' : ''}"><div class="t"><b>${n}</b><span class="tiny mute">${g ? esc(g.section) : ''}</span></div><p class="small">${esc(g ? g.text : '')}</p><button class="btn s ${d.premiumGem === n ? 'p' : ''}" data-a="dGem" data-k="${n}">${d.premiumGem === n ? 'Escolhida ✓' : 'Escolher'}</button></div>`; }).join('')}</div>
+  <div class="grid g3" style="margin-top:10px">${ND.PREMIUM_GEMS.map(n => { const g = ND.GEMS.find(x => x.name === n); return `<div class="pw gcard gr-pr ${d.premiumGem === n ? 'pick' : ''}"><div class="t"><b class="gname">${n}</b>${g ? gemBadge(g) : ''}<span class="tiny mute">${g ? esc(g.section) : ''}</span></div><p class="small">${esc(g ? g.text : '')}</p><button class="btn s ${d.premiumGem === n ? 'p' : ''}" data-a="dGem" data-k="${n}">${d.premiumGem === n ? 'Escolhida ✓' : 'Escolher'}</button></div>`; }).join('')}</div>
   <div class="sub" style="margin-top:12px"><b>Passo 4.2 · Itens iniciais (p.340 [3])</b><div class="row" style="margin-top:6px">${E.STARTING_ITEMS.map(([n, q]) => `<span class="tag">${q}× ${n}</span>`).join('')}</div><p class="small" style="margin-top:8px"><b>Passo 4.3 · Gold$ iniciais:</b> ${E.STARTING_GOLD.toLocaleString('pt-BR')} (p.340 [4]).</p></div>`;
 }
 H.dGem = d => { UI.draft.premiumGem = d.k; render(); };
@@ -7264,7 +7439,7 @@ VIEWS.loja = () => {
   ${sh.group === 'Gemstones' ? gemList() : `<div class="hero"><div class="card"><div class="scroll"><table><tr><th>Item</th><th>Detalhes</th><th class="n">Gold$</th></tr>${list.map(x => `<tr style="cursor:pointer;${cat && x.id === cat.id ? 'background:var(--panel2)' : ''}" data-a="shopPick" data-id="${x.id}"><td><b>${esc(x.name)}</b></td><td class="tiny mute">${esc([x.dif1m ? 'dif ' + x.dif1m + ' (1M)' : '', x.dif2m ? 'dif ' + x.dif2m + ' (2M)' : '', x.ammoType, (x.prp || []).join(', '), x.effect || '', x.modifier || ''].filter(Boolean).join(' · '))}</td><td class="n">${x.price == null ? '—' : x.price}</td></tr>`).join('')}</table></div></div>
   <div class="card">${cat ? shopConfig(c, cat) : ''}</div></div>`}`;
 };
-function gemList() { return `<div class="card"><p class="small mute">Gemstones são compradas junto com o equipamento (no configurador de armas, armaduras, defesas e estandartes). Raridade: Épico 1 efeito, Lendário 2, Mítico 3; o item só aceita efeitos de raridade igual ou menor (p.303–304).</p><div class="grid g3">${ND.GEMS.filter(g => !g.premium && g.page < 313).map(g => `<div class="pw"><div class="t"><b>${esc(g.name)}</b><span class="tag f">${esc(ND.RARITY_NAMES[g.rarity] || g.rarity)}</span></div><p class="small">${esc(g.text)}</p><p class="tiny mute">${esc(g.section)} · ${g.price} Gold$ · p.${g.page}</p></div>`).join('')}</div></div>`; }
+function gemList() { return `<div class="card"><p class="small mute">Gemstones são compradas junto com o equipamento (no configurador de armas, armaduras, defesas e estandartes). Raridade: Épico 1 efeito, Lendário 2, Mítico 3; o item só aceita efeitos de raridade igual ou menor (p.303–304).</p>${gemBar(ND.GEMS.filter(g => !g.premium && g.page < 313))}<div class="grid g3">${ND.GEMS.filter(g => !g.premium && g.page < 313 && gemOk(g)).sort(gemCmp).map(g => `<div class="pw gcard gr-${gemR(g).k}"><div class="t"><b class="gname">${esc(g.name)}</b>${gemBadge(g)}</div><p class="small">${esc(g.text)}</p><p class="tiny mute">${esc(g.section)} · ${g.price} Gold$ · p.${g.page}</p></div>`).join('')}</div></div>`; }
 function shopConfig(c, cat) {
   const k = cat.kind; const q = UI.shopQ || {};
   const dmg = k === 'Arma', abs = k === 'Armadura' || k === 'Defesa', gemable = ['Arma', 'Armadura', 'Defesa', 'Estandarte'].includes(k);
@@ -7277,7 +7452,7 @@ function shopConfig(c, cat) {
   ${cat.subtype === 'Livro' || cat.subtype === 'Runa' ? `<label>Raridade<select id="sqR" data-c="shopQ"><option value="S">Épico</option><option value="SS" ${q.r === 'SS' ? 'selected' : ''}>Lendário (narrador)</option><option value="SSS" ${q.r === 'SSS' ? 'selected' : ''}>Mítico (narrador)</option></select></label>` : ''}
   ${cat.subtype === 'Runa' ? `<label>Número da runa (1–5)<input id="sqRN" type="number" min="1" max="5" value="${q.rn || 1}" data-c="shopQ"></label>` : ''}
   ${cat.price == null ? `<label>Preço definido pelo narrador<input id="sqP" type="number" value="${q.p || 0}" data-c="shopQ"></label>` : ''}
-  ${gems.length ? `<h3 style="margin-top:10px">Gemstones</h3><div style="max-height:260px;overflow:auto">${gems.map(g => `<label class="chk"><input type="checkbox" class="sqG" value="${g.id}" data-c="shopQ" ${(q.g || []).includes(g.id) ? 'checked' : ''}><span><b>${esc(g.name)}</b> <span class="tag f">${g.rarity}</span> ${g.price} · <span class="tiny mute">${esc(g.text.slice(0, 120))}</span></span></label>`).join('')}</div>` : ''}
+  ${gems.length ? `<h3 style="margin-top:10px">Gemstones</h3><div style="max-height:320px;overflow:auto">${gemPickList(gems, 'sqG', q.g || [])}</div>` : ''}
   <div id="quote" class="sub" style="margin-top:10px"></div>
   <button class="btn p" data-a="buy" data-id="${cat.id}" style="margin-top:10px">Comprar</button>`;
 }
@@ -8046,17 +8221,21 @@ function eqItemCard(i, terms) {
   ${i.effect ? `<p>${H(i.effect)}</p>` : ''}</div>
   <footer class="bkmeta"><span>${esc(i.group)}${i.price ? ' · <b class="eqprice">' + eqPrice(i.price) + '</b>' : ''}</span>${i.page ? `<button class="btn s" data-a="page" data-p="${i.page}">Página ${i.page}</button>` : ''}</footer></article>`;
 }
+const gemCardWrap = (html, g) => html.startsWith('<article') ? html.replace('<article class="bkpage bkcard">', `<article class="bkpage bkcard gcard gr-${gemR(g).k}">`).replace('</h4>', ` ${gemBadge(g)}</h4>`) : html.replace(/^<div class="pw([^"]*)"><div class="t"><b>/, `<div class="pw$1 gcard gr-${gemR(g).k}"><div class="t"><b class="gname">`).replace('</b>', `</b> ${gemBadge(g)}`);
 function eqResultsHTML() {
   const C = UI.comp; const own = C.own || ''; const cq = lvNorm((C.q || '').trim()); const ct = cq.split(/\s+/).filter(Boolean); const lim = C.n || 40;
   const groups = own ? EQ_GROUPS.filter(g => g[0] === own) : (ct.join('').length >= 2 ? EQ_GROUPS : []);
   if (!groups.length) return `<div class="empty">Escolha um grupo acima — armas, armaduras, escudos, poções, acessórios ou gemstones — para ver só os itens dele, ou digite para buscar em todos os equipamentos.</div>`;
   const okI = i => !ct.length || ct.every(t => eqNorm(i).includes(t)); const okA = a => !ct.length || ct.every(t => (a._n || (a._n = lvNorm(`${a.name} ${a.owner} ${a.type} ${a.efp} ${a.efa} ${a.obs}`))).includes(t));
   let cards = [], tot = 0; const seen = new Set();
-  for (const g of groups) { const { items, abil } = eqItems(g); for (const i of items) if (okI(i) && !seen.has(i.id)) { seen.add(i.id); tot++; cards.push(() => eqItemCard(i, ct)); } for (const a of abil) if (okA(a) && !seen.has(a.id)) { seen.add(a.id); tot++; cards.push(() => bookPowerCard(a, ct)); } }
+  const gemG = a => gemById(a.id) || (a.page >= 339 && a.page <= 340 ? { rarity: 'PREMIUM', name: a.name, price: 0 } : null); let gemPool = [];
+  for (const g of groups) { const { items, abil } = eqItems(g); for (const i of items) if (okI(i) && !seen.has(i.id)) { seen.add(i.id); tot++; cards.push(() => eqItemCard(i, ct)); }
+    const ab = g[0].startsWith('GEM_') ? abil.slice().sort((x, y) => { const gx = gemG(x), gy = gemG(y); return gx && gy ? gemCmp(gx, gy) : 0; }) : abil;
+    for (const a of ab) { const gm = gemG(a); if (gm && g[0].startsWith('GEM_')) gemPool.push(gm); if (okA(a) && !seen.has(a.id) && (!gm || gemOk(gm))) { seen.add(a.id); tot++; cards.push(() => gm ? gemCardWrap(bookPowerCard(a, ct), gm) : bookPowerCard(a, ct)); } } }
   const g0 = own ? groups[0] : null; const n0 = g0 ? (eqItems(g0).items.length + eqItems(g0).abil.length) : 0;
   const head = g0 ? `<div class="cphead"><div><b>${esc(g0[1])}</b><small>${n0} ${g0[3].cat ? 'item(ns)' : 'efeito(s)'}${g0[0] === 'MUNICOES' ? ' e efeitos de munição' : ''} · página ${g0[2]} do livro${ct.length ? ` · ${tot} com “${esc(C.q.trim())}”` : ''}</small></div><button class="btn s" data-a="page" data-p="${g0[2]}">Abrir no livro (p.${g0[2]})</button></div>`
     : `<p class="tiny mute" style="margin:0">${tot} equipamento(s) e efeito(s) com “${esc(C.q.trim())}”</p>`;
-  return `${head}<div class="bkgrid">${cards.slice(0, lim).map(f => f()).join('') || '<div class="empty">Nada encontrado.</div>'}</div>
+  return `${head}${gemPool.length ? gemBar(gemPool) : ''}<div class="bkgrid">${cards.slice(0, lim).map(f => f()).join('') || '<div class="empty">Nada encontrado.</div>'}</div>
   ${tot > lim ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="compMore">Mostrar mais ${Math.min(40, tot - lim)} (de ${tot})</button></div>` : ''}`;
 }
 function compResultsHTML() {
@@ -8236,7 +8415,7 @@ function glossary() {
   for (const it of ND.CATALOG) put(it.name, `${it.name} · ${it.kind}${it.subtype ? ' (' + it.subtype + ')' : ''}${it.page ? ' · p.' + it.page : ''}`, [(it.prp || []).join(', '), it.effect, it.price != null ? `${it.price} Gold$` : ''].filter(Boolean).join(' · '));
   return GLOSS = G;
 }
-const ACTION_TIPS = { invDel: 'Apaga esta linha do inventário.', dropInv: 'Tira 1 unidade deste item.', ciOpen: 'Digita um item (arma, armadura, defesa, estandarte, elmo, luvas, botas ou artefato) no mesmo formato dos itens do livro.', ciSave: 'Coloca o item digitado na mochila; depois equipe ou anexe normalmente.', tokInfoX: 'Fecha o painel do personagem (Esc também fecha).', tokInfoSel: 'Seleciona este personagem no painel de combate.', tokInfoSheet: 'Abre a ficha completa deste personagem.', mcNext: 'Conclui este passo do fluxograma do livro e vai para o seguinte.', mcBack: 'Volta um passo (não desfaz valores já aplicados).', mcDmgOpen: 'Abre o cálculo de dano passo a passo (0.1 a 0.15, p.37).', mcDmgApply: 'Aplica o dano causado: primeiro na barreira, depois na vitalidade ([DC] ignora a barreira).', mcAct: 'Ajusta à mão o número de ações deste personagem.', mcStart: 'Inicia o combate manual no Passo 1.1.', mcRound: 'Começa uma nova rodada a partir do Passo 2.1 (iniciativa).', mcEndC: 'Encerra o combate (Passo 7): barreiras zeradas e status removidos.', mcRollD20: 'Opcional: rola o d20 só para quem ainda não tem valor.', manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
+const ACTION_TIPS = { gemF: 'Mostra só as gemstones desta raridade (Épico, Lendário, Mítico ou Premium).', potStep: 'Escolhe quantas desta poção o personagem usa na fase de cálculo de dano (p.332 [1]); cada uma aplica o efeito separadamente.', atkApply: 'Confirma a decisão e só então aplica o dano: primeiro barreira, depois VIT, com as poções escolhidas.', invDel: 'Apaga esta linha do inventário.', dropInv: 'Tira 1 unidade deste item.', ciOpen: 'Digita um item (arma, armadura, defesa, estandarte, elmo, luvas, botas ou artefato) no mesmo formato dos itens do livro.', ciSave: 'Coloca o item digitado na mochila; depois equipe ou anexe normalmente.', tokInfoX: 'Fecha o painel do personagem (Esc também fecha).', tokInfoSel: 'Seleciona este personagem no painel de combate.', tokInfoSheet: 'Abre a ficha completa deste personagem.', mcNext: 'Conclui este passo do fluxograma do livro e vai para o seguinte.', mcBack: 'Volta um passo (não desfaz valores já aplicados).', mcDmgOpen: 'Abre o cálculo de dano passo a passo (0.1 a 0.15, p.37).', mcDmgApply: 'Aplica o dano causado: primeiro na barreira, depois na vitalidade ([DC] ignora a barreira).', mcAct: 'Ajusta à mão o número de ações deste personagem.', mcStart: 'Inicia o combate manual no Passo 1.1.', mcRound: 'Começa uma nova rodada a partir do Passo 2.1 (iniciativa).', mcEndC: 'Encerra o combate (Passo 7): barreiras zeradas e status removidos.', mcRollD20: 'Opcional: rola o d20 só para quem ainda não tem valor.', manOpen: 'Ataque com os resultados digitados (dados rolados na mesa física); a mesa aplica as regras do livro.', manGo: 'Aplica o ataque manual: esquiva, acerto, aparo, bloqueio, dano, absorção, barreira e VIT.', chainAdd: 'Coloca a ação na cadeia de declarações (p.31 [1]).', chainRes: 'Resolve a última ação declarada; a cadeia resolve da última para a primeira (p.31 [2]).', chainClr: 'Esvazia a cadeia de ações deste turno.', flowNext: 'Avança para a próxima etapa do fluxograma do livro (sem pular fase).', lvOpen: 'Abre o fluxograma de evolução do livro para subir de nível.', lvMany: 'Ficha livre: sobe vários níveis de uma vez; pontos e escolhas acumulam.', powOpen: 'Usar um poder ou uma reação, com custo, teste e TDR do livro.', testOpen: 'Rolar um teste d12 contra a dificuldade.', itemOpen: 'Usar um item do inventário.', atkOpenGM: 'O narrador declara um ataque fora do turno.', restAsk: 'Descanso de 1 hora: VIT +VIG, Mana +MAG, Stamina +FOR, FDV +4.', ignorePen: 'Gasta 2 FDV para ignorar as penalidades de VIT até o fim da rodada (p.21 [2]).', flee: 'Tentar fugir do combate.', abdicate: 'Guardar o turno: abdica do turno nesta rodada (p.32).', saveTurn: 'Salva um ponto de restauração da mesa neste momento.', startCombat: 'Começa o combate com os participantes marcados.', dollSlot: 'Espaço de equipamento: toque para equipar, trocar ou comprar.', buy: 'Compra pelo preço do livro e guarda no inventário.', shopPick: 'Ver e configurar este item da loja.', frCreate: 'Cria (ou salva) a ficha livre.', createChar: 'Cria a ficha com todos os bônus do livro.', openFicha: 'Abre a ficha completa.', frEdit: 'Reabre a ficha com todos os campos editáveis.', gmEdit: 'O mestre ajusta atributos, conhecimentos e poderes.', copyCode: 'Copia o código da ficha para mandar ao mestre.', dlFicha: 'Baixa a ficha em arquivo .json (leva o avatar).', toRes: 'Encerra as ações e vai para a fase de resolução do turno.', tab: 'Troca de aba na ficha.', theme: 'Troca a skin de cores da mesa.', quickCr: 'Cria uma criatura aleatória pelo livro.', quickNpc: 'Cria um NPC completo para o mestre.', xpAdd: 'Soma experiência; ao atingir a meta, libera Subir de nível (p.285).', backEquip: 'Volta ao boneco de equipamento do personagem.' };
 function tipText(t) {
   if (!t || t === document.body || !t.closest) return null;
   if (t.closest('#tipbox')) return null;
@@ -8257,6 +8436,7 @@ function tipText(t) {
 }
 /* ---- todo campo, botão, link e escolha mostra o que é depois de 1 s com o mouse em cima ---- */
 const FIELD_TIPS = {
+  gemSort: 'Ordena as gemstones por raridade, nome ou preço.',
   invRow: 'Espaço do inventário (p.331): nome do item, QTD (até 99 por espaço) e efeito. QTD 0 apaga a linha.', invType: 'Escolha um tipo de equipamento para digitar o item no padrão do livro (abre o formulário).',
   ci_kind: 'Tipo do item: define o espaço do boneco e as regras de equipar (p.302, 334–337).', ci_dif1m: 'Dificuldade do ataque usando a arma com 1 mão (1M); 0 = não pode ser usada com 1 mão (p.315).', ci_dif2m: 'Dificuldade do ataque com 2 mãos (2M); arma só 2M deve ser a única arma equipada (p.315 [4]).',
   ci_dmgN: 'Dados de dano da arma (até 10). O tipo de dado define a raridade: d6 Épico, d8/d10 Lendário, d12/d20 Mítico (p.303).', ci_absN: 'Dados de absorção (até 10); o tipo de dado define a raridade (p.303).', ci_gem: '+Gemstone: espaços de gemstone além dos dados pela raridade (p.303–304).',
